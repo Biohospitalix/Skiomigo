@@ -26,7 +26,7 @@ L’application fonctionne sur iPhone, iPhone Duo et Apple Watch. Les sorties re
 - Les saisons vont du 1er juillet au 30 juin. Les anciennes sorties JSON sont conservées. Les résumés sont recréés à la première lecture. Les données de démonstration sont réservées au Debug.
 - Tests locaux : `bash Tests/run.sh`. Après compilation simulateur, lancer `python3 Tests/languages.py /chemin/DerivedData` avec le dossier de compilation du projet. Après modification des traductions, exécuter `python3 Tools/translations.py` puis `python3 Tools/testflight.py`.
 - À tester sur appareils réels : autorisations GPS/Santé, localisation sous verrouillage, sortie Watch sans iPhone puis reconnexion, confirmation de sauvegarde, autonomie, export vidéo avec iCloud, café dans le bac à sable Apple.
-- Icônes : exécuter `swift Tools/build_icon.swift Skiomigo/Assets.xcassets/AppIcon.appiconset/icon.png` puis `swift Tools/build_icon.swift SkiomigoWatch/Assets.xcassets/AppIcon.appiconset/icon.png --watch`.
+- Régénérer les icônes et le masque des Aiguilles d’Arves avec `bash Tools/brand.sh`. Voir les [conditions d’utilisation du logo](BRAND.md).
 
 ## Installer sur iPhone et montre
 1. Ouvrir `skiomigo.xcodeproj` dans Xcode.

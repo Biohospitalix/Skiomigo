@@ -24,14 +24,20 @@ for lang, prompt in zip(langs, prompts):
     pages.append(f"## {langs[lang]}\n\n{promise}\n\n{prompt}\n\ncontact@kilomigo.com")
     body = ''.join('<p>'+html.escape(tr(prefix))+'</p>' for prefix in [
         'Aucun compte, aucune', 'Supprimez une sortie dans', 'Avec votre autorisation', 'La météo utilise',
-        'Plans, les webcams', 'Apple traite les pourboires'])
+        'Plans, les webcams', 'Apple traite les pourboires', 'Les pistes et mesures', 'Pour accéder à vos données'])
     page = f"""<!doctype html><html lang="{lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skiomigo · {tr('Confidentialité')}</title>
 <style>body{{margin:0 auto;padding:32px 6%;max-width:680px;background:#fafaf2;color:#002919;font:17px/1.6 system-ui}}a{{color:#075034}}header{{background:#00391f;color:#fafaf2;margin:25px 0;padding:24px;border-radius:20px}}h1{{font:italic 950 42px/1 system-ui;letter-spacing:-2px;color:#e2fc32;margin:0}}nav,footer{{font-size:14px}}h2{{margin:32px 0 0}}</style>
 <nav>{links}</nav><header><h1>Skiomigo</h1><p>{promise}</p></header>
 <h2>TestFlight</h2><p>{prompt}</p><a href="mailto:contact@kilomigo.com">contact@kilomigo.com</a>
 <h2 id="privacy">{tr('Confidentialité')}</h2>{body}
-<footer><a href="https://open-meteo.com/en/terms">Open-Meteo</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap · ODbL</a> · <a href="https://openskidata.org">OpenSkiData</a></footer></html>"""
+<h2 id="legal">{tr('Mentions légales')}</h2>
+<p>{tr('Projet personnel édité')} <a href="mailto:contact@kilomigo.com">contact@kilomigo.com</a></p>
+<p>GitHub, Inc. · 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA<br>
+GitHub B.V. · Prins Bernhardplein 200, 1097 JB Amsterdam, NL · <a href="https://support.github.com/">GitHub Support</a></p>
+<p>{tr('GitHub enregistre')}</p>
+<p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> · <a href="https://www.apple.com/legal/privacy/">Apple</a> · <a href="https://testflight.apple.com/">TestFlight</a> · <a href="https://www.cnil.fr/">CNIL</a> · <a href="https://github.com/Biohospitalix/Skiomigo/blob/main/BRAND.md">Skiomigo · MPL 2.0</a></p>
+<footer><a href="https://open-meteo.com/en/terms">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap · ODbL</a> · <a href="https://openskidata.org">OpenSkiData</a></footer></html>"""
     (folder / f'{lang}.html').write_text(page)
     (root / "docs" / f"{lang}.html").write_text(page)
 (folder / 'TestFlight.md').write_text('# Skiomigo · TestFlight\n\n'+'\n\n'.join(pages)+'\n')

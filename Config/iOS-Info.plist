@@ -11,13 +11,13 @@
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Skiomigo enregistre vos sorties ski comme entraînements dans Santé.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Skiomigo utilise le GPS pour enregistrer vos descentes. Vos sorties restent sur vos appareils ; seule la météo utilise une position approximative.</string>
+	<string>Skiomigo utilise le GPS pour situer les pistes et enregistrer les descentes même écran verrouillé. La météo facultative utilise une position arrondie.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Le baromètre sert à mesurer précisément le dénivelé.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Skiomigo enregistre dans Photos les vidéos de vos descentes quand vous le demandez.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Skiomigo affiche les photos et vidéos prises pendant vos journées de ski. Elles restent sur votre iPhone.</string>
+	<string>Skiomigo associe vos médias aux sorties et crée vos vidéos. Photos peut télécharger les originaux depuis iCloud.</string>
 	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
 	<true/>
 	<key>NSSupportsLiveActivities</key>

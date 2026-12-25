@@ -105,6 +105,13 @@ struct PrivacyPage: View {
                 Text("Apple traite les pourboires. Si vous envoyez un avis, votre adresse et votre message servent à vous répondre. Vous pouvez demander leur suppression par courriel.")
                 Link("contact@kilomigo.com", destination: URL(string: "mailto:contact@kilomigo.com")!)
             }
+            Section("Mentions légales") {
+                Text("Projet personnel édité sous le pseudonyme Biohospitalix. Hébergement du site sur GitHub Pages.")
+                Text("GitHub enregistre les adresses IP des visiteurs du site pour la sécurité. Les contributions au dépôt sont publiques. Apple traite les diagnostics et retours TestFlight.")
+                Text("Les pistes et mesures sont indicatives. Suivez le balisage local. Demandez l’accord des personnes identifiables avant de partager vos souvenirs.")
+                Text("Pour accéder à vos données, les rectifier, demander leur effacement ou vous opposer à leur utilisation, écrivez à contact@kilomigo.com. Vous pouvez saisir la CNIL.")
+                Link("Mentions légales", destination: URL(string: "https://biohospitalix.github.io/Skiomigo/\(Bundle.main.preferredLocalizations.first ?? "fr").html#legal")!)
+            }
         }.navigationTitle("Confidentialité").navigationBarTitleDisplayMode(.inline)
     }
 }

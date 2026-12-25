@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Météo via Open-Meteo (gratuit, sans compte). Nécessite le réseau.
 enum WeatherService {
+    private static let client = URLSession(configuration: .ephemeral)
     private struct Response: Decodable {
         struct Hourly: Decodable {
             let time: [Double]
@@ -49,7 +50,8 @@ enum WeatherService {
         if altitude > 0 { parameters["elevation"] = String(format: "%.0f", (altitude / 100).rounded() * 100) }
         url.queryItems = parameters.map { URLQueryItem(name: $0.key, value: $0.value) }
 
-        guard let (data, response) = try? await URLSession.shared.data(from: url.url!),
+        guard !Task.isCancelled, UserDefaults.standard.bool(forKey: "weatherOptIn"),
+              let (data, response) = try? await client.data(from: url.url!),
               (response as? HTTPURLResponse)?.statusCode == 200,
               let hourly = (try? JSONDecoder().decode(Response.self, from: data))?.hourly,
               [hourly.temperature_2m.count, hourly.apparent_temperature.count, hourly.wind_speed_10m.count,

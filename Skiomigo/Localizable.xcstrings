@@ -2717,6 +2717,34 @@
         }
       }
     },
+    "GitHub enregistre les adresses IP des visiteurs du site pour la sécurité. Les contributions au dépôt sont publiques. Apple traite les diagnostics et retours TestFlight.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub speichert IP-Adressen der Seitenbesucher zur Sicherheit. Beiträge im Repository sind öffentlich. Apple verarbeitet Diagnosedaten und Feedback über TestFlight."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub logs website visitors’ IP addresses for security. Repository contributions are public. Apple processes TestFlight diagnostics and feedback."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub registra gli indirizzi IP dei visitatori per la sicurezza. I contributi al repository sono pubblici. Apple tratta dati diagnostici e feedback di TestFlight."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub registreert IP-adressen van bezoekers voor de beveiliging. Bijdragen aan de repository zijn openbaar. Apple verwerkt diagnostiek en feedback via TestFlight."
+          }
+        }
+      }
+    },
     "Grand soleil": {
       "localizations": {
         "de": {
@@ -3081,6 +3109,34 @@
         }
       }
     },
+    "Les pistes et mesures sont indicatives. Suivez le balisage local. Demandez l’accord des personnes identifiables avant de partager vos souvenirs.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pisten und Messwerte dienen zur Orientierung. Beachte die Beschilderung vor Ort. Bitte erkennbare Personen vor dem Teilen um Erlaubnis."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trails and measurements are estimates. Follow local signs. Ask identifiable people for permission before sharing memories."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piste e misure sono indicative. Segui la segnaletica locale. Chiedi il consenso delle persone riconoscibili prima di condividere i ricordi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pistes en metingen zijn indicatief. Volg de lokale borden. Vraag herkenbare personen om toestemming voordat je beelden deelt."
+          }
+        }
+      }
+    },
     "Les échanges sont publics. Ne partagez ni données personnelles, ni traces GPS, ni données de santé.": {
       "localizations": {
         "de": {
@@ -3189,6 +3245,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mijn seizoen"
+          }
+        }
+      }
+    },
+    "Mentions légales": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impressum"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legal notice"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note legali"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juridische informatie"
           }
         }
       }
@@ -4061,6 +4145,34 @@
         }
       }
     },
+    "Pour accéder à vos données, les rectifier, demander leur effacement ou vous opposer à leur utilisation, écrivez à contact@kilomigo.com. Vous pouvez saisir la CNIL.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für Auskunft, Berichtigung, Löschung oder Widerspruch schreibe an contact@kilomigo.com. Du kannst dich bei der CNIL beschweren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For access, correction, erasure or objections, email contact@kilomigo.com. You can lodge a complaint with the CNIL."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per accesso, rettifica, cancellazione o opposizione scrivi a contact@kilomigo.com. Puoi presentare reclamo alla CNIL."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor inzage, correctie, verwijdering of bezwaar kun je mailen naar contact@kilomigo.com. Je kunt een klacht indienen bij de CNIL."
+          }
+        }
+      }
+    },
     "Pourboire unique et facultatif. Toutes les fonctions sont déjà incluses.": {
       "localizations": {
         "de": {
@@ -4085,6 +4197,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eenmalige, vrijwillige fooi. Alle functies zijn al inbegrepen."
+          }
+        }
+      }
+    },
+    "Projet personnel édité sous le pseudonyme Biohospitalix. Hébergement du site sur GitHub Pages.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privates Projekt unter dem Pseudonym Biohospitalix. Hosting über GitHub Pages."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal project published under the pseudonym Biohospitalix. Website hosted on GitHub Pages."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progetto personale pubblicato con lo pseudonimo Biohospitalix. Sito ospitato su GitHub Pages."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persoonlijk project gepubliceerd onder het pseudoniem Biohospitalix. Site gehost op GitHub Pages."
           }
         }
       }
@@ -4733,30 +4873,30 @@
         }
       }
     },
-    "Seule fonction en ligne : une position arrondie à environ 1 km est envoyée à Open-Meteo.": {
+    "Si activée, la météo transmet à Open-Meteo les dates, la position et l’altitude arrondies.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einzige Online-Funktion: Eine auf etwa 1 km gerundete Position wird an Open-Meteo gesendet."
+            "value": "Bei aktiviertem Wetter erhält Open-Meteo Datumsangaben, gerundeten Standort und gerundete Höhe."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The only online feature: a position rounded to about 1 km is sent to Open-Meteo."
+            "value": "If enabled, weather sends dates, rounded location and rounded elevation to Open-Meteo."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unica funzione online: a Open-Meteo viene inviata una posizione arrotondata a circa 1 km."
+            "value": "Se attivo, il meteo invia a Open-Meteo date, posizione e altitudine arrotondate."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De enige online functie: een op ongeveer 1 km afgeronde positie wordt naar Open-Meteo gestuurd."
+            "value": "Indien ingeschakeld ontvangt Open-Meteo datums, afgeronde locatie en afgeronde hoogte."
           }
         }
       }

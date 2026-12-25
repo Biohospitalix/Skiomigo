@@ -45,7 +45,7 @@ struct WatchView: View {
             } else {
                 ScrollView {
                     VStack(spacing: 9) {
-                        Image(systemName: "visionpro.fill").font(.title).foregroundStyle(Alpine.lime).accessibilityHidden(true)
+                        Image("SkiomigoMark").resizable().scaledToFit().frame(width: 52, height: 40).foregroundStyle(Alpine.lime).accessibilityHidden(true)
                         Text(verbatim: "Skiomigo").font(.title3.weight(.black)).italic().foregroundStyle(Alpine.ivory)
                         Button {
                             if store.pending != nil { retry() } else { controller.start() }
