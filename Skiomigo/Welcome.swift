@@ -3,6 +3,8 @@ import SwiftUI
 struct Welcome: View {
     let finish: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduce
+    @AppStorage("weatherOptIn") private var weatherEnabled = false
+    @State private var privacy = false
     @State private var entered = false
 
     var body: some View {
@@ -15,7 +17,7 @@ struct Welcome: View {
                 LinearGradient(colors: [.clear, Alpine.ink.opacity(0.94), Alpine.ink],
                                startPoint: .top, endPoint: .bottom)
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 16) {
                         Spacer(minLength: 54)
                         Wordmark().font(.largeTitle).foregroundStyle(Alpine.lime)
                         Text("Le ski appartient à tout le monde.").font(.largeTitle.bold())
@@ -23,6 +25,11 @@ struct Welcome: View {
                         Label("Retrouvez vos descentes et votre vidéo dans le Journal.", systemImage: "film")
                         Text("Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.")
                             .foregroundStyle(Alpine.lime).font(.headline)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Toggle("Météo", isOn: $weatherEnabled)
+                            Text("Si activée, la météo transmet à Open-Meteo les dates, la position et l’altitude arrondies.").font(.footnote).fixedSize(horizontal: false, vertical: true)
+                            Button { privacy = true } label: { Text("Confidentialité").underline().foregroundStyle(Alpine.lime) }
+                        }
                         Button(action: finish) {
                             Text("Découvrir Skiomigo").bold().frame(maxWidth: .infinity, minHeight: 58)
                                 .background(Alpine.lime, in: Capsule()).foregroundStyle(Alpine.ink)
@@ -34,6 +41,11 @@ struct Welcome: View {
             }.foregroundStyle(Alpine.ivory)
         }
         .background(Alpine.ink.ignoresSafeArea())
+        .sheet(isPresented: $privacy) {
+            NavigationStack {
+                PrivacyPage().toolbar { Button("OK") { privacy = false } }
+            }
+        }
         .onAppear { withAnimation(reduce ? nil : .easeOut(duration: 1.4)) { entered = true } }
     }
 }

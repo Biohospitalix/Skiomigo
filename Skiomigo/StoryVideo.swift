@@ -559,9 +559,8 @@ struct StoryVideo {
     }
 
     private static func brand(y: CGFloat) {
-        let symbol = UIImage(systemName: "visionpro.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 64))
-        symbol?.withTintColor(UIColor(red: 0.88, green: 0.99, blue: 0.19, alpha: 1), renderingMode: .alwaysOriginal)
-            .draw(in: CGRect(x: 290, y: y + 20, width: 96, height: 50))
+        let symbol = UIImage(named: "SkiomigoMark")
+        symbol?.withRenderingMode(.alwaysOriginal).draw(in: CGRect(x: 300, y: y + 9, width: 95, height: 72))
         text("Skiomigo", size: 72, weight: .black, x: 600, y: y)
     }
 

@@ -15,7 +15,7 @@ enum Alpine {
 struct Wordmark: View {
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: "visionpro.fill").accessibilityHidden(true)
+            Image("SkiomigoMark").resizable().scaledToFit().frame(width: 30, height: 23).accessibilityHidden(true)
             Text(verbatim: "Skiomigo").fontWeight(.black).italic().tracking(-0.9)
         }.fixedSize()
     }
