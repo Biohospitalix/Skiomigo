@@ -145,6 +145,24 @@ final class PisteStore {
         return resort(at: coordinate) ?? favorite ?? shown
     }
 
+    /// À un croisement, éviter d'attribuer une photo à la mauvaise piste.
+    func nameAtStop(lat: Double, lon: Double) -> String? {
+        var distances: [String: Double] = [:]
+        for resort in resorts where resort.contains(lat: lat, lon: lon) {
+            for run in map(for: resort).runs {
+                let distance = run.distance(lat: lat, lon: lon)
+                guard distance <= 35 else { continue }
+                let name = run.n.trimmingCharacters(in: .whitespacesAndNewlines)
+                distances[name] = min(distances[name] ?? .infinity, distance)
+            }
+        }
+        guard let nearest = distances.min(by: { $0.value < $1.value }),
+              !nearest.key.isEmpty, nearest.value <= 25,
+              !distances.contains(where: { $0.key != nearest.key && $0.value < nearest.value + 8 })
+        else { return nil }
+        return nearest.key
+    }
+
     /// Nom et couleur de la piste la plus souvent suivie pendant une descente.
     func piste(for points: ArraySlice<TrackPoint>) -> Piste? {
         guard let middle = points.dropFirst(points.count / 2).first else { return nil }
