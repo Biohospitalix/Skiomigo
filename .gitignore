@@ -1,0 +1,17 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+*.xcuserstate
+__pycache__/
+Config/Local.xcconfig
+Config/TestFlight.plist
+Audit/
+.env*
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+*.xcarchive/
+*.ipa
+*.key
+*.pem

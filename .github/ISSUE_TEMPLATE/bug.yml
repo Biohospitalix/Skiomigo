@@ -1,0 +1,22 @@
+name: Signaler un bug
+description: Signaler un bug dans Skiomigo
+title: "[bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Ce formulaire est public. Gardez vos informations personnelles, traces GPS et données de santé privées."
+  - type: textarea
+    attributes:
+      label: "Appareil, version du système et build"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Étapes pour reproduire"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Résultat attendu et résultat observé"
+    validations:
+      required: true

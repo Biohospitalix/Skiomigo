@@ -1,0 +1,210 @@
+{
+  "sourceLanguage": "fr",
+  "strings": {
+    "NSHealthShareUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo liest dein Gewicht, um deine Kalorien zu schätzen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo reads your weight to estimate your calories."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo lit votre poids pour estimer vos calories."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo legge il tuo peso per stimare le calorie."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo leest je gewicht om je calorieën te schatten."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo speichert deine Skitage als Trainings in Health."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo saves your ski sessions as workouts in Health."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo enregistre vos sorties ski comme entraînements dans Santé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo salva le tue uscite sugli sci come allenamenti in Salute."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo bewaart je skisessies als work-outs in Gezondheid."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo nutzt GPS, um deine Abfahrten aufzuzeichnen. Deine Skitage bleiben auf deinen Geräten; nur das Wetter nutzt eine ungefähre Position."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo uses GPS to record your runs. Your sessions stay on your devices; only the weather uses an approximate position."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo utilise le GPS pour enregistrer vos descentes. Vos sorties restent sur vos appareils ; seule la météo utilise une position approximative."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo usa il GPS per registrare le discese. Le uscite restano sui tuoi dispositivi; solo il meteo usa una posizione approssimativa."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo gebruikt gps om je afdalingen op te nemen. Je sessies blijven op je apparaten; alleen het weer gebruikt een globale positie."
+          }
+        }
+      }
+    },
+    "NSMotionUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Barometer dient zur genauen Messung der Höhenmeter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The barometer is used to measure vertical drop precisely."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le baromètre sert à mesurer précisément le dénivelé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il barometro serve a misurare con precisione il dislivello."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De barometer wordt gebruikt om het hoogteverschil nauwkeurig te meten."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo speichert Videos deiner Abfahrten in Fotos, wenn du es möchtest."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo saves videos of your runs to Photos when you ask."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo enregistre dans Photos les vidéos de vos descentes quand vous le demandez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo salva in Foto i video delle tue discese quando lo chiedi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo bewaart video's van je afdalingen in Foto's wanneer je dat vraagt."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo zeigt die Fotos und Videos deiner Skitage. Sie bleiben auf deinem iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo shows the photos and videos taken during your ski days. They stay on your iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo affiche les photos et vidéos prises pendant vos journées de ski. Elles restent sur votre iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo mostra le foto e i video scattati durante le giornate sugli sci. Restano sul tuo iPhone."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo toont de foto's en video's van je skidagen. Ze blijven op je iPhone."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

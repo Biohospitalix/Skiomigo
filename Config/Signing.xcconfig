@@ -1,0 +1,3 @@
+SKI_TEAM =
+SKI_BUNDLE = org.example.skiomigo
+#include? "Local.xcconfig"

@@ -1,0 +1,142 @@
+{
+  "sourceLanguage": "fr",
+  "strings": {
+    "NSHealthShareUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo liest beim Skifahren deine Herzfrequenz und Kalorien."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo reads your heart rate and calories while you ski."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo lit votre fréquence cardiaque et vos calories pendant le ski."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo legge frequenza cardiaca e calorie mentre scii."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo leest je hartslag en calorieën tijdens het skiën."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo speichert deine Skitage als Trainings in Health."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo saves your ski sessions as workouts in Health."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo enregistre vos sorties ski comme entraînements dans Santé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo salva le tue uscite sugli sci come allenamenti in Salute."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo bewaart je skisessies als work-outs in Gezondheid."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo nutzt GPS, um deine Abfahrten aufzuzeichnen. Die Daten bleiben auf deinen Geräten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo uses GPS to record your runs. Data stays on your devices."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo utilise le GPS pour enregistrer vos descentes. Les données restent sur vos appareils."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo usa il GPS per registrare le discese. I dati restano sui tuoi dispositivi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiomigo gebruikt gps om je afdalingen op te nemen. De gegevens blijven op je apparaten."
+          }
+        }
+      }
+    },
+    "NSMotionUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Barometer dient zur genauen Messung der Höhenmeter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The barometer is used to measure vertical drop precisely."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le baromètre sert à mesurer précisément le dénivelé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il barometro serve a misurare con precisione il dislivello."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De barometer wordt gebruikt om het hoogteverschil nauwkeurig te meten."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

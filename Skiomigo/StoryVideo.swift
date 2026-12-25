@@ -1,0 +1,489 @@
+import AVFoundation
+import MapKit
+import Photos
+import UIKit
+import VideoToolbox
+
+/// Vidéo verticale (1080 × 1920) où les photos et vidéos de la journée sont en avant,
+/// avec la vitesse du moment et la carte en surimpression.
+struct StoryVideo {
+    enum Kind {
+        /// Toute la journée : extraits, meilleure descente et bilan.
+        case summary
+        /// Une seule vidéo, entière, enrichie.
+        case single
+    }
+
+    let kind: Kind
+    let track: DayTrack
+    let media: [DayPhoto]
+    let resortName: String?
+    let annotations: StoryAnnotations
+
+    static let size = CGSize(width: 1080, height: 1920)
+    private static let fps = 30
+    private static let photoSeconds = 2.5
+    /// Longueur d'un extrait dans le résumé.
+    private static let clipSeconds = 6.0
+    private static let bounds = CGRect(origin: .zero, size: size)
+
+    struct Failure: LocalizedError {
+        var errorDescription: String? { String(localized: "La vidéo n'a pas pu être créée. Vérifiez le réseau (fond de carte) et réessayez.") }
+    }
+
+    private enum Part {
+        case title
+        case photo(UIImage, Date)
+        case clip(AVAsset, CMTimeRange, Date)
+        case run(Segment)
+        case outro
+
+        var seconds: Double {
+            switch self {
+            case .title: 2
+            case .photo: StoryVideo.photoSeconds
+            case let .clip(_, range, _): range.duration.seconds
+            case .run: 6
+            case .outro: 3.5
+            }
+        }
+    }
+
+    private struct MiniMap {
+        let image: UIImage
+        let line: [CGPoint]
+    }
+
+    /// Le son d'un extrait, à replacer au bon moment.
+    private struct Sound {
+        let asset: AVAsset
+        let range: CMTimeRange
+        let at: CMTime
+    }
+
+    // MARK: Montage
+
+    private func parts() async -> [Part] {
+        var list: [Part] = []
+        for item in media.sorted(by: { $0.date < $1.date }) {
+            if item.isVideo {
+                guard let asset = await Self.asset(item.asset),
+                      let duration = try? await asset.load(.duration).seconds, duration > 0 else { continue }
+                let length = kind == .single ? duration : min(duration, Self.clipSeconds)
+                let start = kind == .single ? 0 : highlight(from: item.date, duration: duration, length: length)
+                list.append(.clip(asset, CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 600),
+                                                     duration: CMTime(seconds: length, preferredTimescale: 600)),
+                                  item.date.addingTimeInterval(start)))
+            } else {
+                var best: UIImage?
+                for await image in PhotoLibrary.image(item.asset, size: CGSize(width: 2160, height: 2160)) { best = image }
+                if let best { list.append(.photo(best, item.date)) }
+            }
+        }
+        guard kind == .summary else { return list }
+        // La descente la plus rapide, à sa place dans la journée.
+        if let best = track.segments.filter({ $0.kind == .run }).max(by: { $0.maxSpeed < $1.maxSpeed }) {
+            let time = track.points[best.start].time
+            let index = list.firstIndex { part in
+                switch part {
+                case let .photo(_, date), let .clip(_, _, date): date > time
+                default: false
+                }
+            } ?? list.count
+            list.insert(.run(best), at: index)
+        }
+        return [.title] + list + [.outro]
+    }
+
+    /// Le moment le plus rapide de la vidéo, d'après la trace.
+    private func highlight(from date: Date, duration: Double, length: Double) -> Double {
+        var best = (start: 0.0, speed: -1.0)
+        for start in stride(from: 0.0, through: max(0, duration - length), by: 1) {
+            let speed = stride(from: 0.0, to: length, by: 1)
+                .compactMap { moment(date.addingTimeInterval(start + $0))?.speed }
+                .reduce(0, +)
+            if speed > best.speed { best = (start, speed) }
+        }
+        return best.start
+    }
+
+    private static func asset(_ asset: PHAsset) async -> AVAsset? {
+        await withCheckedContinuation { continuation in
+            let options = PHVideoRequestOptions()
+            options.isNetworkAccessAllowed = true
+            options.deliveryMode = .highQualityFormat
+            PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { asset, _, _ in
+                continuation.resume(returning: asset)
+            }
+        }
+    }
+
+    // MARK: Position à un instant
+
+    private struct Moment {
+        var index: Int
+        var share: Double
+        var speed: Double
+        var altitude: Double
+    }
+
+    /// Nil si rien n'était enregistré à cet instant.
+    private func moment(_ time: Date) -> Moment? {
+        let points = track.points
+        guard points.count > 1, time >= points[0].time, time <= points[points.count - 1].time else { return nil }
+        let index = track.index(at: time)
+        let next = min(index + 1, points.count - 1)
+        let gap = points[next].time.timeIntervalSince(points[index].time)
+        guard gap <= 30 else { return nil }
+        let share = gap > 0 ? min(1, max(0, time.timeIntervalSince(points[index].time) / gap)) : 0
+        return Moment(index: index, share: share,
+                      speed: points[index].speed + (points[next].speed - points[index].speed) * share,
+                      altitude: points[index].alt + (points[next].alt - points[index].alt) * share)
+    }
+
+    // MARK: Rendu
+
+    func render(progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
+        let parts = await parts()
+        try Task.checkCancellation()
+        guard !parts.isEmpty, track.points.count > 1 else { throw Failure() }
+        let coordinates = track.points.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+        let mini = try await snapshot(coordinates, size: CGSize(width: 320, height: 320), line: 7)
+        let full = try await snapshot(coordinates, size: Self.size, line: 10)
+        var runMap = full
+        for case let .run(segment) in parts {
+            runMap = try await snapshot(Array(coordinates[segment.start...segment.end]), size: Self.size, line: 10, room: 1.9)
+        }
+        let notes = annotations.image(size: Self.size)
+        let total = parts.reduce(0) { $0 + $1.seconds }
+
+        let silent = URL.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mp4")
+        defer { try? FileManager.default.removeItem(at: silent) }
+        let writer = try AVAssetWriter(outputURL: silent, fileType: .mp4)
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
+            AVVideoCodecKey: AVVideoCodecType.h264,
+            AVVideoWidthKey: Int(Self.size.width),
+            AVVideoHeightKey: Int(Self.size.height),
+        ])
+        let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferWidthKey as String: Int(Self.size.width),
+            kCVPixelBufferHeightKey as String: Int(Self.size.height),
+        ])
+        defer { if writer.status == .writing { writer.cancelWriting() } }
+        writer.add(input)
+        guard writer.startWriting() else { throw writer.error ?? Failure() }
+        writer.startSession(atSourceTime: .zero)
+
+        var frame = 0
+        var sounds: [Sound] = []
+
+        // Les annotations habillent les images, pas les écrans de titre et de bilan.
+        func append(annotated: Bool = true, _ content: (CGContext) -> Void) async throws {
+            try Task.checkCancellation()
+            while !input.isReadyForMoreMediaData {
+                guard writer.status == .writing else { throw writer.error ?? Failure() }
+                try await Task.sleep(for: .milliseconds(5))
+            }
+            guard let pool = adaptor.pixelBufferPool,
+                  let buffer = Self.draw(pool: pool, { context in
+                      content(context)
+                      if annotated || media.isEmpty { notes?.draw(at: .zero) }
+                  }),
+                  adaptor.append(buffer, withPresentationTime: CMTime(value: CMTimeValue(frame), timescale: CMTimeScale(Self.fps)))
+            else { throw writer.error ?? Failure() }
+            frame += 1
+            if frame % 15 == 0 { progress(min(0.95, Double(frame) / (total * Double(Self.fps)))) }
+        }
+
+        for part in parts {
+            try Task.checkCancellation()
+            let count = max(1, Int(part.seconds * Double(Self.fps)))
+            switch part {
+            case .title:
+                for _ in 0..<count { try await append(annotated: false) { drawTitle($0, full) } }
+            case .outro:
+                for _ in 0..<count { try await append(annotated: false) { drawOutro($0, full) } }
+            case let .run(segment):
+                let start = track.points[segment.start].time
+                let length = track.points[segment.end].time.timeIntervalSince(start)
+                for step in 0..<count {
+                    let time = start.addingTimeInterval(length * Double(step) / Double(count))
+                    try await append { drawRun($0, runMap, segment, time) }
+                }
+            case let .photo(image, date):
+                for step in 0..<count {
+                    try await append { context in
+                        Self.fill(context, image, zoom: 1 + 0.08 * Double(step) / Double(count))
+                        overlay(context, mini, date)
+                    }
+                }
+            case let .clip(asset, range, date):
+                sounds.append(Sound(asset: asset, range: range,
+                                    at: CMTime(value: CMTimeValue(frame), timescale: CMTimeScale(Self.fps))))
+                try await frames(of: asset, in: range) { image, offset in
+                    try await append { context in
+                        Self.fill(context, image, zoom: 1)
+                        overlay(context, mini, date.addingTimeInterval(offset))
+                    }
+                }
+            }
+        }
+        input.markAsFinished()
+        await writer.finishWriting()
+        guard writer.status == .completed else { throw writer.error ?? Failure() }
+        return try await mix(silent, sounds)
+    }
+
+    /// Images d'un extrait à 30 par seconde, redressées et ramenées en couleurs standard.
+    private func frames(of asset: AVAsset, in range: CMTimeRange,
+                        _ body: (UIImage, Double) async throws -> Void) async throws {
+        let videoTracks = try await asset.loadTracks(withMediaType: .video)
+        let composition = try await AVMutableVideoComposition.videoComposition(withPropertiesOf: asset)
+        composition.frameDuration = CMTime(value: 1, timescale: CMTimeScale(Self.fps))
+        composition.colorPrimaries = AVVideoColorPrimaries_ITU_R_709_2
+        composition.colorTransferFunction = AVVideoTransferFunction_ITU_R_709_2
+        composition.colorYCbCrMatrix = AVVideoYCbCrMatrix_ITU_R_709_2
+        let reader = try AVAssetReader(asset: asset)
+        reader.timeRange = range
+        let output = AVAssetReaderVideoCompositionOutput(videoTracks: videoTracks, videoSettings: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+        ])
+        output.videoComposition = composition
+        output.alwaysCopiesSampleData = false
+        reader.add(output)
+        guard reader.startReading() else { throw reader.error ?? Failure() }
+        defer { reader.cancelReading() }
+        while let sample = output.copyNextSampleBuffer() {
+            try Task.checkCancellation()
+            guard let buffer = CMSampleBufferGetImageBuffer(sample) else { continue }
+            var image: CGImage?
+            VTCreateCGImageFromCVPixelBuffer(buffer, options: nil, imageOut: &image)
+            guard let image else { continue }
+            let offset = CMSampleBufferGetPresentationTimeStamp(sample).seconds - range.start.seconds
+            try await body(UIImage(cgImage: image), max(0, offset))
+        }
+    }
+
+    /// Ajoute le son des extraits aux images.
+    private func mix(_ silent: URL, _ sounds: [Sound]) async throws -> URL {
+        let url = URL.temporaryDirectory.appendingPathComponent(
+            "Skiomigo-" + UUID().uuidString + ".mp4")
+        var completed = false
+        defer { if !completed { try? FileManager.default.removeItem(at: url) } }
+        let picture = AVURLAsset(url: silent)
+        let composition = AVMutableComposition()
+        let duration = try await picture.load(.duration)
+        guard let source = try await picture.loadTracks(withMediaType: .video).first,
+              let video = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid)
+        else { throw Failure() }
+        try video.insertTimeRange(CMTimeRange(start: .zero, duration: duration), of: source, at: .zero)
+        var audio: AVMutableCompositionTrack?
+        for sound in sounds {
+            guard let track = try await sound.asset.loadTracks(withMediaType: .audio).first else { continue }
+            if audio == nil {
+                audio = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)
+            }
+            let available = try await track.load(.timeRange)
+            try audio?.insertTimeRange(sound.range.intersection(available), of: track, at: sound.at)
+        }
+        guard let export = AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetHighestQuality)
+        else { throw Failure() }
+        try await export.export(to: url, as: .mp4)
+        try Task.checkCancellation()
+        completed = true
+        return url
+    }
+
+    // MARK: Carte
+
+    private func snapshot(_ coordinates: [CLLocationCoordinate2D], size: CGSize, line width: CGFloat,
+                          room: Double = 1.25) async throws -> MiniMap {
+        var rect = MKPolyline(coordinates: coordinates, count: coordinates.count).boundingMapRect
+        let ratio = size.height / size.width
+        let smallest = 700 * MKMapPointsPerMeterAtLatitude(coordinates[0].latitude)
+        let breadth = max(rect.width * room, rect.height * room / ratio, smallest)
+        // Avec de la marge, le tracé remonte au-dessus du cartouche de vitesse.
+        rect = MKMapRect(x: rect.midX - breadth / 2, y: rect.midY - breadth * ratio * (room > 1.5 ? 0.42 : 0.5),
+                         width: breadth, height: breadth * ratio)
+        let options = MKMapSnapshotter.Options()
+        options.mapRect = rect
+        options.size = CGSize(width: size.width / 2, height: size.height / 2)
+        options.traitCollection = UITraitCollection(displayScale: 2)
+        let configuration = MKStandardMapConfiguration(elevationStyle: .flat)
+        configuration.pointOfInterestFilter = .excludingAll
+        options.preferredConfiguration = configuration
+        let snapshot = try await MKMapSnapshotter(options: options).start()
+        let line = coordinates.map { coordinate in
+            let point = snapshot.point(for: coordinate)
+            return CGPoint(x: point.x * 2, y: point.y * 2)
+        }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+            snapshot.image.draw(in: CGRect(origin: .zero, size: size))
+            Self.stroke(renderer.cgContext, line[...], color: .systemGray, width: width)
+        }
+        return MiniMap(image: image, line: line)
+    }
+
+    // MARK: Dessin
+
+    private static func draw(pool: CVPixelBufferPool, _ content: (CGContext) -> Void) -> CVPixelBuffer? {
+        var buffer: CVPixelBuffer?
+        CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer)
+        guard let buffer else { return nil }
+        CVPixelBufferLockBaseAddress(buffer, [])
+        defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
+        guard let context = CGContext(
+            data: CVPixelBufferGetBaseAddress(buffer), width: Int(size.width), height: Int(size.height),
+            bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(buffer), space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
+        else { return nil }
+        // Repère de UIKit : origine en haut à gauche.
+        context.translateBy(x: 0, y: size.height)
+        context.scaleBy(x: 1, y: -1)
+        UIGraphicsPushContext(context)
+        content(context)
+        UIGraphicsPopContext()
+        return buffer
+    }
+
+    /// Une image verticale remplit le cadre ; une horizontale est montrée entière sur elle-même assombrie.
+    private static func fill(_ context: CGContext, _ image: UIImage, zoom: Double) {
+        func draw(_ scale: CGFloat) {
+            let fitted = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+            image.draw(in: CGRect(x: (size.width - fitted.width) / 2, y: (size.height - fitted.height) / 2,
+                                  width: fitted.width, height: fitted.height))
+        }
+        let cover = max(size.width / image.size.width, size.height / image.size.height)
+        if image.size.width / image.size.height < 0.8 {
+            draw(cover * zoom)
+        } else {
+            draw(cover)
+            context.setFillColor(UIColor(red: 0, green: 0.145, blue: 0.09, alpha: 1).withAlphaComponent(0.88).cgColor)
+            context.fill(bounds)
+            draw(min(size.width / image.size.width, size.height / image.size.height) * zoom)
+        }
+    }
+
+    /// Vitesse et carte par-dessus l'image, « Skiomigo » en bas.
+    private func overlay(_ context: CGContext, _ mini: MiniMap, _ date: Date) {
+        let now = moment(date)
+        let clock = date.formatted(date: .omitted, time: .shortened)
+        if let now {
+            Self.text(Format.speed(now.speed), size: 170, weight: .heavy, x: 60, y: 1430, centered: false)
+            Self.text("km/h", size: 46, weight: .bold, x: 66, y: 1620, centered: false)
+            Self.text("\(Format.meters(now.altitude)) m · \(clock)", size: 38, weight: .semibold, x: 66, y: 1682, centered: false)
+
+            let frame = CGRect(x: 700, y: 1410, width: 320, height: 320)
+            context.saveGState()
+            context.addPath(CGPath(roundedRect: frame, cornerWidth: 40, cornerHeight: 40, transform: nil))
+            context.clip()
+            mini.image.draw(in: frame)
+            context.translateBy(x: frame.minX, y: frame.minY)
+            let here = Self.point(mini.line, now)
+            Self.stroke(context, (mini.line[0...now.index] + [here])[...], color: .skiTrace, width: 7)
+            Self.dot(context, here, radius: 16)
+            context.restoreGState()
+        } else {
+            Self.text(clock, size: 46, weight: .semibold, x: 66, y: 1682, centered: false)
+        }
+        Self.brand(y: 1790)
+    }
+
+    private func drawTitle(_ context: CGContext, _ map: MiniMap) {
+        dimmed(context, map)
+        Self.text(resortName ?? String(localized: "Ma journée de ski"), size: 72, weight: .heavy, x: 540, y: 760)
+        if let day = track.points.first?.time {
+            Self.text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)), size: 52, weight: .semibold, x: 540, y: 880)
+        }
+        Self.brand(y: 1790)
+    }
+
+    private func drawRun(_ context: CGContext, _ map: MiniMap, _ segment: Segment, _ time: Date) {
+        map.image.draw(at: .zero)
+        let now = moment(time)
+        if var local = now {
+            local.index = min(max(0, local.index - segment.start), map.line.count - 1)
+            let here = Self.point(map.line, local)
+            Self.stroke(context, (map.line[0...local.index] + [here])[...], color: .skiTrace, width: 16)
+            Self.dot(context, here, radius: 28)
+        }
+        Self.panel(context, CGRect(x: 60, y: 1360, width: 960, height: 390))
+        Self.text(String(localized: "Descente la plus rapide"), size: 46, weight: .bold, x: 540, y: 1385)
+        Self.text(Format.speed(now?.speed ?? 0), size: 190, weight: .heavy, x: 540, y: 1435)
+        Self.text("km/h", size: 46, weight: .bold, x: 540, y: 1655)
+        Self.brand(y: 1790)
+    }
+
+    private func drawOutro(_ context: CGContext, _ map: MiniMap) {
+        dimmed(context, map)
+        let runs = track.segments.filter { $0.kind == .run }
+        let lines = [
+            "\(Format.speed(runs.map(\.maxSpeed).max() ?? 0)) km/h max",
+            String(localized: "\(Format.meters(runs.reduce(0) { $0 + $1.vertical })) m de dénivelé"),
+            "\(Format.kilometers(runs.reduce(0) { $0 + $1.distance })) km",
+            String(localized: "Descentes : \(runs.count)"),
+        ]
+        for (row, line) in lines.enumerated() {
+            Self.text(line, size: 80, weight: .heavy, x: 540, y: 640 + CGFloat(row) * 160)
+        }
+        Self.brand(y: 1790)
+    }
+
+    private func dimmed(_ context: CGContext, _ map: MiniMap) {
+        map.image.draw(at: .zero)
+        Self.stroke(context, map.line[...], color: .skiTrace, width: 14)
+        context.setFillColor(UIColor.black.withAlphaComponent(0.55).cgColor)
+        context.fill(Self.bounds)
+    }
+
+    private static func point(_ line: [CGPoint], _ moment: Moment) -> CGPoint {
+        let a = line[moment.index], b = line[min(moment.index + 1, line.count - 1)]
+        return CGPoint(x: a.x + (b.x - a.x) * moment.share, y: a.y + (b.y - a.y) * moment.share)
+    }
+
+    private static func brand(y: CGFloat) {
+        let symbol = UIImage(systemName: "visionpro.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 64))
+        symbol?.withTintColor(UIColor(red: 0.88, green: 0.99, blue: 0.19, alpha: 1), renderingMode: .alwaysOriginal)
+            .draw(in: CGRect(x: 290, y: y + 20, width: 96, height: 50))
+        text("Skiomigo", size: 72, weight: .black, x: 600, y: y)
+    }
+
+    private static func dot(_ context: CGContext, _ center: CGPoint, radius: CGFloat) {
+        context.setFillColor(UIColor.white.cgColor)
+        context.fillEllipse(in: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+        context.setFillColor(UIColor.skiTrace.cgColor)
+        context.fillEllipse(in: CGRect(x: center.x, y: center.y, width: 0, height: 0).insetBy(dx: -radius * 0.65, dy: -radius * 0.65))
+    }
+
+    private static func panel(_ context: CGContext, _ rect: CGRect) {
+        context.setFillColor(UIColor(red: 0, green: 0.15, blue: 0.09, alpha: 0.85).cgColor)
+        context.addPath(CGPath(roundedRect: rect, cornerWidth: 48, cornerHeight: 48, transform: nil))
+        context.fillPath()
+    }
+
+    private static func stroke(_ context: CGContext, _ line: ArraySlice<CGPoint>, color: UIColor, width: CGFloat) {
+        guard line.count > 1 else { return }
+        context.setStrokeColor(color.cgColor)
+        context.setLineWidth(width)
+        context.setLineCap(.round)
+        context.setLineJoin(.round)
+        context.addLines(between: Array(line))
+        context.strokePath()
+    }
+
+    /// Texte blanc ombré ; `y` est le haut de la ligne, `x` son centre ou son bord gauche.
+    private static func text(_ string: String, size: CGFloat, weight: UIFont.Weight,
+                             x: CGFloat, y: CGFloat, centered: Bool = true) {
+        var font = UIFont.systemFont(ofSize: size, weight: weight)
+        if weight == .black, let italic = font.fontDescriptor.withSymbolicTraits([.traitBold, .traitItalic]) { font = UIFont(descriptor: italic, size: size) }
+        let shadow = NSShadow()
+        shadow.shadowColor = UIColor.black.withAlphaComponent(0.85)
+        shadow.shadowBlurRadius = 16
+        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: UIColor.white, .shadow: shadow]
+        let width = (string as NSString).size(withAttributes: attributes).width
+        (string as NSString).draw(at: CGPoint(x: centered ? x - width / 2 : x, y: y), withAttributes: attributes)
+    }
+}

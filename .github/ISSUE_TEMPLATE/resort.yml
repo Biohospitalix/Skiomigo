@@ -1,0 +1,22 @@
+name: Corriger une piste ou une webcam
+description: Corriger une piste ou une webcam dans Skiomigo
+title: "[resort] "
+body:
+  - type: markdown
+    attributes:
+      value: "Ce formulaire est public. Gardez vos informations personnelles, traces GPS et données de santé privées."
+  - type: textarea
+    attributes:
+      label: "Station et pays"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Piste ou webcam concernée"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Correction et source publique"
+    validations:
+      required: true

@@ -1,0 +1,22 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  tests:
+    name: Swift et langues
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash Tests/run.sh
+      - run: |
+          python3 Tools/translations.py
+          python3 Tools/generate_project.py
+          git diff --exit-code
+          python3 Tests/languages.py --catalogs

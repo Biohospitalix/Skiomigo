@@ -1,0 +1,258 @@
+import MapKit
+import SwiftUI
+
+/// Carte avec les pistes d'une station et, éventuellement, une trace enregistrée.
+/// MKMultiPolyline reste fluide avec les grands domaines (plus de 1 000 pistes).
+struct PisteMapView: UIViewRepresentable {
+    var map: ResortMap?
+    var mapID: String = ""
+    var track: [TrackPoint] = []
+    var showsUser = true
+    /// Position sur laquelle zoomer et se centrer (le skieur dans la station).
+    var focus: CLLocationCoordinate2D?
+    /// Changer cette valeur recentre la carte.
+    var recenter = 0
+    var threeD = false
+    var snow = false
+    var highlight: Piste?
+    var onTap: ((CLLocationCoordinate2D) -> Void)?
+
+    final class Overlay: MKMultiPolyline {
+        var color: UIColor = .systemGray
+        var width: CGFloat = 3
+        var dashed = false
+    }
+
+    final class SelectedLine: MKPolyline {}
+    final class TrackLine: MKPolyline {}
+
+    final class NameLabel: NSObject, MKAnnotation {
+        let name: String
+        let color: UIColor
+        let coordinate: CLLocationCoordinate2D
+
+        init(_ name: String, color: UIColor, at coordinate: CLLocationCoordinate2D) {
+            (self.name, self.color, self.coordinate) = (name, color, coordinate)
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> MKMapView {
+        let view = MKMapView()
+        view.delegate = context.coordinator
+        view.applyStyle(snow: false, around: nil)
+        view.showsUserLocation = showsUser
+        view.showsCompass = true
+        view.showsScale = true
+        view.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped)))
+        if showsUser {
+            let button = MKUserTrackingButton(mapView: view)
+            button.backgroundColor = .systemBackground
+            button.layer.cornerRadius = 10
+            button.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(button)
+            NSLayoutConstraint.activate([
+                button.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -12),
+                button.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 56),
+            ])
+        }
+        return view
+    }
+
+    func updateUIView(_ view: MKMapView, context: Context) {
+        let coordinator = context.coordinator
+        coordinator.onTap = onTap
+
+        if coordinator.mapID != mapID || coordinator.recenter != recenter {
+            coordinator.mapID = mapID
+            coordinator.recenter = recenter
+            coordinator.focused = false
+            coordinator.runs = map?.runs ?? []
+            view.removeOverlays(view.overlays.filter { $0 is Overlay })
+            if let map {
+                let overlays = Self.makeOverlays(map)
+                view.addOverlays(overlays, level: .aboveRoads)
+                if track.isEmpty, let first = overlays.first {
+                    let rect = overlays.reduce(first.boundingMapRect) { $0.union($1.boundingMapRect) }
+                    view.setVisibleMapRect(rect, edgePadding: .init(top: 60, left: 30, bottom: 60, right: 30), animated: false)
+                }
+            }
+        }
+
+        if let focus, !coordinator.focused {
+            coordinator.focused = true
+            view.setRegion(MKCoordinateRegion(center: focus, latitudinalMeters: 1800, longitudinalMeters: 1800), animated: false)
+            view.userTrackingMode = .follow
+        }
+
+        // Après le cadrage : la neige est centrée sur la station, et l'inclinaison conservée.
+        if coordinator.style != "\(snow) \(mapID)" {
+            coordinator.style = "\(snow) \(mapID)"
+            let center = map?.runs.first?.coordinates.first
+                ?? track.first.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+            view.applyStyle(snow: snow, around: center)
+            coordinator.tilted = nil
+        }
+        if coordinator.tilted != threeD {
+            coordinator.tilted = threeD
+            if let camera = view.camera.copy() as? MKMapCamera {
+                camera.pitch = threeD ? 65 : 0
+                view.setCamera(camera, animated: true)
+            }
+        }
+
+        if coordinator.selected != highlight?.c {
+            coordinator.selected = highlight?.c
+            view.removeOverlays(view.overlays.filter { $0 is SelectedLine })
+            if let coords = highlight?.coordinates, coords.count > 1 {
+                view.addOverlay(SelectedLine(coordinates: coords, count: coords.count), level: .aboveRoads)
+            }
+        }
+        // Tronçons de 128 points. À chaque relevé, seul le dernier tronçon change.
+        if coordinator.trackStart != track.first?.time || track.count < coordinator.trackCount {
+            view.removeOverlays(view.overlays.filter { $0 is TrackLine })
+            coordinator.trackStart = track.first?.time
+            coordinator.trackCount = 0
+            coordinator.partial = []
+        }
+        if coordinator.trackCount != track.count, track.count > 1 {
+            let initial = coordinator.trackCount == 0
+            view.removeOverlays(coordinator.partial)
+            coordinator.partial = []
+            let from = max(0, coordinator.trackCount - 1) / 128 * 128
+            coordinator.trackCount = track.count
+            var bounds = MKMapRect.null
+            for i in stride(from: from, to: track.count - 1, by: 128) {
+                let end = min(i + 128, track.count - 1)
+                var start = i
+                for j in (i+1)...end {
+                    let gap = track[j].time.timeIntervalSince(track[j-1].time) > 30
+                    if gap || j == end {
+                        let last = gap ? j - 1 : j
+                        if last > start {
+                            let points = track[start...last].map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+                            let line = TrackLine(coordinates: points, count: points.count)
+                            view.addOverlay(line, level: .aboveLabels)
+                            bounds = bounds.union(line.boundingMapRect)
+                            if end - i < 128 { coordinator.partial.append(line) }
+                        }
+                        start = j
+                    }
+                }
+            }
+            if initial && !bounds.isNull {
+                view.setVisibleMapRect(bounds, edgePadding: .init(top: 40, left: 40, bottom: 40, right: 40), animated: false)
+            }
+        }
+    }
+
+    static func makeOverlays(_ map: ResortMap) -> [Overlay] {
+        func overlay(_ pistes: [Piste], color: UIColor, width: CGFloat, dashed: Bool = false) -> Overlay? {
+            guard !pistes.isEmpty else { return nil }
+            let lines = pistes.map { piste in
+                let coordinates = piste.coordinates
+                return MKPolyline(coordinates: coordinates, count: coordinates.count)
+            }
+            let result = Overlay(lines)
+            (result.color, result.width, result.dashed) = (color, width, dashed)
+            return result
+        }
+        let runs = Dictionary(grouping: map.runs) { Difficulty($0.d) }
+        var overlays = Difficulty.allCases.compactMap { overlay(runs[$0] ?? [], color: $0.color, width: 3) }
+        if let lifts = overlay(map.lifts, color: .darkGray, width: 1.2, dashed: true) { overlays.append(lifts) }
+        return overlays
+    }
+
+    final class Coordinator: NSObject, MKMapViewDelegate {
+        var mapID = ""
+        var selected: [Double]?
+        var partial: [TrackLine] = []
+        var trackStart: Date?
+        var trackCount = 0
+        var recenter = 0
+        var focused = false
+        var style = ""
+        var tilted: Bool?
+        var runs: [Piste] = []
+        var onTap: ((CLLocationCoordinate2D) -> Void)?
+
+        @objc func tapped(_ gesture: UITapGestureRecognizer) {
+            guard let view = gesture.view as? MKMapView else { return }
+            onTap?(view.convert(gesture.location(in: view), toCoordinateFrom: view))
+        }
+
+        /// Une fois zoomé, affiche le nom des pistes visibles.
+        func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+            var wanted: [String: NameLabel] = [:]
+            var occupied: [CGRect] = []
+            let span = mapView.region.span.latitudeDelta
+            if mapView.region.span.latitudeDelta < 0.035 {
+                let visible = mapView.visibleMapRect
+                for run in runs where !run.n.isEmpty && wanted[run.n] == nil {
+                    let coordinates = run.coordinates
+                    guard !coordinates.isEmpty else { continue }
+                    let middle = coordinates[coordinates.count / 2]
+                    if visible.contains(MKMapPoint(middle)) {
+                        let point = mapView.convert(middle, toPointTo: mapView)
+                        let width = min(200, 22 + CGFloat(run.n.count) * 7)
+                        let height: CGFloat = span > 0.016 ? 54 : 31
+                        let rect = CGRect(x: point.x - width/2, y: point.y - height/2, width: width, height: height)
+                        guard mapView.bounds.contains(rect), !occupied.contains(where: { $0.intersects(rect) }) else { continue }
+                        occupied.append(rect)
+                        wanted[run.n] = NameLabel(run.n, color: Difficulty(run.d).color, at: middle)
+                    }
+                }
+            }
+            let shown = mapView.annotations.compactMap { $0 as? NameLabel }
+            mapView.removeAnnotations(shown.filter { wanted[$0.name] == nil })
+            let existing = Set(shown.map(\.name))
+            mapView.addAnnotations(wanted.values.filter { !existing.contains($0.name) })
+        }
+
+        func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+            guard let name = annotation as? NameLabel else { return nil }
+            let view = MKAnnotationView(annotation: name, reuseIdentifier: nil)
+            let label = UILabel()
+            label.text = " \(name.name) "
+            label.font = .systemFont(ofSize: 11, weight: .semibold)
+            label.textColor = name.color == .systemGreen ? .black : .white
+            label.backgroundColor = name.color == .label ? .black : name.color
+            label.layer.cornerRadius = 5
+            label.clipsToBounds = true
+            label.sizeToFit()
+            view.addSubview(label)
+            view.frame = label.bounds
+            view.collisionMode = .rectangle
+            view.displayPriority = .defaultHigh
+            // Le point bleu du skieur reste au-dessus des noms.
+            view.zPriority = .min
+            return view
+        }
+
+        func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+            if let snow = overlay as? SnowLayer { return snow.renderer }
+            if let overlay = overlay as? Overlay {
+                let renderer = MKMultiPolylineRenderer(multiPolyline: overlay)
+                renderer.strokeColor = overlay.color
+                renderer.lineWidth = overlay.width
+                if overlay.dashed { renderer.lineDashPattern = [4, 4] }
+                return renderer
+            }
+            if let selected = overlay as? SelectedLine {
+                let renderer = MKPolylineRenderer(polyline: selected)
+                renderer.strokeColor = UIColor(Alpine.pine)
+                renderer.lineWidth = 8
+                renderer.lineCap = .round
+                return renderer
+            }
+            if let line = overlay as? TrackLine {
+                let renderer = MKPolylineRenderer(polyline: line)
+                renderer.strokeColor = .skiTrace
+                renderer.lineWidth = 4
+                return renderer
+            }
+            return MKOverlayRenderer(overlay: overlay)
+        }
+    }
+}

@@ -1,0 +1,22 @@
+name: Améliorer une traduction
+description: Améliorer une traduction dans Skiomigo
+title: "[translation] "
+body:
+  - type: markdown
+    attributes:
+      value: "Ce formulaire est public. Gardez vos informations personnelles, traces GPS et données de santé privées."
+  - type: textarea
+    attributes:
+      label: "Langue et écran"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Texte actuel"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Correction proposée"
+    validations:
+      required: true

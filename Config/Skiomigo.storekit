@@ -1,0 +1,24 @@
+{
+  "identifier": "536CC687",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "762146821",
+      "localizations": [
+        {"locale": "fr_FR", "displayName": "M’offrir un café", "description": "Un pourboire facultatif pour soutenir Skiomigo."},
+        {"locale": "en_US", "displayName": "Buy me a coffee", "description": "An optional tip to support Skiomigo."},
+        {"locale": "nl_NL", "displayName": "Trakteer me op koffie", "description": "Een vrijwillige fooi om Skiomigo te steunen."},
+        {"locale": "it_IT", "displayName": "Offrimi un caffè", "description": "Una mancia facoltativa per sostenere Skiomigo."},
+        {"locale": "de_DE", "displayName": "Spendier mir einen Kaffee", "description": "Ein freiwilliges Trinkgeld für Skiomigo."}
+      ],
+      "productID": "org.example.skiomigo.coffee",
+      "referenceName": "Skiomigo Coffee",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {"_locale":"fr_FR","_storefront":"FRA","_failTransactionsEnabled":false},
+  "subscriptionGroups": [],
+  "version": {"major": 3, "minor": 0}
+}

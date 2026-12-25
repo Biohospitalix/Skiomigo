@@ -1,0 +1,62 @@
+import Foundation
+
+/// Toutes les sorties d'une même journée mises bout à bout.
+struct DayTrack {
+    let points: [TrackPoint]
+    let segments: [Segment]
+    /// Moments sans bouger.
+    let pauses: [ClosedRange<Date>]
+
+    init(day: Date, sessions: [SkiSession]) {
+        // Conserver les parties exclusives de chaque appareil, même en cas de doublon partiel.
+        var covered: [ClosedRange<Date>] = []
+        var pieces: [([TrackPoint], [Segment])] = []
+        let same = sessions.filter { Calendar.current.isDate($0.startDate, inSameDayAs: day) }
+        for session in same.sorted(by: { $0.points.count > $1.points.count }) {
+            var start: Int?
+            func appendPiece(through end: Int) {
+                guard let first = start else { return }
+                let slice = session.points[first...end]
+                if slice.count == session.points.count {
+                    pieces.append((session.points, session.segments))
+                } else {
+                    var engine = SkiEngine()
+                    for point in slice { engine.add(point) }
+                    pieces.append((engine.points, engine.segments))
+                }
+                covered.append(session.points[first].time...session.points[end].time)
+                start = nil
+            }
+            for (i, point) in session.points.enumerated() {
+                if covered.contains(where: { $0.contains(point.time) }) { appendPiece(through: i - 1) }
+                else if start == nil { start = i }
+            }
+            appendPiece(through: session.points.count - 1)
+        }
+        var points: [TrackPoint] = []
+        var segments: [Segment] = []
+        for (part, sections) in pieces.sorted(by: { $0.0[0].time < $1.0[0].time }) {
+            let offset = points.count
+            segments += sections.map { segment in
+                var moved = segment
+                moved.start += offset
+                moved.end += offset
+                return moved
+            }
+            points += part
+        }
+        self.points = points
+        self.segments = segments
+        self.pauses = Pauses.find(in: points)
+    }
+
+    /// Dernier point enregistré à cet instant.
+    func index(at time: Date) -> Int {
+        var low = 0, high = points.count - 1
+        while low < high {
+            let middle = (low + high + 1) / 2
+            if points[middle].time <= time { low = middle } else { high = middle - 1 }
+        }
+        return max(0, low)
+    }
+}
