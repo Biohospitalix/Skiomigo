@@ -1,25 +1,98 @@
 <!doctype html>
-<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Skiomigo · Le ski appartient à tout le monde</title>
-<style>
-*{box-sizing:border-box}body{margin:0;color:#002718;background:#faf9ec;font:18px/1.5 system-ui}header{background:#00371f;color:#faf9ec}
-nav,main,.hero,footer{max-width:1120px;padding:24px 6%;margin:auto}nav,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-a{color:inherit;text-underline-offset:4px}b,h1,h2{font-weight:950;line-height:1;letter-spacing:-.05em}b{font-size:28px;font-style:italic}b,strong{color:#e2fc31}
-.hero,section{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:6%;padding-block:52px}
-h1{font-size:clamp(46px,6.6vw,84px);margin:18px 0}h2{font-size:clamp(36px,4vw,54px);margin:15px 0}
-.btn{display:inline-block;background:#e2fc31;color:#002718;border-radius:32px;text-decoration:none;padding:14px 22px;font-weight:800;margin:10px 0}
-img{width:100%;border-radius:12%;display:block}figure{position:relative;margin:0 auto;width:75%;max-width:255px}figure img{border:6px solid #101912;box-shadow:0 12px 30px #001c1555;border-radius:15% / 7%}figure img+img{position:absolute;width:52%;right:-17%;bottom:7%;border-radius:25%}
-#beta{background:#00371f;color:#faf9ec;border-radius:28px;padding:6%;margin:24px 0}footer{font-size:15px}
-@media(max-width:680px){.hero,section{grid-template-columns:1fr;gap:32px;padding-block:30px}figure{max-width:210px}section img{max-width:310px;margin:auto}}
-</style>
-<header><nav><b><img style="display:inline-block;width:38px;vertical-align:middle;border-radius:0" src="mark.png" alt=""> Skiomigo</b><a href="https://github.com/Biohospitalix/Skiomigo">GitHub ↗</a></nav>
-<div class="hero"><div><strong>iPhone · iPhone Duo · Apple Watch</strong>
-<h1>Le ski appartient à tout le monde.</h1><p>Comptez vos descentes, explorez les pistes et revivez votre journée. Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.</p>
-<a class="btn" href="#beta">Tester Skiomigo ↓</a></div>
-<figure><img src="phone-ski.png" alt="Démarrer une sortie à Paradiski"><img src="watch-ski-fr.png" alt="Skiomigo sur la montre"></figure></div></header>
-<main><section><div><h2>Une idée sur le télésiège ?</h2><p>Ouvrez Communauté dans l’appli pour corriger une piste, traduire un écran ou voter pour la prochaine amélioration. Gardez vos traces GPS et données de santé privées.</p>
-<p><a href="https://github.com/Biohospitalix/Skiomigo/discussions/categories/ideas">Proposer une idée ou voter</a></p>
-<a href="https://github.com/Biohospitalix/Skiomigo/issues/new/choose">Signaler une erreur</a></div><img src="inside-mirror.png" alt="Suivi de la sortie sur iPhone Duo"></section>
-<div id="beta"><h2>Rejoignez la bêta</h2><p>Demandez une invitation par e-mail en indiquant l’adresse à utiliser pour TestFlight. Une fois l’invitation reçue, ouvrez-la sur votre iPhone avec l’application TestFlight d’Apple.</p>
-<a class="btn" href="mailto:contact@kilomigo.com?subject=Skiomigo%20TestFlight">Demander une invitation ↗</a><p>contact@kilomigo.com</p></div></main>
-<footer><a href="fr.html#legal">Mentions légales</a> · Assistance et confidentialité <a href="fr.html">Français</a><a href="en.html">English</a><a href="de.html">Deutsch</a><a href="nl.html">Nederlands</a><a href="it.html">Italiano</a></footer></html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skiomigo · L’appli de ski gratuite pour iPhone et Apple Watch</title>
+<meta name="description" content="Suivez vos descentes, trouvez les pistes et créez la vidéo de votre journée. Skiomigo est gratuite, sans abonnement et sans pub. Essayez la bêta sur TestFlight.">
+<meta name="theme-color" content="#002b1e">
+<link rel="canonical" href="https://biohospitalix.github.io/Skiomigo/">
+<link rel="icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Skiomigo · Skiez. Revivez.">
+<meta property="og:description" content="De la première remontée au film de la journée. Sur iPhone et Apple Watch, gratuitement et sans pub.">
+<meta property="og:url" content="https://biohospitalix.github.io/Skiomigo/">
+<meta property="og:image" content="https://biohospitalix.github.io/Skiomigo/arves.jpg">
+<meta property="og:image:alt" content="Un skieur en veste orange devant les Aiguilles d’Arves">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<header><nav class="wrap">
+<a class="logo" href="./"><img src="mark.png" width="46" height="35" alt="">Skiomigo</a>
+<div class="links"><a href="#decouvrir">Fonctionnalités</a><a href="#story">Vidéo</a><a href="#communaute">Communauté</a></div>
+<a class="cta" href="#beta">Tester la bêta <span aria-hidden="true">↗</span></a>
+</nav></header>
+<main>
+<section class="hero">
+<img class="poster" src="arves.jpg" alt="" fetchpriority="high" width="1860" height="845">
+<div class="wrap">
+<div class="kicker">iPhone · iPhone Duo · Apple Watch</div>
+<h1>Skiez.<br><em>Revivez.</em></h1>
+<p>Suivez vos descentes, explorez les pistes et transformez votre journée de ski en vidéo.</p>
+<div class="actions"><a class="cta" href="#beta">Essayer gratuitement <span aria-hidden="true">↗</span></a>
+<a class="play" href="#story"><span aria-hidden="true">▶</span> Voir la démo</a></div>
+</div>
+</section>
+<div class="promise">Gratuite <i></i> Sans abonnement <i></i> Sans pub <strong>Et ça le restera.</strong></div>
+<section class="wrap tour" id="decouvrir">
+<div class="intro"><div class="kicker">Dans l’appli</div><h2>Votre journée<br>sur les pistes.</h2></div>
+<div class="steps">
+<details name="tour" open data-screen="mirror.png" data-alt="En descente, vitesse, dénivelé et distance en direct">
+<summary><b>01</b> Suivez votre journée</summary>
+<p>Lancez le suivi GPS sur l’iPhone ou la montre. Vitesse, distance et dénivelé s’affichent en direct. Une pause en terrasse ? L’enregistrement se met en pause automatiquement.</p>
+</details>
+<details name="tour" data-screen="pistes.png" data-alt="Carte de Paradiski et noms des pistes">
+<summary><b>02</b> Repérez votre prochaine piste</summary>
+<p>Consultez les pistes et les remontées de la station. Les tracés sont embarqués dans l’app. Le fond de carte, les webcams et la météo facultative peuvent nécessiter une connexion.</p>
+</details>
+<details name="tour" data-screen="watch-ski-fr.png" data-alt="Démarrage d’une sortie depuis l’Apple Watch" data-shape="watch">
+<summary><b>03</b> Skiez avec la montre seule</summary>
+<p>Laissez l’iPhone au chalet. L’Apple Watch enregistre vos descentes et, avec votre accord, le pouls et les calories. La sortie rejoint le Journal de l’iPhone à la reconnexion.</p>
+</details>
+<details name="tour" data-screen="inside-mirror.png" data-alt="Vitesse et statistiques côte à côte sur iPhone Duo déplié" data-shape="duo">
+<summary><b>04</b> Dépliez l’iPhone Duo</summary>
+<p>Sur le grand écran, gardez la vitesse et le profil d’altitude à gauche, avec le détail des statistiques à droite. Une sortie lancée sur la montre se suit aussi sur l’iPhone à proximité.</p>
+</details>
+<details name="tour" data-screen="journal-fr.png" data-alt="Journal de la saison et sortie aux Trois Vallées">
+<summary><b>05</b> Revivez chaque descente</summary>
+<p>Retrouvez le bilan de la saison, ouvrez une journée et rejouez votre parcours sur la carte jusqu’à 15 fois plus vite. Les photos apparaissent au fil du trajet.</p>
+</details>
+</div>
+<figure class="screen"><img id="preview" src="mirror.png" alt="En descente, vitesse, dénivelé et distance en direct"><figcaption>Capture de l’app · Données de démonstration</figcaption></figure>
+</section>
+<section class="film" id="story"><div class="wrap split">
+<div><div class="kicker">La story de la journée</div>
+<h2>Des heures de ski.<br><em>Une minute de film.</em></h2>
+<p>Vos selfies, vos plus belles descentes et votre vitesse maximale dans une vidéo verticale de 30 à 60 secondes.</p>
+<ul><li>Choisissez la couverture ou laissez Skiomigo sélectionner des moments différents.</li>
+<li>Gardez le son de vos extraits et ajoutez du texte ou un dessin.</li>
+<li>Retrouvez le film dans le Journal et, avec votre accord, dans Photos. Partagez-le où vous voulez.</li></ul>
+<a class="cta" href="#beta">Créer ma première story <span aria-hidden="true">↗</span></a>
+</div>
+<figure><video poster="story.png" controls playsinline preload="none" width="720" height="1280" src="skiomigo.mp4" aria-label="Démo muette de 31 secondes, tracé et statistiques aux Trois Vallées"></video>
+<figcaption>Démo · 31 s · Sortie fictive sans son<br><a href="skiomigo.mp4">Ouvrir la vidéo ↗</a></figcaption></figure>
+</div></section>
+<section class="wrap split community" id="communaute">
+<div><div class="kicker">Communauté</div>
+<h2>Une idée sur<br>le télésiège ?</h2>
+<p>Un nom de piste à corriger, une webcam à ajouter, une idée pour la prochaine sortie ? Depuis l’onglet Communauté, proposez une amélioration ou votez pour celle des autres skieurs.</p>
+<p>Le code est ouvert. L’app existe déjà en français, anglais, allemand, italien et néerlandais.</p>
+<div class="actions"><a class="cta dark" href="https://github.com/Biohospitalix/Skiomigo/discussions/categories/ideas">Proposer une idée ↗</a><a href="https://github.com/Biohospitalix/Skiomigo">Voir le code ↗</a></div>
+<p class="fine"><a href="https://github.com/Biohospitalix/Skiomigo/issues/new/choose">Signaler une erreur</a> · Les échanges sont publics. Gardez vos traces GPS et données de santé privées.</p></div>
+<figure class="screen"><img src="phone-community.png" alt="Proposer une idée ou contribuer dans l’onglet Communauté"></figure>
+</section>
+<section id="beta"><div class="wrap">
+<div class="kicker">Bêta sur TestFlight</div><h2>On se retrouve<br>sur les pistes ?</h2>
+<p>Demandez une invitation par e-mail. À sa réception, ouvrez le lien sur votre iPhone avec <a href="https://testflight.apple.com/">TestFlight d’Apple</a>. Après votre sortie, envoyez vos impressions directement depuis TestFlight.</p>
+<a class="cta" href="mailto:contact@kilomigo.com?subject=Invitation%20TestFlight%20Skiomigo&amp;body=Bonjour%2C%0AJe%20souhaite%20tester%20Skiomigo%20avec%20cette%20adresse%20e-mail.%0AMerci%20%21">Demander une invitation <span aria-hidden="true">↗</span></a>
+<p class="fine">contact@kilomigo.com</p>
+<p><strong>Skiomigo est gratuite, sans abonnement et sans pub.<br>Et ça le restera.</strong></p>
+<a class="share" href="mailto:?subject=Skiomigo&amp;body=https%3A%2F%2Fbiohospitalix.github.io%2FSkiomigo%2F"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></svg><span aria-live="polite">Partager Skiomigo</span></a>
+</div></section>
+</main>
+<footer><div class="wrap"><a class="logo" href="./"><img src="mark.png" width="40" height="30" alt="">Skiomigo</a>
+<div><a href="fr.html#legal">Mentions légales</a> · <a href="fr.html#privacy">Confidentialité</a> · <a href="mailto:contact@kilomigo.com">Contact</a></div>
+<div>Assistance <a href="fr.html">FR</a> <a href="en.html">EN</a> <a href="de.html">DE</a> <a href="it.html">IT</a> <a href="nl.html">NL</a></div></div></footer>
+</body></html>
