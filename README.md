@@ -5,7 +5,7 @@
 
 Suivez vos descentes, retrouvez les pistes et revivez votre journée sur iPhone, iPhone Duo et Apple Watch.
 
-[Demander la bêta TestFlight](https://biohospitalix.github.io/Skiomigo/#beta) · [Proposer une idée ou voter](https://github.com/Biohospitalix/Skiomigo/discussions/categories/ideas) · [Signaler un problème](https://github.com/Biohospitalix/Skiomigo/issues/new/choose)
+[Rejoindre la bêta TestFlight](https://testflight.apple.com/join/Vyhqr4p8) · [Découvrir Skiomigo](https://biohospitalix.github.io/Skiomigo/) · [Proposer une idée ou voter](https://github.com/Biohospitalix/Skiomigo/discussions/categories/ideas) · [Signaler un problème](https://github.com/Biohospitalix/Skiomigo/issues/new/choose)
 
 <p><img src="docs/phone-ski.png" width="21%" alt="Départ à Paradiski"> <img src="docs/phone-community.png" width="21%" alt="Communauté"> <img src="docs/inside-mirror.png" width="35%" alt="Suivi sur iPhone Duo"> <img src="docs/watch-ski-fr.png" width="16%" alt="Apple Watch"></p>
 
