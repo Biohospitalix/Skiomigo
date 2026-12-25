@@ -103,7 +103,6 @@ Rouge|Red|Rood|Rossa|Rot
 Rythme des descentes|Run playback speed|Snelheid van de afdalingen|Velocità delle discese|Tempo der Abfahrten
 Saison|Season|Seizoen|Stagione|Saison
 Sert à estimer les calories sur iPhone. La montre utilise ses propres mesures.|Used to estimate calories on iPhone. The watch uses its own measurements.|Om calorieën op de iPhone te schatten. De watch gebruikt eigen metingen.|Serve a stimare le calorie su iPhone. L'orologio usa le proprie misurazioni.|Zur Kalorienschätzung auf dem iPhone. Die Watch nutzt eigene Messwerte.
-Seule fonction en ligne : une position arrondie à environ 1 km est envoyée à Open-Meteo.|The only online feature: a position rounded to about 1 km is sent to Open-Meteo.|De enige online functie: een op ongeveer 1 km afgeronde positie wordt naar Open-Meteo gestuurd.|Unica funzione online: a Open-Meteo viene inviata una posizione arrotondata a circa 1 km.|Einzige Online-Funktion: Eine auf etwa 1 km gerundete Position wird an Open-Meteo gesendet.
 Site officiel de la station|Official resort website|Officiële website van het skigebied|Sito ufficiale della località|Offizielle Website des Skigebiets
 Ski|Ski|Ski|Sci|Ski
 Sorties|Sessions|Sessies|Uscite|Skitage
@@ -199,10 +198,10 @@ IOS_PERMISSIONS = {
         "Skiomigo salva le tue uscite sugli sci come allenamenti in Salute.",
         "Skiomigo speichert deine Skitage als Trainings in Health."),
     "NSLocationWhenInUseUsageDescription": (
-        "Skiomigo uses GPS to record your runs. Your sessions stay on your devices; only the weather uses an approximate position.",
-        "Skiomigo gebruikt gps om je afdalingen op te nemen. Je sessies blijven op je apparaten; alleen het weer gebruikt een globale positie.",
-        "Skiomigo usa il GPS per registrare le discese. Le uscite restano sui tuoi dispositivi; solo il meteo usa una posizione approssimativa.",
-        "Skiomigo nutzt GPS, um deine Abfahrten aufzuzeichnen. Deine Skitage bleiben auf deinen Geräten; nur das Wetter nutzt eine ungefähre Position."),
+        "GPS locates trails and records runs even with the screen locked. Optional weather uses a rounded location.",
+        "Gps toont pistes en registreert afdalingen met vergrendeld scherm. Optioneel weer gebruikt een afgeronde locatie.",
+        "Il GPS individua le piste e registra le discese anche a schermo bloccato. Il meteo facoltativo usa una posizione arrotondata.",
+        "GPS zeigt Pisten und zeichnet Abfahrten auch bei gesperrtem Bildschirm auf. Das optionale Wetter nutzt einen gerundeten Standort."),
     "NSMotionUsageDescription": (
         "The barometer is used to measure vertical drop precisely.",
         "De barometer wordt gebruikt om het hoogteverschil nauwkeurig te meten.",
@@ -214,10 +213,10 @@ IOS_PERMISSIONS = {
         "Skiomigo salva in Foto i video delle tue discese quando lo chiedi.",
         "Skiomigo speichert Videos deiner Abfahrten in Fotos, wenn du es möchtest."),
     "NSPhotoLibraryUsageDescription": (
-        "Skiomigo shows the photos and videos taken during your ski days. They stay on your iPhone.",
-        "Skiomigo toont de foto's en video's van je skidagen. Ze blijven op je iPhone.",
-        "Skiomigo mostra le foto e i video scattati durante le giornate sugli sci. Restano sul tuo iPhone.",
-        "Skiomigo zeigt die Fotos und Videos deiner Skitage. Sie bleiben auf deinem iPhone."),
+        "Skiomigo matches media to ski days and creates videos. Photos may download originals from iCloud.",
+        "Skiomigo koppelt media aan skidagen en maakt video's. Foto’s kan originelen uit iCloud downloaden.",
+        "Skiomigo associa i contenuti alle uscite e crea video. Foto può scaricare gli originali da iCloud.",
+        "Skiomigo ordnet Medien deinen Skitagen zu und erstellt Videos. Fotos kann Originale aus iCloud laden."),
 }
 WATCH_PERMISSIONS = {
     "NSHealthShareUsageDescription": (
@@ -333,6 +332,15 @@ Touchez une photo pour ouvrir la vidéo avec elle.|Tap a photo to open your vide
 Gardez 16 éléments maximum pour le montage court.|Select up to 16 items for your short video.|Kies maximaal 16 items voor de korte video.|Scegli al massimo 16 elementi per il video breve.|Wähle bis zu 16 Elemente für dein Kurzvideo aus.
 Effacer la sélection|Clear selection|Selectie wissen|Annulla selezione|Auswahl aufheben
 Les favoris et les portraits sont prioritaires pour la couverture.|Favorites and portrait photos get priority for the cover.|Favorieten en staande foto’s krijgen voorrang voor de omslag.|Preferiti e foto verticali hanno la priorità per la copertina.|Favoriten und Hochformatfotos werden als Titelbild bevorzugt.
+"""
+
+APP += """
+Si activée, la météo transmet à Open-Meteo les dates, la position et l’altitude arrondies.|If enabled, weather sends dates, rounded location and rounded elevation to Open-Meteo.|Indien ingeschakeld ontvangt Open-Meteo datums, afgeronde locatie en afgeronde hoogte.|Se attivo, il meteo invia a Open-Meteo date, posizione e altitudine arrotondate.|Bei aktiviertem Wetter erhält Open-Meteo Datumsangaben, gerundeten Standort und gerundete Höhe.
+Mentions légales|Legal notice|Juridische informatie|Note legali|Impressum
+Projet personnel édité sous le pseudonyme Biohospitalix. Hébergement du site sur GitHub Pages.|Personal project published under the pseudonym Biohospitalix. Website hosted on GitHub Pages.|Persoonlijk project gepubliceerd onder het pseudoniem Biohospitalix. Site gehost op GitHub Pages.|Progetto personale pubblicato con lo pseudonimo Biohospitalix. Sito ospitato su GitHub Pages.|Privates Projekt unter dem Pseudonym Biohospitalix. Hosting über GitHub Pages.
+GitHub enregistre les adresses IP des visiteurs du site pour la sécurité. Les contributions au dépôt sont publiques. Apple traite les diagnostics et retours TestFlight.|GitHub logs website visitors’ IP addresses for security. Repository contributions are public. Apple processes TestFlight diagnostics and feedback.|GitHub registreert IP-adressen van bezoekers voor de beveiliging. Bijdragen aan de repository zijn openbaar. Apple verwerkt diagnostiek en feedback via TestFlight.|GitHub registra gli indirizzi IP dei visitatori per la sicurezza. I contributi al repository sono pubblici. Apple tratta dati diagnostici e feedback di TestFlight.|GitHub speichert IP-Adressen der Seitenbesucher zur Sicherheit. Beiträge im Repository sind öffentlich. Apple verarbeitet Diagnosedaten und Feedback über TestFlight.
+Les pistes et mesures sont indicatives. Suivez le balisage local. Demandez l’accord des personnes identifiables avant de partager vos souvenirs.|Trails and measurements are estimates. Follow local signs. Ask identifiable people for permission before sharing memories.|Pistes en metingen zijn indicatief. Volg de lokale borden. Vraag herkenbare personen om toestemming voordat je beelden deelt.|Piste e misure sono indicative. Segui la segnaletica locale. Chiedi il consenso delle persone riconoscibili prima di condividere i ricordi.|Pisten und Messwerte dienen zur Orientierung. Beachte die Beschilderung vor Ort. Bitte erkennbare Personen vor dem Teilen um Erlaubnis.
+Pour accéder à vos données, les rectifier, demander leur effacement ou vous opposer à leur utilisation, écrivez à contact@kilomigo.com. Vous pouvez saisir la CNIL.|For access, correction, erasure or objections, email contact@kilomigo.com. You can lodge a complaint with the CNIL.|Voor inzage, correctie, verwijdering of bezwaar kun je mailen naar contact@kilomigo.com. Je kunt een klacht indienen bij de CNIL.|Per accesso, rettifica, cancellazione o opposizione scrivi a contact@kilomigo.com. Puoi presentare reclamo alla CNIL.|Für Auskunft, Berichtigung, Löschung oder Widerspruch schreibe an contact@kilomigo.com. Du kannst dich bei der CNIL beschweren.
 """
 
 common = table(EXTRA)

@@ -5,7 +5,7 @@ import SwiftUI
 struct HistoryView: View {
     @Environment(SessionStore.self) private var store
     @AppStorage("weight") private var weight = 75.0
-    @AppStorage("weather") private var weatherEnabled = true
+    @AppStorage("weatherOptIn") private var weatherEnabled = false
     @AppStorage("health") private var healthEnabled = true
     @State private var toDelete: SessionSummary?
     @State private var selection: UUID?
@@ -245,7 +245,7 @@ private struct DayCover: View {
 struct SessionView: View {
     @Environment(PisteStore.self) private var pistes
     @Environment(SessionStore.self) private var store
-    @AppStorage("weather") private var weatherEnabled = true
+    @AppStorage("weatherOptIn") private var weatherEnabled = false
     @AppStorage("health") private var healthEnabled = true
     let session: SkiSession
     @State private var names: [Int: Piste] = [:]

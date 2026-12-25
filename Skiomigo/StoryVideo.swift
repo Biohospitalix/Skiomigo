@@ -156,9 +156,25 @@ struct StoryVideo {
                       altitude: points[index].alt + (points[next].alt - points[index].alt) * share)
     }
 
+    /// Cache local au montage : une photo est répétée sur plusieurs dizaines d’images.
+    private final class StopLookup {
+        private lazy var pistes = PisteStore()
+        private var last: (index: Int, name: String?)?
+
+        func name(at moment: Moment, in points: [TrackPoint]) -> String? {
+            let index = min(moment.index + (moment.share >= 0.5 ? 1 : 0), points.count - 1)
+            if let last, last.index == index { return last.name }
+            let point = points[index]
+            let name = pistes.nameAtStop(lat: point.lat, lon: point.lon)
+            last = (index, name)
+            return name
+        }
+    }
+
     // MARK: Rendu
 
     func render(progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
+        let stops = StopLookup()
         let parts = try await parts()
         try Task.checkCancellation()
         guard !parts.isEmpty, track.points.count > 1 else { throw Failure() }
@@ -247,7 +263,7 @@ struct StoryVideo {
                 for step in 0..<count {
                     try await append { context in
                         Self.fill(context, image, zoom: 1 + 0.08 * Double(step) / Double(count))
-                        overlay(context, mini, date)
+                        overlay(context, mini, stops, date)
                     }
                 }
             case let .clip(asset, range, date):
@@ -258,14 +274,14 @@ struct StoryVideo {
                     last = image
                     try await append { context in
                         Self.fill(context, image, zoom: 1)
-                        overlay(context, mini, date.addingTimeInterval(offset))
+                        overlay(context, mini, stops, date.addingTimeInterval(offset))
                     }
                 }
                 guard let last else { throw Failure() }
                 while kind == .summary && frame - first < count {
                     try await append { context in
                         Self.fill(context, last, zoom: 1)
-                        overlay(context, mini, date.addingTimeInterval(range.duration.seconds))
+                        overlay(context, mini, stops, date.addingTimeInterval(range.duration.seconds))
                     }
                 }
                 let actual = CMTime(value: CMTimeValue(frame - first), timescale: CMTimeScale(Self.fps))
@@ -423,7 +439,7 @@ struct StoryVideo {
     }
 
     /// Vitesse et carte par-dessus l'image, « Skiomigo » en bas.
-    private func overlay(_ context: CGContext, _ mini: MiniMap, _ date: Date) {
+    private func overlay(_ context: CGContext, _ mini: MiniMap, _ stops: StopLookup, _ date: Date) {
         context.saveGState()
         defer { context.restoreGState() }
         let shade = UIColor(red: 0, green: 0.11, blue: 0.07, alpha: 0.88)
@@ -435,9 +451,19 @@ struct StoryVideo {
         let now = moment(date)
         let clock = date.formatted(date: .omitted, time: .shortened)
         if let now {
-            Self.text(Format.speed(now.speed), size: 170, weight: .heavy, x: 60, y: 1430, centered: false)
-            Self.text("km/h", size: 46, weight: .bold, x: 66, y: 1620, centered: false)
-            Self.text("\(Format.meters(now.altitude)) m · \(clock)", size: 38, weight: .semibold, x: 66, y: 1682, centered: false)
+            let speed = Format.speed(now.speed)
+            let altitude = "\(Format.meters(now.altitude)) m"
+            if speed == Format.speed(0) {
+                Self.text(altitude, size: 130, weight: .heavy, x: 60, y: 1450, centered: false, maxWidth: 480)
+                if let name = stops.name(at: now, in: track.points) {
+                    Self.text(name, size: 54, weight: .bold, x: 66, y: 1610, centered: false, maxWidth: 470)
+                }
+                Self.text(clock, size: 38, weight: .semibold, x: 66, y: 1682, centered: false)
+            } else {
+                Self.text(speed, size: 170, weight: .heavy, x: 60, y: 1430, centered: false)
+                Self.text("km/h", size: 46, weight: .bold, x: 66, y: 1620, centered: false)
+                Self.text("\(altitude) · \(clock)", size: 38, weight: .semibold, x: 66, y: 1682, centered: false, maxWidth: 470)
+            }
 
             let frame = CGRect(x: 580, y: 1410, width: 320, height: 320)
             context.saveGState()
@@ -533,9 +559,8 @@ struct StoryVideo {
     }
 
     private static func brand(y: CGFloat) {
-        let symbol = UIImage(systemName: "visionpro.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 64))
-        symbol?.withTintColor(UIColor(red: 0.88, green: 0.99, blue: 0.19, alpha: 1), renderingMode: .alwaysOriginal)
-            .draw(in: CGRect(x: 290, y: y + 20, width: 96, height: 50))
+        let symbol = UIImage(named: "SkiomigoMark")
+        symbol?.withRenderingMode(.alwaysOriginal).draw(in: CGRect(x: 300, y: y + 9, width: 95, height: 72))
         text("Skiomigo", size: 72, weight: .black, x: 600, y: y)
     }
 
@@ -564,14 +589,14 @@ struct StoryVideo {
 
     /// Texte blanc ombré ; `y` est le haut de la ligne, `x` son centre ou son bord gauche.
     private static func text(_ string: String, size: CGFloat, weight: UIFont.Weight,
-                             x: CGFloat, y: CGFloat, centered: Bool = true) {
+                             x: CGFloat, y: CGFloat, centered: Bool = true, maxWidth: CGFloat = 855) {
         var font = UIFont.systemFont(ofSize: size, weight: weight)
         if weight == .black, let italic = font.fontDescriptor.withSymbolicTraits([.traitBold, .traitItalic]) { font = UIFont(descriptor: italic, size: size) }
         let shadow = NSShadow()
         shadow.shadowColor = UIColor.black.withAlphaComponent(0.85)
         shadow.shadowBlurRadius = 16
         let natural = (string as NSString).size(withAttributes: [.font: font]).width
-        if natural > 855 { font = font.withSize(size * 855 / natural) }
+        if natural > maxWidth { font = font.withSize(size * maxWidth / natural) }
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: UIColor.white, .shadow: shadow]
         let width = (string as NSString).size(withAttributes: attributes).width
         (string as NSString).draw(at: CGPoint(x: centered ? x - width / 2 : x, y: y), withAttributes: attributes)

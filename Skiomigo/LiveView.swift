@@ -52,7 +52,7 @@ struct LiveView: View {
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var confirmingStop = false
     @State private var starting = false
-    @AppStorage("weather") private var weatherEnabled = true
+    @AppStorage("weatherOptIn") private var weatherEnabled = false
     @State private var weather: Weather?
     @State private var showWeather = false
     @State private var expanded = false

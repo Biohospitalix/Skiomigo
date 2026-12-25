@@ -74,31 +74,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skiomigo nutzt GPS, um deine Abfahrten aufzuzeichnen. Deine Skitage bleiben auf deinen Geräten; nur das Wetter nutzt eine ungefähre Position."
+            "value": "GPS zeigt Pisten und zeichnet Abfahrten auch bei gesperrtem Bildschirm auf. Das optionale Wetter nutzt einen gerundeten Standort."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skiomigo uses GPS to record your runs. Your sessions stay on your devices; only the weather uses an approximate position."
+            "value": "GPS locates trails and records runs even with the screen locked. Optional weather uses a rounded location."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skiomigo utilise le GPS pour enregistrer vos descentes. Vos sorties restent sur vos appareils ; seule la météo utilise une position approximative."
+            "value": "Skiomigo utilise le GPS pour situer les pistes et enregistrer les descentes même écran verrouillé. La météo facultative utilise une position arrondie."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skiomigo usa il GPS per registrare le discese. Le uscite restano sui tuoi dispositivi; solo il meteo usa una posizione approssimativa."
+            "value": "Il GPS individua le piste e registra le discese anche a schermo bloccato. Il meteo facoltativo usa una posizione arrotondata."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skiomigo gebruikt gps om je afdalingen op te nemen. Je sessies blijven op je apparaten; alleen het weer gebruikt een globale positie."
+            "value": "Gps toont pistes en registreert afdalingen met vergrendeld scherm. Optioneel weer gebruikt een afgeronde locatie."
           }
         }
       }
@@ -176,31 +176,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skiomigo zeigt die Fotos und Videos deiner Skitage. Sie bleiben auf deinem iPhone."
+            "value": "Skiomigo ordnet Medien deinen Skitagen zu und erstellt Videos. Fotos kann Originale aus iCloud laden."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skiomigo shows the photos and videos taken during your ski days. They stay on your iPhone."
+            "value": "Skiomigo matches media to ski days and creates videos. Photos may download originals from iCloud."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skiomigo affiche les photos et vidéos prises pendant vos journées de ski. Elles restent sur votre iPhone."
+            "value": "Skiomigo associe vos médias aux sorties et crée vos vidéos. Photos peut télécharger les originaux depuis iCloud."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skiomigo mostra le foto e i video scattati durante le giornate sugli sci. Restano sul tuo iPhone."
+            "value": "Skiomigo associa i contenuti alle uscite e crea video. Foto può scaricare gli originali da iCloud."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skiomigo toont de foto's en video's van je skidagen. Ze blijven op je iPhone."
+            "value": "Skiomigo koppelt media aan skidagen en maakt video's. Foto’s kan originelen uit iCloud downloaden."
           }
         }
       }
