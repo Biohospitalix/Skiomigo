@@ -112,4 +112,6 @@ L’appli suit la langue de l’iPhone : français, anglais, néerlandais, itali
 
 Dans le Journal, ouvrez une sortie puis **Partager une vidéo → Résumé de la journée**. En mode **Automatique**, Skiomigo répartit jusqu’à 16 moments sur la journée et privilégie les favoris et les photos verticales pour la couverture. En mode **Je choisis**, cochez les médias voulus puis touchez une photo dans le bandeau de couverture. Une étoile indique celle qui ouvrira le film.
 
+Sur une photo ou un extrait, si la vitesse affichée tombe à 0 km/h, l’altitude prend sa place. Le nom de la piste apparaît si elle se trouve à 25 m ou moins et qu’aucune autre piste ne se trouve à une distance comparable. L’heure reste visible.
+
 Le montage conserve le son des extraits et alterne photos, statistiques, animation du tracé et bilan. Vérifiez le résultat avant partage, notamment les lieux visibles sur la carte. Si le fond de carte échoue, le tracé reste visible sur fond uni. Les originaux stockés dans iCloud peuvent nécessiter une connexion.
