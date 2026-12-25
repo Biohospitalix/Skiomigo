@@ -315,6 +315,26 @@ Les échanges sont publics. Ne partagez ni données personnelles, ni traces GPS,
 Rejoindre la bêta TestFlight|Join the TestFlight beta|Doe mee aan de TestFlight-bèta|Partecipa alla beta su TestFlight|An der TestFlight-Beta teilnehmen
 """
 
+APP += """
+Découvrir Skiomigo|Explore Skiomigo|Ontdek Skiomigo|Scopri Skiomigo|Skiomigo entdecken
+Démarrez sur un seul appareil, iPhone ou Apple Watch. Attendez le signal GPS.|Start on one device, either iPhone or Apple Watch. Wait for GPS.|Start op één apparaat, iPhone of Apple Watch. Wacht op gps.|Avvia su un solo dispositivo, iPhone o Apple Watch. Attendi il GPS.|Starte auf einem Gerät, iPhone oder Apple Watch. Warte auf GPS.
+Retrouvez vos descentes et votre vidéo dans le Journal.|Find your runs and video in the Log.|Bekijk je afdalingen en video in het logboek.|Trova le discese e il video nel diario.|Deine Abfahrten und dein Video findest du im Tagebuch.
+Créer une carte souvenir|Create a keepsake card|Maak een herinneringskaart|Crea una cartolina|Erinnerungskarte erstellen
+Partager la carte souvenir|Share your card|Deel je kaart|Condividi la cartolina|Erinnerungskarte teilen
+30 à 60 secondes · Jusqu’à 16 moments répartis sur la journée|30–60 seconds · Up to 16 moments from across your day|30–60 seconden · Tot 16 momenten verspreid over je dag|30–60 secondi · Fino a 16 momenti della giornata|30–60 Sekunden · Bis zu 16 Momente aus deinem Tag
+"""
+
+APP += """
+Montage|Editing|Montage|Montaggio|Schnitt
+Automatique|Automatic|Automatisch|Automatico|Automatisch
+Je choisis|Choose my own|Zelf kiezen|Scelgo io|Selbst wählen
+Photo de couverture|Cover photo|Omslagfoto|Foto di copertina|Titelbild
+Touchez une photo pour ouvrir la vidéo avec elle.|Tap a photo to open your video with it.|Tik op een foto om je video ermee te beginnen.|Tocca una foto per aprire il video con quella foto.|Tippe auf ein Foto, um das Video damit zu beginnen.
+Gardez 16 éléments maximum pour le montage court.|Select up to 16 items for your short video.|Kies maximaal 16 items voor de korte video.|Scegli al massimo 16 elementi per il video breve.|Wähle bis zu 16 Elemente für dein Kurzvideo aus.
+Effacer la sélection|Clear selection|Selectie wissen|Annulla selezione|Auswahl aufheben
+Les favoris et les portraits sont prioritaires pour la couverture.|Favorites and portrait photos get priority for the cover.|Favorieten en staande foto’s krijgen voorrang voor de omslag.|Preferiti e foto verticali hanno la priorità per la copertina.|Favoriten und Hochformatfotos werden als Titelbild bevorzugt.
+"""
+
 common = table(EXTRA)
 app = {**table(APP), **common}
 write("Skiomigo/Localizable.xcstrings", app)

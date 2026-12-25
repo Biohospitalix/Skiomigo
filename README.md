@@ -99,7 +99,7 @@ Une sortie lancée sur la montre s'affiche sur l'iPhone, et inversement, avec ar
 ## Vidéo à partager
 
 Fiche d'une sortie → « Partager une vidéo », en 1080 × 1920 avec « Skiomigo » en bas :
-- **Résumé de la journée** : photos et extraits de 6 s (le moment le plus rapide de chaque vidéo), la descente la plus rapide sur la carte, un bilan ;
+- **Résumé de la journée** : montage vertical de 30 à 60 secondes, jusqu’à 16 moments répartis sur la journée, photos et extraits de 6 s maximum (le moment le plus rapide de chaque vidéo), la descente la plus rapide sur la carte, un bilan ;
 - **Vidéo enrichie** : une vidéo entière.
 On peut ajouter n'importe quel média de la galerie à ceux trouvés sur les heures de ski.
 Vitesse, altitude, heure et carte en surimpression d'après l'horodatage, son d'origine conservé, annotations texte et dessin. Partage par la feuille iOS.
@@ -107,3 +107,9 @@ Vitesse, altitude, heure et carte en surimpression d'après l'horodatage, son d'
 ## Langues
 
 L’appli suit la langue de l’iPhone : français, anglais, néerlandais, italien, allemand. Textes dans `Tools/translations.py`.
+
+### Story de la journée
+
+Dans le Journal, ouvrez une sortie puis **Partager une vidéo → Résumé de la journée**. En mode **Automatique**, Skiomigo répartit jusqu’à 16 moments sur la journée et privilégie les favoris et les photos verticales pour la couverture. En mode **Je choisis**, cochez les médias voulus puis touchez une photo dans le bandeau de couverture. Une étoile indique celle qui ouvrira le film.
+
+Le montage conserve le son des extraits et alterne photos, statistiques, animation du tracé et bilan. Vérifiez le résultat avant partage, notamment les lieux visibles sur la carte. Si le fond de carte échoue, le tracé reste visible sur fond uni. Les originaux stockés dans iCloud peuvent nécessiter une connexion.

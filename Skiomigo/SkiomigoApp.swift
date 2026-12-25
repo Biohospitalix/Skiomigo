@@ -55,11 +55,26 @@ struct SkiomigoApp: App {
 }
 
 struct RootView: View {
+    @AppStorage("welcomeComplete") private var welcomed = false
+    @Environment(\.scenePhase) private var scene
+    @Environment(Recorder.self) private var recorder
+    @Environment(LiveLink.self) private var link
     @State private var coffee = Coffee()
     @Environment(SessionStore.self) private var store
     @State private var tab = UserDefaults.standard.string(forKey: "tab") ?? "ski"
 
     var body: some View {
+        Group {
+            if !welcomed && store.sessions.isEmpty && store.pending == nil && !recorder.isRecording && link.mirrored == nil {
+                Welcome { welcomed = true }
+            } else {
+                tabs.onAppear { welcomed = true }
+            }
+        }
+        .onChange(of: scene) { if scene == .background { recorder.checkpoint() } }
+    }
+
+    private var tabs: some View {
         TabView(selection: $tab) {
             Tab("Ski", systemImage: "figure.skiing.downhill", value: "ski") { LiveView() }
             Tab("Pistes", systemImage: "signpost.right.and.left", value: "pistes") { PistesView() }

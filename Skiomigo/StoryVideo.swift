@@ -19,12 +19,10 @@ struct StoryVideo {
     let media: [DayPhoto]
     let resortName: String?
     let annotations: StoryAnnotations
+    var cover: PHAsset? = nil
 
     static let size = CGSize(width: 1080, height: 1920)
     private static let fps = 30
-    private static let photoSeconds = 2.5
-    /// Longueur d'un extrait dans le résumé.
-    private static let clipSeconds = 6.0
     private static let bounds = CGRect(origin: .zero, size: size)
 
     struct Failure: LocalizedError {
@@ -33,18 +31,19 @@ struct StoryVideo {
 
     private enum Part {
         case title
-        case photo(UIImage, Date)
+        case photo(PHAsset, Date, Double)
+        case stat(String, String, Double)
         case clip(AVAsset, CMTimeRange, Date)
         case run(Segment)
         case outro
 
         var seconds: Double {
             switch self {
-            case .title: 2
-            case .photo: StoryVideo.photoSeconds
+            case .title: 3
+            case let .photo(_, _, duration), let .stat(_, _, duration): duration
             case let .clip(_, range, _): range.duration.seconds
             case .run: 6
-            case .outro: 3.5
+            case .outro: 4
             }
         }
     }
@@ -63,21 +62,25 @@ struct StoryVideo {
 
     // MARK: Montage
 
-    private func parts() async -> [Part] {
+    private func parts() async throws -> [Part] {
         var list: [Part] = []
-        for item in media.sorted(by: { $0.date < $1.date }) {
+        let ordered = media.sorted { $0.date < $1.date }
+        let indices = kind == .single ? Array(ordered.indices) : StoryTiming.selection(ordered.count)
+        let slot = StoryTiming.slot(indices.count)
+        for index in indices {
+            try Task.checkCancellation()
+            let item = ordered[index]
             if item.isVideo {
                 guard let asset = await Self.asset(item.asset),
-                      let duration = try? await asset.load(.duration).seconds, duration > 0 else { continue }
-                let length = kind == .single ? duration : min(duration, Self.clipSeconds)
+                      let duration = try? await asset.load(.duration).seconds, duration.isFinite, duration > 0 else { throw Failure() }
+                let length = kind == .single ? duration : min(duration, slot)
                 let start = kind == .single ? 0 : highlight(from: item.date, duration: duration, length: length)
                 list.append(.clip(asset, CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 600),
                                                      duration: CMTime(seconds: length, preferredTimescale: 600)),
                                   item.date.addingTimeInterval(start)))
             } else {
-                var best: UIImage?
-                for await image in PhotoLibrary.image(item.asset, size: CGSize(width: 2160, height: 2160)) { best = image }
-                if let best { list.append(.photo(best, item.date)) }
+                // Décoder une seule photo à la fois, même pour une journée entière.
+                list.append(.photo(item.asset, item.date, min(3.5, slot)))
             }
         }
         guard kind == .summary else { return list }
@@ -86,11 +89,23 @@ struct StoryVideo {
             let time = track.points[best.start].time
             let index = list.firstIndex { part in
                 switch part {
-                case let .photo(_, date), let .clip(_, _, date): date > time
+                case let .photo(_, date, _), let .clip(_, _, date): date > time
                 default: false
                 }
             } ?? list.count
             list.insert(.run(best), at: index)
+        }
+        let runs = track.segments.filter { $0.kind == .run }
+        let beat = StoryTiming.beat(content: list.reduce(0) { $0 + $1.seconds })
+        let stats: [Part] = [
+            .stat(String(localized: "Distance à ski"), Format.kilometers(runs.reduce(0) { $0 + $1.distance }) + " km", beat),
+            .stat(String(localized: "Dénivelé skié"), Format.meters(runs.reduce(0) { $0 + $1.vertical }) + " m", beat),
+            .stat(String(localized: "Descentes"), String(runs.count), beat),
+            .stat(String(localized: "Altitude max"), Format.meters(track.points.map(\.alt).max() ?? 0) + " m", beat)
+        ]
+        let n = list.count
+        for i in stats.indices.reversed() {
+            list.insert(stats[i], at: ((i + 1) * n + 2) / 5)
         }
         return [.title] + list + [.outro]
     }
@@ -144,7 +159,7 @@ struct StoryVideo {
     // MARK: Rendu
 
     func render(progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
-        let parts = await parts()
+        let parts = try await parts()
         try Task.checkCancellation()
         guard !parts.isEmpty, track.points.count > 1 else { throw Failure() }
         let coordinates = track.points.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
@@ -201,7 +216,15 @@ struct StoryVideo {
             let count = max(1, Int(part.seconds * Double(Self.fps)))
             switch part {
             case .title:
-                for _ in 0..<count { try await append(annotated: false) { drawTitle($0, full) } }
+                var hero: UIImage?
+                if let cover {
+                    for await image in PhotoLibrary.image(cover, size: CGSize(width: 2160, height: 2160)) { hero = image }
+                    guard hero != nil else { throw Failure() }
+                }
+                let poster = hero ?? UIImage(named: "AlpinePoster")
+                for step in 0..<count {
+                    try await append(annotated: false) { drawTitle($0, full, poster, CGFloat(step) / CGFloat(count)) }
+                }
             case .outro:
                 for _ in 0..<count { try await append(annotated: false) { drawOutro($0, full) } }
             case let .run(segment):
@@ -211,7 +234,16 @@ struct StoryVideo {
                     let time = start.addingTimeInterval(length * Double(step) / Double(count))
                     try await append { drawRun($0, runMap, segment, time) }
                 }
-            case let .photo(image, date):
+            case let .stat(label, value, _):
+                for step in 0..<count {
+                    try await append(annotated: false) { context in
+                        drawStat(context, full, label, value, CGFloat(step) / CGFloat(count))
+                    }
+                }
+            case let .photo(asset, date, _):
+                var best: UIImage?
+                for await image in PhotoLibrary.image(asset, size: CGSize(width: 2160, height: 2160)) { best = image }
+                guard let image = best else { throw Failure() }
                 for step in 0..<count {
                     try await append { context in
                         Self.fill(context, image, zoom: 1 + 0.08 * Double(step) / Double(count))
@@ -219,16 +251,29 @@ struct StoryVideo {
                     }
                 }
             case let .clip(asset, range, date):
-                sounds.append(Sound(asset: asset, range: range,
-                                    at: CMTime(value: CMTimeValue(frame), timescale: CMTimeScale(Self.fps))))
+                let first = frame
+                var last: UIImage?
                 try await frames(of: asset, in: range) { image, offset in
+                    if kind == .summary && frame - first >= count { return }
+                    last = image
                     try await append { context in
                         Self.fill(context, image, zoom: 1)
                         overlay(context, mini, date.addingTimeInterval(offset))
                     }
                 }
+                guard let last else { throw Failure() }
+                while kind == .summary && frame - first < count {
+                    try await append { context in
+                        Self.fill(context, last, zoom: 1)
+                        overlay(context, mini, date.addingTimeInterval(range.duration.seconds))
+                    }
+                }
+                let actual = CMTime(value: CMTimeValue(frame - first), timescale: CMTimeScale(Self.fps))
+                sounds.append(Sound(asset: asset, range: CMTimeRange(start: range.start, duration: min(actual, range.duration)),
+                                    at: CMTime(value: CMTimeValue(first), timescale: CMTimeScale(Self.fps))))
             }
         }
+        writer.endSession(atSourceTime: CMTime(value: CMTimeValue(frame), timescale: CMTimeScale(Self.fps)))
         input.markAsFinished()
         await writer.finishWriting()
         guard writer.status == .completed else { throw writer.error ?? Failure() }
@@ -285,7 +330,10 @@ struct StoryVideo {
                 audio = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)
             }
             let available = try await track.load(.timeRange)
-            try audio?.insertTimeRange(sound.range.intersection(available), of: track, at: sound.at)
+            let usable = sound.range.intersection(available)
+            if usable.isValid && !usable.isEmpty {
+                try audio?.insertTimeRange(usable, of: track, at: sound.at + (usable.start - sound.range.start))
+            }
         }
         guard let export = AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetHighestQuality)
         else { throw Failure() }
@@ -313,15 +361,22 @@ struct StoryVideo {
         let configuration = MKStandardMapConfiguration(elevationStyle: .flat)
         configuration.pointOfInterestFilter = .excludingAll
         options.preferredConfiguration = configuration
-        let snapshot = try await MKMapSnapshotter(options: options).start()
+        let snapshot = try? await MKMapSnapshotter(options: options).start()
         let line = coordinates.map { coordinate in
+            guard let snapshot else {
+                let p = MKMapPoint(coordinate)
+                return CGPoint(x: (p.x - rect.minX) / rect.width * size.width,
+                               y: (p.y - rect.minY) / rect.height * size.height)
+            }
             let point = snapshot.point(for: coordinate)
             return CGPoint(x: point.x * 2, y: point.y * 2)
         }
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let image = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
-            snapshot.image.draw(in: CGRect(origin: .zero, size: size))
+            UIColor(red: 0, green: 0.22, blue: 0.12, alpha: 1).setFill()
+            renderer.fill(CGRect(origin: .zero, size: size))
+            snapshot?.image.draw(in: CGRect(origin: .zero, size: size))
             Self.stroke(renderer.cgContext, line[...], color: .systemGray, width: width)
         }
         return MiniMap(image: image, line: line)
@@ -369,6 +424,14 @@ struct StoryVideo {
 
     /// Vitesse et carte par-dessus l'image, « Skiomigo » en bas.
     private func overlay(_ context: CGContext, _ mini: MiniMap, _ date: Date) {
+        context.saveGState()
+        defer { context.restoreGState() }
+        let shade = UIColor(red: 0, green: 0.11, blue: 0.07, alpha: 0.88)
+        if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                     colors: [shade.withAlphaComponent(0).cgColor, shade.cgColor] as CFArray, locations: nil) {
+            context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: 980), end: CGPoint(x: 0, y: 1650), options: .drawsAfterEndLocation)
+        }
+        context.translateBy(x: 20, y: -225)
         let now = moment(date)
         let clock = date.formatted(date: .omitted, time: .shortened)
         if let now {
@@ -376,7 +439,7 @@ struct StoryVideo {
             Self.text("km/h", size: 46, weight: .bold, x: 66, y: 1620, centered: false)
             Self.text("\(Format.meters(now.altitude)) m · \(clock)", size: 38, weight: .semibold, x: 66, y: 1682, centered: false)
 
-            let frame = CGRect(x: 700, y: 1410, width: 320, height: 320)
+            let frame = CGRect(x: 580, y: 1410, width: 320, height: 320)
             context.saveGState()
             context.addPath(CGPath(roundedRect: frame, cornerWidth: 40, cornerHeight: 40, transform: nil))
             context.clip()
@@ -389,20 +452,45 @@ struct StoryVideo {
         } else {
             Self.text(clock, size: 46, weight: .semibold, x: 66, y: 1682, centered: false)
         }
-        Self.brand(y: 1790)
+        Self.brand(y: 440)
     }
 
-    private func drawTitle(_ context: CGContext, _ map: MiniMap) {
-        dimmed(context, map)
-        Self.text(resortName ?? String(localized: "Ma journée de ski"), size: 72, weight: .heavy, x: 540, y: 760)
+    private func drawStat(_ context: CGContext, _ map: MiniMap, _ label: String, _ value: String, _ t: CGFloat) {
+        context.saveGState()
+        let zoom = 1.04 + t * 0.08
+        context.translateBy(x: 540 * (1 - zoom), y: 960 * (1 - zoom))
+        context.scaleBy(x: zoom, y: zoom)
+        map.image.draw(at: .zero)
+        context.restoreGState()
+        context.setFillColor(UIColor(red: 0, green: 0.16, blue: 0.10, alpha: 0.84).cgColor)
+        context.fill(Self.bounds)
+        let progress = 1 - pow(1 - min(1, t * 4), 3)
+        Self.text(label, size: 60, weight: .bold, x: 540, y: 700)
+        context.setFillColor(UIColor(red: 0.88, green: 0.99, blue: 0.19, alpha: 1).cgColor)
+        context.fill(CGRect(x: 540 - 90 * progress, y: 810, width: 180 * progress, height: 10))
+        Self.text(value, size: 174, weight: .black, x: 540, y: 866 + 70 * (1 - progress))
+        let end = min(map.line.count, max(2, Int(CGFloat(map.line.count) * t)))
+        Self.stroke(context, map.line.prefix(end), color: .white.withAlphaComponent(0.25), width: 5)
+        Self.brand(y: 215)
+    }
+
+    private func drawTitle(_ context: CGContext, _ map: MiniMap, _ poster: UIImage?, _ t: CGFloat) {
+        if let poster {
+            Self.fill(context, poster, zoom: 1 + t * 0.09)
+            context.setFillColor(UIColor(red: 0, green: 0.13, blue: 0.08, alpha: 0.48).cgColor)
+            context.fill(Self.bounds)
+        } else { dimmed(context, map) }
+        let lift = 65 * pow(max(0, 1 - t * 4), 3)
+        Self.text(resortName ?? String(localized: "Ma journée de ski"), size: 126, weight: .black, x: 540, y: 655 + lift)
         if let day = track.points.first?.time {
-            Self.text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)), size: 52, weight: .semibold, x: 540, y: 880)
+            Self.text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)), size: 52, weight: .semibold, x: 540, y: 840 + lift)
         }
-        Self.brand(y: 1790)
+        Self.brand(y: 215)
     }
 
     private func drawRun(_ context: CGContext, _ map: MiniMap, _ segment: Segment, _ time: Date) {
         map.image.draw(at: .zero)
+        Self.panel(context, CGRect(x: 266, y: 190, width: 548, height: 145))
         let now = moment(time)
         if var local = now {
             local.index = min(max(0, local.index - segment.start), map.line.count - 1)
@@ -410,11 +498,11 @@ struct StoryVideo {
             Self.stroke(context, (map.line[0...local.index] + [here])[...], color: .skiTrace, width: 16)
             Self.dot(context, here, radius: 28)
         }
-        Self.panel(context, CGRect(x: 60, y: 1360, width: 960, height: 390))
-        Self.text(String(localized: "Descente la plus rapide"), size: 46, weight: .bold, x: 540, y: 1385)
-        Self.text(Format.speed(now?.speed ?? 0), size: 190, weight: .heavy, x: 540, y: 1435)
-        Self.text("km/h", size: 46, weight: .bold, x: 540, y: 1655)
-        Self.brand(y: 1790)
+        Self.panel(context, CGRect(x: 70, y: 1110, width: 900, height: 390))
+        Self.text(String(localized: "Descente la plus rapide"), size: 46, weight: .bold, x: 540, y: 1135)
+        Self.text(Format.speed(now?.speed ?? 0), size: 190, weight: .heavy, x: 540, y: 1185)
+        Self.text("km/h", size: 46, weight: .bold, x: 540, y: 1405)
+        Self.brand(y: 215)
     }
 
     private func drawOutro(_ context: CGContext, _ map: MiniMap) {
@@ -429,13 +517,13 @@ struct StoryVideo {
         for (row, line) in lines.enumerated() {
             Self.text(line, size: 80, weight: .heavy, x: 540, y: 640 + CGFloat(row) * 160)
         }
-        Self.brand(y: 1790)
+        Self.brand(y: 215)
     }
 
     private func dimmed(_ context: CGContext, _ map: MiniMap) {
         map.image.draw(at: .zero)
         Self.stroke(context, map.line[...], color: .skiTrace, width: 14)
-        context.setFillColor(UIColor.black.withAlphaComponent(0.55).cgColor)
+        context.setFillColor(UIColor(red: 0, green: 0.14, blue: 0.08, alpha: 0.76).cgColor)
         context.fill(Self.bounds)
     }
 
@@ -482,6 +570,8 @@ struct StoryVideo {
         let shadow = NSShadow()
         shadow.shadowColor = UIColor.black.withAlphaComponent(0.85)
         shadow.shadowBlurRadius = 16
+        let natural = (string as NSString).size(withAttributes: [.font: font]).width
+        if natural > 855 { font = font.withSize(size * 855 / natural) }
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: UIColor.white, .shadow: shadow]
         let width = (string as NSString).size(withAttributes: attributes).width
         (string as NSString).draw(at: CGPoint(x: centered ? x - width / 2 : x, y: y), withAttributes: attributes)

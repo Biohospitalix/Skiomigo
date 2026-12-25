@@ -48,6 +48,8 @@ struct LiveView: View {
     @Environment(PisteStore.self) private var pistes
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.openURL) private var openURL
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var confirmingStop = false
     @State private var starting = false
     @AppStorage("weather") private var weatherEnabled = true
@@ -75,7 +77,8 @@ struct LiveView: View {
                 HStack(spacing: 0) {
                 Group {
                     if active { live(tick.date) } else { welcome(tick.date) }
-                }.frame(width: wide ? split : geo.size.width, height: geo.size.height)
+                }.animation(reduce ? nil : .easeOut(duration: 0.3), value: active)
+                .frame(width: wide ? split : geo.size.width, height: geo.size.height)
                 if wide {
                     if active {
                         ScrollView {
@@ -139,15 +142,21 @@ struct LiveView: View {
                       systemImage: fix ? "location.fill" : "location.slash")
             }.font(.subheadline.bold()).minimumScaleFactor(0.72).buttonStyle(.plain)
                 .padding(.horizontal, 10).padding(.vertical, 7)
+                .foregroundStyle(Alpine.ink)
                 .background(Color(red: 0.78, green: 0.95, blue: 0.80).opacity(0.82), in: .capsule)
             Spacer()
             action
         }
-        .foregroundStyle(Alpine.ink).padding(.horizontal, 24).padding(.top, 16).padding(.bottom, 14)
+        .foregroundStyle(scheme == .dark ? Alpine.ivory : Alpine.ink).padding(.horizontal, 24).padding(.top, 16).padding(.bottom, 14)
         .background {
             GeometryReader { geo in
                 Image("AlpinePoster").resizable().scaledToFill()
                     .frame(width: geo.size.width, height: geo.size.height).clipped()
+                    .overlay {
+                        if scheme == .dark {
+                            LinearGradient(colors: [Alpine.ink.opacity(0.92), Alpine.ink.opacity(0.32), Alpine.ink.opacity(0.72)], startPoint: .top, endPoint: .bottom)
+                        }
+                    }
                     .overlay(LinearGradient(colors: [.clear, Alpine.ink.opacity(0.55)], startPoint: .init(x: 0.5, y: 0.79), endPoint: .bottom))
                     .accessibilityHidden(true)
             }.ignoresSafeArea()

@@ -60,3 +60,23 @@ struct DayTrack {
         return max(0, low)
     }
 }
+
+/// 3 s d'ouverture, 4 respirations chiffrées, jusqu'à 6 s de replay, 4 s de bilan.
+enum StoryTiming {
+    static func selection(_ count: Int) -> [Int] {
+        guard count > 16 else { return Array(0..<count) }
+        return (0..<16).map { $0 * (count - 1) / 15 }
+    }
+    // Un élément par tranche de la journée, avec priorité aux favoris.
+    static func automatic(scores: [Int]) -> [Int] {
+        let n = scores.count
+        guard n > 16 else { return Array(scores.indices) }
+        return (0..<16).map { i in
+            let bucket = (i * n / 16)..<((i + 1) * n / 16)
+            return bucket.max { scores[$0] < scores[$1] } ?? bucket.lowerBound
+        }
+    }
+
+    static func slot(_ count: Int) -> Double { min(6, 37 / Double(max(1, count))) }
+    static func beat(content: Double) -> Double { max(2.25, (31 - 7 - content) / 4) }
+}

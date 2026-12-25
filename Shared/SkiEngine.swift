@@ -36,7 +36,16 @@ struct SkiEngine {
     var currentAltitude: Double? { points.last?.alt }
 
     mutating func add(_ point: TrackPoint) {
-        if let last = points.last, point.time <= last.time { return }
+        guard point.alt.isFinite, point.speed.isFinite, (-90...90).contains(point.lat),
+              (-180...180).contains(point.lon), point.time.timeIntervalSinceReferenceDate.isFinite else { return }
+        if let last = points.last {
+            let dt = point.time.timeIntervalSince(last.time)
+            guard dt > 0 else { return }
+            // Une téléportation GPS ne doit ni couper une piste ni créer une remontée.
+            if dt < 30 && last.distance(to: point) > 55 * dt + 80 { return }
+        }
+        var point = point
+        if point.speed < 0 || point.speed > 55 { point.speed = 0 }
         points.append(point)
         let i = points.count - 1
         maxAltitude = max(maxAltitude, point.alt)

@@ -39,7 +39,7 @@ struct WatchView: View {
                         Text(Alpine.clock(link.mirrored?.stats.duration ?? recorder.stats.duration)).monospacedDigit()
                         Button(link.mirrored == nil ? String(localized: "Terminer") : String(localized: "Terminer sur l'iPhone"), role: .destructive) {
                             confirmingStop = true
-                        }.disabled(link.stopping)
+                        }.controlSize(.large).disabled(link.stopping)
                     }
                 }.tabViewStyle(.verticalPage)
             } else {
@@ -54,7 +54,7 @@ struct WatchView: View {
                             else if store.pending != nil { Text("Réessayer") }
                             else { Label("Démarrer", systemImage: "play.fill") }
                         }
-                        .buttonStyle(.borderedProminent).tint(Alpine.lime).foregroundStyle(Alpine.ink).bold()
+                        .controlSize(.large).buttonStyle(.borderedProminent).tint(Alpine.lime).foregroundStyle(Alpine.ink).bold()
                         .disabled(controller.starting || (recorder.authorizationDenied && store.pending == nil))
                         if link.isReachable {
                             Label("iPhone", systemImage: "iphone.radiowaves.left.and.right").font(.caption2)
@@ -82,7 +82,10 @@ struct WatchView: View {
             }
         }
         .recordingAlerts(store, retry: retry)
-        .onChange(of: scene) { if scene == .active { link.flush() } }
+        .onChange(of: scene) {
+            if scene == .active { link.flush() }
+            if scene == .background { recorder.checkpoint() }
+        }
         .onChange(of: store.finished) { if store.finished != nil { summary = true; store.finished = nil } }
         .sheet(isPresented: $summary) {
             if let last = store.sessions.first {

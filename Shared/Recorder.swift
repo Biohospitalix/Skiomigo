@@ -144,8 +144,12 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         for location in locations {
             let previous = self.location
-            guard location.horizontalAccuracy >= 0, location.horizontalAccuracy <= 40 else { continue }
-            if let previous, location.timestamp <= previous.timestamp { continue }
+            guard (0...40).contains(location.horizontalAccuracy), CLLocationCoordinate2DIsValid(location.coordinate),
+                  location.timestamp.timeIntervalSinceNow <= 5, location.altitude.isFinite else { continue }
+            if let previous {
+                let dt = location.timestamp.timeIntervalSince(previous.timestamp)
+                guard dt > 0, dt >= 30 || location.distance(from: previous) <= 55 * dt + 80 else { continue }
+            }
             signalLost = false
             self.location = location
             guard isRecording, let startDate, location.timestamp >= startDate else { continue }
@@ -170,10 +174,13 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         guard isRecording else { return }
         publish()
         // Copie de secours : une sortie n'est pas perdue si l'appli est fermée.
-        if Date().timeIntervalSince(lastBackup) > 30, let session = currentSession() {
-            lastBackup = Date()
-            store.backup(session)
-        }
+        if Date().timeIntervalSince(lastBackup) > 30 { checkpoint() }
+    }
+
+    func checkpoint() {
+        guard isRecording, let session = currentSession() else { return }
+        lastBackup = Date()
+        store.backup(session)
     }
 
     private func checkIdle() {
@@ -186,13 +193,14 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         } else if !isPaused, settings.shouldPause(idle: still) {
             (isPaused, pauseStart) = (true, idle.lastMovement)
             publish()
+            checkpoint()
             pauseChanged(true)
         }
     }
 
     /// Vitesse Doppler du GPS ; à défaut, calculée entre deux positions.
     private func speed(of location: CLLocation, after previous: CLLocation?) -> Double {
-        if location.speed >= 0, location.speedAccuracy >= 0, location.speedAccuracy < 5 {
+        if (0...55).contains(location.speed), location.speedAccuracy >= 0, location.speedAccuracy < 5 {
             return location.speed
         }
         guard let previous else { return 0 }
@@ -206,14 +214,15 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
 
     /// Le baromètre est précis en relatif ; on le recale lentement sur le GPS.
     private func altitude(for location: CLLocation) -> Double {
-        guard let relativeAltitude else {
-            return location.altitude
+        let fallback = location.verticalAccuracy < 0 ? engine.currentAltitude : location.altitude
+        guard let relativeAltitude, relativeAltitude.isFinite else {
+            return fallback ?? location.altitude
         }
         if location.verticalAccuracy > 0, location.verticalAccuracy < 30 {
             let measured = location.altitude - relativeAltitude
             altitudeOffset = altitudeOffset.map { $0 + (measured - $0) * 0.005 } ?? measured
         }
-        return altitudeOffset.map { $0 + relativeAltitude } ?? location.altitude
+        return altitudeOffset.map { $0 + relativeAltitude } ?? fallback ?? location.altitude
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

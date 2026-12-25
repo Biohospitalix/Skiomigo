@@ -76,4 +76,18 @@ paused.add(TrackPoint(time: Date(timeIntervalSince1970: 0), lat: 45, lon: 6.5, a
 paused.add(TrackPoint(time: Date(timeIntervalSince1970: 1000), lat: 45, lon: 6.5, alt: 1500, speed: 0))
 paused.addPause(900)
 check("durée sans la pause", paused.stats.duration, 100, 0)
+var spike = SkiEngine()
+let origin = TrackPoint(time: at(9, 0), lat: 45, lon: 6, alt: 2000, speed: 8)
+spike.add(origin)
+var bad = origin
+bad.lat = 46
+bad.time += 1
+spike.add(bad)
+bad.lat = .nan
+spike.add(bad)
+yes("positions impossibles ignorées", spike.points.count == 1)
+bad.lat = 45.0001
+bad.speed = 100
+spike.add(bad)
+yes("reprise après saut et vitesse aberrante", spike.points.count == 2 && spike.points.last?.speed == 0)
 exit(failures == 0 ? 0 : 1)

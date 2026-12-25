@@ -107,8 +107,17 @@ final class SessionStore {
     }
     func importFile(_ file: URL) -> UUID? {
         guard let session = read(file) else { issue = String(localized: "Lecture impossible"); return nil }
-        if FileManager.default.fileExists(atPath: deleted(session.id).path) || detail(session.id) != nil { return session.id }
-        return save(session) ? session.id : nil
+        if FileManager.default.fileExists(atPath: deleted(session.id).path) { return session.id }
+        if var existing = detail(session.id) {
+            if session.savedToHealth == true && existing.savedToHealth != true {
+                existing.savedToHealth = true
+                guard save(existing) else { return nil }
+            }
+            return session.id
+        }
+        var imported = session
+        imported.awaitingPhone = false
+        return save(imported) ? session.id : nil
     }
     func backup(_ session: SkiSession) {
         let target = backupURL

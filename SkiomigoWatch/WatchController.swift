@@ -89,12 +89,22 @@ final class WatchController: NSObject, HKLiveWorkoutBuilderDelegate, HKWorkoutSe
             builder?.finishWorkout { workout, error in
                 DispatchQueue.main.async {
                     if let error { self?.store.issue = error.localizedDescription }
-                    if workout != nil, self?.store.pending?.id == id { self?.store.pending?.savedToHealth = true }
+                    if workout != nil, let store = self?.store {
+                        if store.pending?.id == id { store.pending?.savedToHealth = true }
+                        else {
+                            store.update(id) {
+                                $0.savedToHealth = true
+                                $0.awaitingPhone = true
+                            }
+                            self?.link.flush()
+                        }
+                    }
                 }
             }
         }
         (workout, self.builder) = (nil, nil)
         link.flush()
+        if session != nil { WKInterfaceDevice.current().play(.success) }
         return session != nil
     }
 

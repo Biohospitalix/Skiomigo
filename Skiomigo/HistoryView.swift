@@ -295,6 +295,7 @@ struct SessionView: View {
                 }
                 .buttonStyle(.bordered)
                 .disabled(session.points.count < 2)
+                Souvenir(session: session, station: resort?.name).id(session.id)
                 DayPhotosSection(photos: photos, reload: loadPhotos)
                 StatsGrid(stats: session.stats)
                 if let weather = session.weather {

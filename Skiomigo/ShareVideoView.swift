@@ -10,6 +10,9 @@ struct ShareVideoView: View {
     let photos: [DayPhoto]
 
     @State private var kind = StoryVideo.Kind.summary
+    @State private var automatic = true
+    @State private var manualCover: String?
+    @State private var discovered: [DayPhoto] = []
     @State private var chosen: Set<String> = []
     /// Ajoutés depuis la galerie, en plus de ceux des heures de ski.
     @State private var extra: [DayPhoto] = []
@@ -23,11 +26,32 @@ struct ShareVideoView: View {
     @State private var player: AVPlayer?
     @State private var error: String?
 
-    private var all: [DayPhoto] { photos + extra }
+    private var library: [DayPhoto] { discovered.isEmpty ? photos : discovered }
+    private var all: [DayPhoto] { library + extra }
+    private func score(_ item: DayPhoto) -> Int {
+        (item.asset.isFavorite ? 4 : 0) + (item.isVideo ? 0 : 1)
+            + (item.asset.pixelHeight > item.asset.pixelWidth ? 1 : 0)
+    }
+    private var automaticMedia: [DayPhoto] {
+        let sorted = all.sorted { $0.date < $1.date }
+        var indices = StoryTiming.automatic(scores: sorted.map(score))
+        if !indices.isEmpty, indices.allSatisfy({ sorted[$0].isVideo }),
+           let photo = sorted.firstIndex(where: { !$0.isVideo }) {
+            indices[0] = photo
+        }
+        return indices.map { sorted[$0] }
+    }
+    private var cover: DayPhoto? {
+        guard kind == .summary else { return nil }
+        let images = media.filter { !$0.isVideo }
+        if !automatic, let selected = images.first(where: { $0.id == manualCover }) { return selected }
+        return images.max { score($0) < score($1) }
+    }
     private var videos: [DayPhoto] { all.filter(\.isVideo) }
 
     private var media: [DayPhoto] {
-        kind == .summary ? all.filter { chosen.contains($0.id) } : videos.filter { $0.id == single }
+        if kind == .single { return videos.filter { $0.id == single } }
+        return automatic ? automaticMedia : all.filter { chosen.contains($0.id) }
     }
 
     var body: some View {
@@ -62,11 +86,6 @@ struct ShareVideoView: View {
             .toolbar { Button("Fermer") { dismiss() } }
             .sheet(isPresented: $annotating) { AnnotationEditor(annotations: $annotations, first: media.first) }
             .onAppear {
-                // Au départ, une douzaine de médias répartis sur toute la journée.
-                if chosen.isEmpty {
-                    let step = max(1, (photos.count + 11) / 12)
-                    chosen = Set(stride(from: 0, to: photos.count, by: step).map { photos[$0].id })
-                }
                 if single == nil { single = videos.first?.id }
             }
             .onDisappear {
@@ -86,8 +105,23 @@ struct ShareVideoView: View {
         }
         .pickerStyle(.segmented)
 
-        let shown = kind == .summary ? photos : photos.filter(\.isVideo)
-        let added = kind == .summary ? extra : extra.filter(\.isVideo)
+        if kind == .summary {
+            Picker("Montage", selection: $automatic) {
+                Text("Automatique").tag(true)
+                Text("Je choisis").tag(false)
+            }.pickerStyle(.segmented)
+            if !PhotoLibrary.isAllowed {
+                Button("Afficher mes photos de ce jour") {
+                    Task {
+                        if await PhotoLibrary.request() {
+                            discovered = PhotoLibrary.photos(during: track).filter { !extra.contains($0) }
+                        }
+                    }
+                }
+            }
+        }
+        let shown = kind == .summary ? (automatic ? [] : library) : library.filter(\.isVideo)
+        let added = kind == .summary ? (automatic ? [] : extra) : extra.filter(\.isVideo)
         PhotosPicker(selection: $picked, matching: kind == .summary ? .any(of: [.images, .videos]) : .videos,
                      photoLibrary: .shared()) {
             Label("Ajouter depuis la galerie", systemImage: "photo.badge.plus").frame(maxWidth: .infinity, minHeight: 34)
@@ -95,9 +129,21 @@ struct ShareVideoView: View {
         .buttonStyle(.bordered)
         .onChange(of: picked) { addPicked() }
         if kind == .summary {
-            Text("Photos et vidéos (\(chosen.count))").font(.headline)
-            Text("Sans photo ni vidéo, le résumé montre la carte et vos chiffres.")
-                .font(.footnote).foregroundStyle(.secondary)
+            Text("30 à 60 secondes · Jusqu’à 16 moments répartis sur la journée").font(.subheadline.bold())
+            HStack {
+                Text("Photos et vidéos (\(media.count))").font(.headline)
+                Spacer()
+                if !automatic && !chosen.isEmpty {
+                    Button("Effacer la sélection") { chosen.removeAll(); manualCover = nil }.font(.caption)
+                }
+            }
+            if media.count > 16 {
+                Text("Gardez 16 éléments maximum pour le montage court.").foregroundStyle(.orange)
+            } else if media.isEmpty {
+                Text("Sans photo ni vidéo, le résumé montre la carte et vos chiffres.").font(.footnote).foregroundStyle(.secondary)
+            } else if let cover {
+                coverPicker(cover)
+            }
         } else if videos.isEmpty {
             Text("Aucune vidéo prise pendant vos heures de ski.").foregroundStyle(.secondary)
         }
@@ -142,8 +188,44 @@ struct ShareVideoView: View {
                 Label("Créer la vidéo", systemImage: "film").frame(maxWidth: .infinity, minHeight: 34)
             }
             .buttonStyle(.borderedProminent)
-            .disabled(track.points.count < 2 || (kind == .single && media.isEmpty))
+            .disabled(track.points.count < 2 || media.count > 16 || (kind == .single && media.isEmpty))
         }
+    }
+
+    private func coverPicker(_ current: DayPhoto) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Photo de couverture", systemImage: "photo.fill").font(.headline)
+            if automatic {
+                Text("Les favoris et les portraits sont prioritaires pour la couverture.").font(.footnote)
+            } else {
+                Text("Touchez une photo pour ouvrir la vidéo avec elle.").font(.footnote)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(automatic ? media : media.filter { !$0.isVideo }) { item in
+                        Button {
+                            if !item.isVideo {
+                                if automatic { chosen = Set(media.map(\.id)); automatic = false }
+                                manualCover = item.id
+                            }
+                        } label: {
+                            PhotoThumbnail(photo: item, side: 82)
+                                .overlay {
+                                    if current.id == item.id {
+                                        RoundedRectangle(cornerRadius: 10).strokeBorder(Alpine.lime, lineWidth: 4)
+                                    }
+                                }
+                                .overlay(alignment: .topTrailing) {
+                                    if current.id == item.id {
+                                        Image(systemName: "star.circle.fill").foregroundStyle(Alpine.ink, Alpine.lime).padding(5)
+                                    }
+                                }
+                        }.disabled(item.isVideo).accessibilityLabel(Text(item.date, style: .time))
+                        .accessibilityAddTraits(current.id == item.id ? .isSelected : [])
+                    }
+                }
+            }
+        }.padding().background(Theme.card, in: RoundedRectangle(cornerRadius: 20))
     }
 
     private func cell(_ item: DayPhoto) -> some View {
@@ -181,6 +263,7 @@ struct ShareVideoView: View {
             // Accès limité : les éléments non autorisés restent illisibles.
             error = found.count < identifiers.count
                 ? String(localized: "Autorisez l'accès à toutes les photos dans Réglages pour les ajouter.") : nil
+            if kind == .summary && !found.isEmpty { automatic = false }
             for item in found {
                 if !all.contains(item) { extra.append(item) }
                 if kind == .summary { chosen.insert(item.id) } else if item.isVideo { single = item.id }
@@ -189,7 +272,7 @@ struct ShareVideoView: View {
     }
 
     private func create() {
-        let maker = StoryVideo(kind: kind, track: track, media: media, resortName: resort?.name, annotations: annotations)
+        let maker = StoryVideo(kind: kind, track: track, media: media, resortName: resort?.name, annotations: annotations, cover: cover?.asset)
         (progress, error) = (0, nil)
         task = Task {
             do {

@@ -85,7 +85,13 @@ final class LiveLink: NSObject, WCSessionDelegate {
 
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
         guard let key = userInfo["received"] as? String, let id = UUID(uuidString: key) else { return }
-        DispatchQueue.main.async { self.recorder.store.update(id) { $0.awaitingPhone = false } }
+        DispatchQueue.main.async {
+            let store = self.recorder.store
+            // Santé peut terminer après la première copie du fichier.
+            let resend = userInfo["deleted"] as? Bool != true && userInfo["health"] as? Bool == false && store.detail(id)?.savedToHealth == true
+            store.update(id) { $0.awaitingPhone = resend }
+            if resend { self.flush() }
+        }
     }
     #endif
 
@@ -228,7 +234,10 @@ final class LiveLink: NSObject, WCSessionDelegate {
         guard (try? FileManager.default.copyItem(at: file.fileURL, to: copy)) != nil else { return }
         DispatchQueue.main.async {
             if let id = self.recorder.store.importFile(copy), session.activationState == .activated {
-                session.transferUserInfo(["received": id.uuidString])
+                let saved = self.recorder.store.detail(id)
+                let health = saved?.savedToHealth == true
+                session.transferUserInfo(["received": id.uuidString, "health": health,
+                                          "deleted": saved == nil])
             }
             try? FileManager.default.removeItem(at: copy)
         }
