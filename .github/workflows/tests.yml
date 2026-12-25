@@ -8,7 +8,8 @@ permissions:
 jobs:
   tests:
     name: Swift et langues
-    runs-on: macos-latest
+    # Tester les propositions sur Intel et la branche principale sur Apple Silicon.
+    runs-on: ${{ github.event_name == 'pull_request' && 'macos-26-intel' || 'macos-latest' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
