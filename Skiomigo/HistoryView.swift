@@ -22,6 +22,8 @@ struct HistoryView: View {
     @AppStorage("showDayPhoto") private var showDayPhoto = false
     @State private var season: Int?
     @State private var replay: DayTrack?
+    private let export = VideoExport.shared
+    @State private var lastVideo = false
     @State private var sharing: DayTrack?
     @State private var opened: SkiSession?
     @State private var targetResort: Resort?
@@ -148,6 +150,15 @@ struct HistoryView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
+                if export.hasActivity {
+                    Button { lastVideo = true } label: {
+                        if let progress = export.progress {
+                            ProgressView("Création de la vidéo…", value: progress)
+                        } else {
+                            Label("Dernière vidéo", systemImage: export.saved ? "checkmark.circle" : "film")
+                        }
+                    }
+                }
                 Section {
                     Picker("Saison", selection: Binding(get: { selectedYear }, set: { season = $0; selection = nil })) {
                         Text("Toutes les saisons").tag(0)
@@ -186,6 +197,15 @@ struct HistoryView: View {
             .snowBackground()
             .navigationTitle("Journal")
             .toolbar { Button("Réglages", systemImage: "gearshape") { settings = true } }
+            .sheet(isPresented: $lastVideo) {
+                NavigationStack {
+                    ScrollView { ExportResult(export: export, inJournal: true).padding() }
+                        .navigationTitle("Dernière vidéo")
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar { Button("Fermer") { lastVideo = false } }
+                        .onChange(of: export.hasActivity) { if !export.hasActivity { lastVideo = false } }
+                }
+            }
             .sheet(isPresented: $settings) { preferences }
             .fullScreenCover(isPresented: Binding(get: { replay != nil }, set: { if !$0 { replay = nil } })) {
                 if let replay { ReplayView(track: replay, resort: targetResort, photos: PhotoLibrary.photos(during: replay)) }

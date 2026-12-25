@@ -9,6 +9,7 @@ struct DayPhoto: Identifiable, Hashable {
     let asset: PHAsset
     let date: Date
     let coordinate: CLLocationCoordinate2D
+    var selfie = false
     var id: String { asset.localIdentifier }
     var isVideo: Bool { asset.mediaType == .video }
 
@@ -25,6 +26,17 @@ enum PhotoLibrary {
         return isAllowed
     }
 
+    // Utiliser le classement local de Photos, sans analyser les visages.
+    private static func selfies(_ options: PHFetchOptions) -> Set<String> {
+        guard let album = PHAssetCollection.fetchAssetCollections(
+            with: .smartAlbum, subtype: .smartAlbumSelfPortraits, options: nil).firstObject else { return [] }
+        var ids = Set<String>()
+        PHAsset.fetchAssets(in: album, options: options).enumerateObjects { asset, _, _ in
+            ids.insert(asset.localIdentifier)
+        }
+        return ids
+    }
+
     /// Prises entre le premier et le dernier relevé de la journée, à 10 minutes près.
     /// Sans position dans le fichier, on prend celle de la trace à cette heure.
     static func photos(during day: DayTrack) -> [DayPhoto] {
@@ -35,12 +47,13 @@ enum PhotoLibrary {
                                         last.time.addingTimeInterval(600) as NSDate)
         options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
         var result: [DayPhoto] = []
+        let ids = selfies(options)
         PHAsset.fetchAssets(with: options).enumerateObjects { asset, _, _ in
             guard let date = asset.creationDate, !asset.mediaSubtypes.contains(.photoScreenshot) else { return }
             let point = day.points[day.index(at: date)]
             let coordinate = asset.location?.coordinate
                 ?? CLLocationCoordinate2D(latitude: point.lat, longitude: point.lon)
-            result.append(DayPhoto(asset: asset, date: date, coordinate: coordinate))
+            result.append(DayPhoto(asset: asset, date: date, coordinate: coordinate, selfie: ids.contains(asset.localIdentifier)))
         }
         return result
     }
@@ -48,12 +61,15 @@ enum PhotoLibrary {
     /// Médias choisis à la main dans la galerie, quelle que soit leur date.
     static func picked(_ identifiers: [String], day: DayTrack) -> [DayPhoto] {
         var result: [DayPhoto] = []
+        let options = PHFetchOptions()
+        options.predicate = NSPredicate(format: "localIdentifier IN %@", identifiers)
+        let ids = selfies(options)
         PHAsset.fetchAssets(withLocalIdentifiers: identifiers, options: nil).enumerateObjects { asset, _, _ in
             guard let date = asset.creationDate, !day.points.isEmpty else { return }
             let point = day.points[day.index(at: date)]
             let coordinate = asset.location?.coordinate
                 ?? CLLocationCoordinate2D(latitude: point.lat, longitude: point.lon)
-            result.append(DayPhoto(asset: asset, date: date, coordinate: coordinate))
+            result.append(DayPhoto(asset: asset, date: date, coordinate: coordinate, selfie: ids.contains(asset.localIdentifier)))
         }
         return result
     }

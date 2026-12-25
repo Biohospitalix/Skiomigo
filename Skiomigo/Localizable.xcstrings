@@ -1653,6 +1653,34 @@
         }
       }
     },
+    "Dernière vidéo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letztes Video"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest video"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultimo video"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laatste video"
+          }
+        }
+      }
+    },
     "Dernières nouvelles il y a %@": {
       "localizations": {
         "de": {
@@ -2465,6 +2493,62 @@
         }
       }
     },
+    "Enregistrement automatique dans Photos. Retrouvez la dernière vidéo dans le Journal.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatische Sicherung in Fotos. Dein letztes Video findest du im Tagebuch."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically saved to Photos. Find your latest video in the journal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvataggio automatico in Foto. Trovi l’ultimo video nel diario."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch opgeslagen in Foto’s. Je laatste video staat in het dagboek."
+          }
+        }
+      }
+    },
+    "Enregistrement dans Photos…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Fotos sichern…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving to Photos…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvataggio in Foto…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opslaan in Foto’s…"
+          }
+        }
+      }
+    },
     "Enregistrement en cours": {
       "localizations": {
         "de": {
@@ -2489,6 +2573,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opname loopt"
+          }
+        }
+      }
+    },
+    "Enregistrer dans Photos": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Fotos sichern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to Photos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva in Foto"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opslaan in Foto’s"
           }
         }
       }
@@ -2941,6 +3053,34 @@
         }
       }
     },
+    "La dernière vidéo reste dans le Journal jusqu’à son retrait ou son remplacement. La copie ajoutée à Photos peut être synchronisée avec iCloud. Supprimez-la séparément dans Photos.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das letzte Video bleibt bis zum Entfernen oder Ersetzen im Tagebuch. Die Kopie in Fotos kann mit iCloud synchronisiert werden. Lösche sie separat in Fotos."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The latest video stays in the journal until removed or replaced. The copy added to Photos may sync with iCloud. Delete it separately in Photos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ultimo video resta nel diario finché non viene rimosso o sostituito. La copia in Foto può sincronizzarsi con iCloud. Eliminala separatamente in Foto."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De laatste video blijft in het dagboek totdat je hem verwijdert of vervangt. De kopie in Foto’s kan synchroniseren met iCloud. Verwijder deze apart in Foto’s."
+          }
+        }
+      }
+    },
     "La météo utilise les dates, une altitude arrondie et une position à deux décimales. Open-Meteo peut conserver des journaux techniques avec adresse IP et coordonnées pendant 90 jours. Désactivez la météo dans les réglages de Skiomigo.": {
       "localizations": {
         "de": {
@@ -3077,34 +3217,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sessie niet leesbaar"
-          }
-        }
-      }
-    },
-    "Les favoris et les portraits sont prioritaires pour la couverture.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Favoriten und Hochformatfotos werden als Titelbild bevorzugt."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Favorites and portrait photos get priority for the cover."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preferiti e foto verticali hanno la priorità per la copertina."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Favorieten en staande foto’s krijgen voorrang voor de omslag."
           }
         }
       }
@@ -4201,6 +4313,34 @@
         }
       }
     },
+    "Priorité aux selfies et aux favoris. Les prises trop proches sont regroupées.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selfies und Favoriten haben Vorrang. Nahe beieinanderliegende Aufnahmen werden gruppiert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selfies and favorites come first. Similar moments are grouped together."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priorità a selfie e preferiti. Gli scatti ravvicinati vengono raggruppati."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selfies en favorieten krijgen voorrang. Opnamen die dicht bij elkaar liggen worden gegroepeerd."
+          }
+        }
+      }
+    },
     "Projet personnel édité sous le pseudonyme Biohospitalix. Hébergement du site sur GitHub Pages.": {
       "localizations": {
         "de": {
@@ -4477,6 +4617,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verwijder"
+          }
+        }
+      }
+    },
+    "Retirer du Journal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Tagebuch entfernen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from journal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi dal diario"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uit dagboek verwijderen"
           }
         }
       }
@@ -5265,6 +5433,34 @@
         }
       }
     },
+    "Supprimer la vidéo non enregistrée ?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ungesichertes Video löschen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the unsaved video?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare il video non salvato?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet-opgeslagen video verwijderen?"
+          }
+        }
+      }
+    },
     "Supprimez une sortie dans le Journal. La copie de la montre reste jusqu’à la suppression de ses données. Gérez les autorisations dans Réglages et les entraînements dans Santé.": {
       "localizations": {
         "de": {
@@ -5709,6 +5905,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Groen"
+          }
+        }
+      }
+    },
+    "Vidéo conservée dans le Journal uniquement. Vérifiez l’accès à Photos et l’espace disponible.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video nur im Tagebuch gesichert. Prüfe den Zugriff auf Fotos und den freien Speicherplatz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video saved only in the journal. Check Photos access and free space."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video salvato solo nel diario. Controlla l’accesso a Foto e lo spazio disponibile."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video alleen in het dagboek bewaard. Controleer toegang tot Foto’s en vrije ruimte."
+          }
+        }
+      }
+    },
+    "Vidéo enregistrée dans Photos": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video in Fotos gesichert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video saved to Photos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video salvato in Foto"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video opgeslagen in Foto’s"
           }
         }
       }

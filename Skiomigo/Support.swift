@@ -97,6 +97,7 @@ struct PrivacyPage: View {
                 Link("Open-Meteo", destination: URL(string: "https://open-meteo.com/en/terms")!)
             }
             Section("Pistes") {
+                Text("La dernière vidéo reste dans le Journal jusqu’à son retrait ou son remplacement. La copie ajoutée à Photos peut être synchronisée avec iCloud. Supprimez-la séparément dans Photos.")
                 Text("Plans, les webcams et Photos iCloud peuvent utiliser le réseau. Les médias sont associés par heure. Vérifiez le tracé, les photos et le son avant de partager un export.")
                 Link("© OpenStreetMap · ODbL", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
                 Link("OpenSkiData", destination: URL(string: "https://openskidata.org")!)
