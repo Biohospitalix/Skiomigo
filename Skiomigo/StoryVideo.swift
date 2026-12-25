@@ -219,7 +219,7 @@ struct StoryVideo {
             guard let pool = adaptor.pixelBufferPool,
                   let buffer = Self.draw(pool: pool, { context in
                       content(context)
-                      if annotated || media.isEmpty { notes?.draw(at: .zero) }
+                      if annotated { notes?.draw(at: .zero) }
                   }),
                   adaptor.append(buffer, withPresentationTime: CMTime(value: CMTimeValue(frame), timescale: CMTimeScale(Self.fps)))
             else { throw writer.error ?? Failure() }
@@ -239,20 +239,22 @@ struct StoryVideo {
                 }
                 let poster = hero ?? UIImage(named: "AlpinePoster")
                 for step in 0..<count {
-                    try await append(annotated: false) { drawTitle($0, full, poster, CGFloat(step) / CGFloat(count)) }
+                    try await append(annotated: media.isEmpty) {
+                        drawTitle($0, full, poster, CGFloat(step) / CGFloat(count))
+                    }
                 }
             case .outro:
-                for _ in 0..<count { try await append(annotated: false) { drawOutro($0, full) } }
+                for _ in 0..<count { try await append(annotated: media.isEmpty && cover == nil) { drawOutro($0, full) } }
             case let .run(segment):
                 let start = track.points[segment.start].time
                 let length = track.points[segment.end].time.timeIntervalSince(start)
                 for step in 0..<count {
                     let time = start.addingTimeInterval(length * Double(step) / Double(count))
-                    try await append { drawRun($0, runMap, segment, time) }
+                    try await append(annotated: false) { drawRun($0, runMap, segment, time) }
                 }
             case let .stat(label, value, _):
                 for step in 0..<count {
-                    try await append(annotated: false) { context in
+                    try await append(annotated: media.isEmpty && cover == nil) { context in
                         drawStat(context, full, label, value, CGFloat(step) / CGFloat(count))
                     }
                 }
@@ -524,10 +526,10 @@ struct StoryVideo {
             Self.stroke(context, (map.line[0...local.index] + [here])[...], color: .skiTrace, width: 16)
             Self.dot(context, here, radius: 28)
         }
-        Self.panel(context, CGRect(x: 70, y: 1110, width: 900, height: 390))
-        Self.text(String(localized: "Descente la plus rapide"), size: 46, weight: .bold, x: 540, y: 1135)
-        Self.text(Format.speed(now?.speed ?? 0), size: 190, weight: .heavy, x: 540, y: 1185)
-        Self.text("km/h", size: 46, weight: .bold, x: 540, y: 1405)
+        Self.panel(context, CGRect(x: 110, y: 1020, width: 860, height: 465))
+        Self.text(String(localized: "Descente la plus rapide"), size: 49, weight: .bold, x: 540, y: 1055, maxWidth: 790)
+        Self.text(Format.speed(segment.maxSpeed), size: 222, weight: .heavy, x: 540, y: 1105)
+        Self.text(String(localized: "Vitesse max") + " · km/h", size: 52, weight: .bold, x: 540, y: 1380, maxWidth: 780)
         Self.brand(y: 215)
     }
 
@@ -558,9 +560,11 @@ struct StoryVideo {
         return CGPoint(x: a.x + (b.x - a.x) * moment.share, y: a.y + (b.y - a.y) * moment.share)
     }
 
+    private static let logo = UIImage(named: "SkiomigoMark")?.withTintColor(
+        UIColor(red: 0.885, green: 0.99, blue: 0.19, alpha: 1), renderingMode: .alwaysOriginal)
+
     private static func brand(y: CGFloat) {
-        let symbol = UIImage(named: "SkiomigoMark")
-        symbol?.withRenderingMode(.alwaysOriginal).draw(in: CGRect(x: 300, y: y + 9, width: 95, height: 72))
+        logo?.draw(in: CGRect(x: 282, y: y - 2, width: 118, height: 90))
         text("Skiomigo", size: 72, weight: .black, x: 600, y: y)
     }
 

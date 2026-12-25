@@ -20,25 +20,23 @@ struct ShareVideoView: View {
     @State private var single: String?
     @State private var annotations = StoryAnnotations()
     @State private var annotating = false
-    @State private var progress: Double?
-    @State private var task: Task<Void, Never>?
-    @State private var video: URL?
-    @State private var player: AVPlayer?
+    private let export = VideoExport.shared
+    @State private var showingExport = false
     @State private var error: String?
 
     private var library: [DayPhoto] { discovered.isEmpty ? photos : discovered }
     private var all: [DayPhoto] { library + extra }
     private func score(_ item: DayPhoto) -> Int {
-        (item.asset.isFavorite ? 4 : 0) + (item.isVideo ? 0 : 1)
+        (item.selfie && !item.isVideo ? 8 : 0) + (item.asset.isFavorite ? 4 : 0) + (item.isVideo ? 0 : 1)
             + (item.asset.pixelHeight > item.asset.pixelWidth ? 1 : 0)
     }
     private var automaticMedia: [DayPhoto] {
         let sorted = all.sorted { $0.date < $1.date }
-        var indices = StoryTiming.automatic(scores: sorted.map(score))
-        if !indices.isEmpty, indices.allSatisfy({ sorted[$0].isVideo }),
-           let photo = sorted.firstIndex(where: { !$0.isVideo }) {
-            indices[0] = photo
-        }
+        let bestPhoto = sorted.filter { !$0.isVideo }.max { score($0) < score($1) }
+        let indices = StoryTiming.automatic(sorted.map {
+            .init(date: $0.date, lat: $0.coordinate.latitude, lon: $0.coordinate.longitude,
+                  score: $0.id == bestPhoto?.id ? 20 : score($0), burst: $0.asset.burstIdentifier)
+        })
         return indices.map { sorted[$0] }
     }
     private var cover: DayPhoto? {
@@ -58,23 +56,8 @@ struct ShareVideoView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    if let video, let player {
-                        VideoPlayer(player: player)
-                            .aspectRatio(9 / 16, contentMode: .fit)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 460)
-                            .clipShape(.rect(cornerRadius: 14))
-                        ShareLink(item: video) {
-                            Label("Partager", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity, minHeight: 34)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        Text("Choisissez Instagram, Facebook ou TikTok dans la feuille de partage. La carte montre où vous avez skié.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                        Button("Modifier") {
-                            player.pause()
-                            try? FileManager.default.removeItem(at: video)
-                            (self.video, self.player) = (nil, nil)
-                        }
+                    if export.hasActivity && (showingExport || export.progress != nil || export.saving || !export.saved) {
+                        ExportResult(export: export)
                     } else {
                         choices
                     }
@@ -88,12 +71,9 @@ struct ShareVideoView: View {
             .onAppear {
                 if single == nil { single = videos.first?.id }
             }
-            .onDisappear {
-                if !annotating {
-                    task?.cancel()
-                    player?.pause()
-                    if let video { try? FileManager.default.removeItem(at: video) }
-                }
+            .onChange(of: export.hasActivity, initial: true) {
+                if !export.hasActivity { showingExport = false }
+                else if export.progress != nil || export.saving { showingExport = true }
             }
         }
     }
@@ -178,25 +158,20 @@ struct ShareVideoView: View {
         .buttonStyle(.bordered)
 
         if let error { Text(error).font(.footnote).foregroundStyle(.red) }
-        if let progress {
-            ProgressView("Création de la vidéo…", value: progress)
-            Button("Annuler") { task?.cancel() }
-        } else {
-            Button {
-                create()
-            } label: {
-                Label("Créer la vidéo", systemImage: "film").frame(maxWidth: .infinity, minHeight: 34)
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(track.points.count < 2 || media.count > 16 || (kind == .single && media.isEmpty))
+        Text("Enregistrement automatique dans Photos. Retrouvez la dernière vidéo dans le Journal.")
+            .font(.footnote).foregroundStyle(.secondary)
+        Button { create() } label: {
+            Label("Créer la vidéo", systemImage: "film").frame(maxWidth: .infinity, minHeight: 34)
         }
+        .buttonStyle(.borderedProminent)
+        .disabled(track.points.count < 2 || media.count > 16 || (kind == .single && media.isEmpty))
     }
 
     private func coverPicker(_ current: DayPhoto) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Photo de couverture", systemImage: "photo.fill").font(.headline)
             if automatic {
-                Text("Les favoris et les portraits sont prioritaires pour la couverture.").font(.footnote)
+                Text("Priorité aux selfies et aux favoris. Les prises trop proches sont regroupées.").font(.footnote)
             } else {
                 Text("Touchez une photo pour ouvrir la vidéo avec elle.").font(.footnote)
             }
@@ -272,23 +247,12 @@ struct ShareVideoView: View {
     }
 
     private func create() {
-        let maker = StoryVideo(kind: kind, track: track, media: media, resortName: resort?.name, annotations: annotations, cover: cover?.asset)
-        (progress, error) = (0, nil)
-        task = Task {
-            do {
-                let rendering = Task.detached(priority: .userInitiated) {
-                    try await maker.render { value in Task { @MainActor in if progress != nil { progress = value } } }
-                }
-                let url = try await withTaskCancellationHandler {
-                    try await rendering.value
-                } onCancel: { rendering.cancel() }
-                if Task.isCancelled { try? FileManager.default.removeItem(at: url); return }
-                (video, player) = (url, AVPlayer(url: url))
-                player?.play()
-            } catch {
-                if !Task.isCancelled { self.error = error.localizedDescription }
-            }
-            progress = nil
-        }
+        let hero = cover?.asset
+        let clips = media.filter { !automatic || kind != .summary || $0.id != hero?.localIdentifier }
+        let maker = StoryVideo(kind: kind, track: track, media: clips, resortName: resort?.name, annotations: annotations, cover: hero)
+        error = nil
+        if export.saved { export.clear() }
+        showingExport = true
+        export.create(maker)
     }
 }

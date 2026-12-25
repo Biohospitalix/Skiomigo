@@ -72,7 +72,15 @@ for count in 0...200 {
     }
 }
 print("OK durée des montages de 0 à 200 médias, avec ou sans descente")
-let scored = StoryTiming.automatic(scores: (0..<80).map { $0 % 5 == 4 ? 4 : 0 })
-precondition(scored == Array(stride(from: 4, to: 80, by: 5)))
-precondition(StoryTiming.automatic(scores: []).isEmpty)
-print("OK sélection automatique des favoris par tranche")
+func shot(_ seconds: Int, _ meters: Double, _ score: Int = 0, _ burst: String? = nil) -> StoryTiming.Candidate {
+    .init(date: Date(timeIntervalSince1970: Double(seconds)), lat: 45 + meters / 111_000, lon: 6, score: score, burst: burst)
+}
+precondition(StoryTiming.automatic([]).isEmpty)
+precondition(StoryTiming.automatic([shot(0, 0, 4), shot(60, 1, 8), shot(120, 2)]) == [1])
+print("OK une seule photo à la pause, priorité au selfie")
+precondition(StoryTiming.automatic([shot(0, 0), shot(300, 450), shot(540, 2), shot(1700, 0)]) == [0,1,3])
+precondition(StoryTiming.automatic([shot(0, 0, 0, "A"), shot(2000, 500, 4, "A")]) == [1])
+print("OK rafales, lieux distincts et retour ultérieur au même endroit")
+let spread = StoryTiming.automatic((0..<80).map { shot(600 * $0, Double($0 * 200)) })
+precondition(spread.count == 16 && spread.first == 0 && spread.last! >= 72 && spread == spread.sorted())
+print("OK diversité sur la journée et limite de 16 moments")

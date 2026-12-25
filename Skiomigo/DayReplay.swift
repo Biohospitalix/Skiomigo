@@ -67,14 +67,35 @@ enum StoryTiming {
         guard count > 16 else { return Array(0..<count) }
         return (0..<16).map { $0 * (count - 1) / 15 }
     }
-    // Un élément par tranche de la journée, avec priorité aux favoris.
-    static func automatic(scores: [Int]) -> [Int] {
-        let n = scores.count
-        guard n > 16 else { return Array(scores.indices) }
-        return (0..<16).map { i in
-            let bucket = (i * n / 16)..<((i + 1) * n / 16)
-            return bucket.max { scores[$0] < scores[$1] } ?? bucket.lowerBound
+    struct Candidate {
+        let date: Date
+        let lat, lon: Double
+        let score: Int
+        var burst: String? = nil
+    }
+
+    /// Choisir d’abord la meilleure couverture puis répartir les prises dans le temps et l’espace.
+    static func automatic(_ items: [Candidate]) -> [Int] {
+        var remaining = Array(items.indices)
+        var selected: [Int] = []
+        var diversity = Array(repeating: 12.0, count: items.count)
+        while selected.count < 16, let best = remaining.max(by: {
+            Double(items[$0].score) + diversity[$0] < Double(items[$1].score) + diversity[$1]
+        }) {
+            selected.append(best)
+            let a = items[best]
+            remaining.removeAll { i in
+                let b = items[i]
+                let seconds = abs(a.date.timeIntervalSince(b.date))
+                let meters = Geo.distance(a.lat, a.lon, b.lat, b.lon)
+                if i == best || (a.burst != nil && a.burst == b.burst)
+                    || seconds < 90 || (seconds < 900 && meters < 120) { return true }
+                let variety = min(7, seconds / 600) + min(5, meters / 200)
+                diversity[i] = min(diversity[i], variety)
+                return false
+            }
         }
+        return selected.sorted { items[$0].date < items[$1].date }
     }
 
     static func slot(_ count: Int) -> Double { min(6, 37 / Double(max(1, count))) }

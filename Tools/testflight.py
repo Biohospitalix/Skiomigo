@@ -24,7 +24,7 @@ for lang, prompt in zip(langs, prompts):
     pages.append(f"## {langs[lang]}\n\n{promise}\n\n{prompt}\n\ncontact@kilomigo.com")
     body = ''.join('<p>'+html.escape(tr(prefix))+'</p>' for prefix in [
         'Aucun compte, aucune', 'Supprimez une sortie dans', 'Avec votre autorisation', 'La météo utilise',
-        'Plans, les webcams', 'Apple traite les pourboires', 'Les pistes et mesures', 'Pour accéder à vos données'])
+        'Plans, les webcams', 'La dernière vidéo reste', 'Apple traite les pourboires', 'Les pistes et mesures', 'Pour accéder à vos données'])
     page = f"""<!doctype html><html lang="{lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skiomigo · {tr('Confidentialité')}</title>
 <style>body{{margin:0 auto;padding:32px 6%;max-width:680px;background:#fafaf2;color:#002919;font:17px/1.6 system-ui}}a{{color:#075034}}header{{background:#00391f;color:#fafaf2;margin:25px 0;padding:24px;border-radius:20px}}h1{{font:italic 950 42px/1 system-ui;letter-spacing:-2px;color:#e2fc32;margin:0}}nav,footer{{font-size:14px}}h2{{margin:32px 0 0}}</style>

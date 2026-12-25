@@ -110,6 +110,11 @@ L’appli suit la langue de l’iPhone : français, anglais, néerlandais, itali
 
 ### Story de la journée
 
-Dans le Journal, ouvrez une sortie puis **Partager une vidéo → Résumé de la journée**. En mode **Automatique**, Skiomigo répartit jusqu’à 16 moments sur la journée et privilégie les favoris et les photos verticales pour la couverture. En mode **Je choisis**, cochez les médias voulus puis touchez une photo dans le bandeau de couverture. Une étoile indique celle qui ouvrira le film.
+Dans le Journal, ouvrez une sortie puis **Partager une vidéo → Résumé de la journée**. En mode **Automatique**, Skiomigo choisit jusqu’à 16 moments en privilégiant les selfies identifiés par Photos puis les favoris. Les rafales, les prises à moins de 90 secondes et celles à moins de 120 m en moins de 15 minutes sont regroupées. La couverture automatique ne repasse pas dans le montage. En mode **Je choisis**, cochez les médias voulus puis touchez une photo dans le bandeau de couverture. Une étoile indique celle qui ouvrira le film.
 
 Le montage conserve le son des extraits et alterne photos, statistiques, animation du tracé et bilan. Vérifiez le résultat avant partage, notamment les lieux visibles sur la carte. Si le fond de carte échoue, le tracé reste visible sur fond uni. Les originaux stockés dans iCloud peuvent nécessiter une connexion.
+
+
+La descente la plus rapide affiche sa vitesse maximale pendant les six secondes du replay. À l’arrêt, l’altitude remplace le zéro et le nom de piste apparaît si le tracé permet de l’identifier.
+
+Après création, Skiomigo ajoute la vidéo à Photos avec votre autorisation. Ouvrez **Journal → Dernière vidéo** pour retrouver la copie locale, la partager, réessayer la sauvegarde ou retirer cette copie. En quittant l’écran, le rendu continue dans la limite du temps accordé par iOS. Fermer de force l’application interrompt un rendu inachevé.

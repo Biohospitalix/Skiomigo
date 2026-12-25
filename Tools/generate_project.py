@@ -32,7 +32,7 @@ def configs(key, debug, release):
 
 
 def target_settings(extra):
-    return {"CODE_SIGN_STYLE": "Automatic", "DEVELOPMENT_TEAM": TEAM, "CURRENT_PROJECT_VERSION": "9",
+    return {"CODE_SIGN_STYLE": "Automatic", "DEVELOPMENT_TEAM": TEAM, "CURRENT_PROJECT_VERSION": "10",
             "MARKETING_VERSION": "1.0", "GENERATE_INFOPLIST_FILE": "YES",
             "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon", "PRODUCT_NAME": "$(TARGET_NAME)",
             "SWIFT_VERSION": "5.0", "SWIFT_EMIT_LOC_STRINGS": "YES",
@@ -60,6 +60,7 @@ ios = target_settings({"PRODUCT_BUNDLE_IDENTIFIER": BUNDLE, "SDKROOT": "iphoneos
                        "IPHONEOS_DEPLOYMENT_TARGET": "18.0", "INFOPLIST_FILE": "Config/iOS-Info.plist",
                        "CODE_SIGN_ENTITLEMENTS": "Config/iOS.entitlements",
                        "TARGETED_DEVICE_FAMILY": "1"})
+ios["ASSETCATALOG_COMPILER_APPICON_NAME"] = "ArvesIcon"
 watch = target_settings({"PRODUCT_BUNDLE_IDENTIFIER": BUNDLE + ".watchkitapp", "SDKROOT": "watchos",
                          "WATCHOS_DEPLOYMENT_TARGET": "11.0", "INFOPLIST_FILE": "Config/Watch-Info.plist",
                          "CODE_SIGN_ENTITLEMENTS": "Config/Watch.entitlements",
