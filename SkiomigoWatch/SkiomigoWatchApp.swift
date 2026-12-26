@@ -141,7 +141,7 @@ struct WatchView: View {
     private func details(_ stats: SessionStats, last: Bool = false) -> some View {
         List {
             row("Descentes", String(stats.runCount))
-            row("Dénivelé", "\(Format.meters(stats.verticalDrop)) m")
+            row("Dénivelé skié", "\(Format.meters(stats.verticalDrop)) m")
             row("Distance à ski", "\(Format.kilometers(stats.skiDistance)) km")
             row("Vitesse max", "\(Format.speed(stats.maxSpeed)) km/h")
             row("Vitesse moy.", "\(Format.speed(stats.averageSpeed)) km/h")

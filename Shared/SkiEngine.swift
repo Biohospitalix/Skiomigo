@@ -41,6 +41,8 @@ struct SkiEngine {
         if let last = points.last {
             let dt = point.time.timeIntervalSince(last.time)
             guard dt > 0 else { return }
+            // Écarter les pics verticaux entre deux mesures rapprochées.
+            if dt <= 30, abs(point.alt - last.alt) > 10 + 15 * dt { return }
             // Une téléportation GPS ne doit ni couper une piste ni créer une remontée.
             if dt < 30 && last.distance(to: point) > 55 * dt + 80 { return }
         }
@@ -114,7 +116,8 @@ struct SkiEngine {
 
     private func segment(_ kind: Segment.Kind, from start: Int, to end: Int) -> Segment? {
         guard end > start else { return nil }
-        let vertical = abs(points[end].alt - points[start].alt)
+        let change = points[end].alt - points[start].alt
+        let vertical = kind == .lift ? change : -change
         guard vertical >= Self.minimumVertical else { return nil }
         return Segment(
             kind: kind, start: start, end: end,

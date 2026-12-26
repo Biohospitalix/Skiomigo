@@ -202,7 +202,7 @@ struct LiveView: View {
                     }
                     }
                 }
-                metric(lift ? "Dénivelé positif" : "Dénivelé", Format.meters(lift ? stats.ascent : stats.verticalDrop) + " m")
+                metric("Dénivelé skié", Format.meters(stats.verticalDrop) + " m")
                 metric("Distance à ski", Format.kilometers(stats.skiDistance) + " km")
                 metric("Descentes", String(stats.runCount))
                 if !wide {

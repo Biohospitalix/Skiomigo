@@ -356,7 +356,7 @@ common = table(EXTRA)
 app = {**table(APP), **common}
 write("Skiomigo/Localizable.xcstrings", app)
 write("Skiomigo/InfoPlist.xcstrings", permissions("Config/iOS-Info.plist", IOS_PERMISSIONS))
-watch_keys = ["Descentes", "Dénivelé", "Recherche GPS…", "Descente", "Remontée", "Enregistrement", "OK",
+watch_keys = ["Descentes", "Dénivelé", "Dénivelé skié", "Recherche GPS…", "Descente", "Remontée", "Enregistrement", "OK",
               "Autorisez la localisation dans Réglages pour enregistrer vos sorties."]
 write("SkiomigoWatch/Localizable.xcstrings", {**table(WATCH), **common, **{k: app[k] for k in watch_keys}})
 write("SkiomigoWatch/InfoPlist.xcstrings", permissions("Config/Watch-Info.plist", WATCH_PERMISSIONS))

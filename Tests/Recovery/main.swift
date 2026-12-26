@@ -48,7 +48,34 @@ print("OK confirmation Santé reçue après la sortie Watch")
 let overlap = DayTrack(day: start, sessions: [track(Array(0...100)), track(Array(95...170))])
 precondition(overlap.points.count == 171 && Set(overlap.points.map(\.time)).count == 171)
 precondition(overlap.segments.allSatisfy { $0.start <= $0.end && $0.end < overlap.points.count })
+precondition(overlap.segments.count == 1 && overlap.segments[0].vertical == 170)
 print("OK recouvrement partiel")
+
+func loop(_ times: ClosedRange<Int>, offset: Double, source: String) -> SkiSession {
+    var engine = SkiEngine()
+    for i in times {
+        let height = 300 - abs(300 - i % 600)
+        engine.add(TrackPoint(time: start.addingTimeInterval(Double(i)), lat: 45 + Double(height)*0.00004,
+                              lon: 6, alt: 1500 + offset + Double(height), speed: 5))
+    }
+    return SkiSession(startDate: engine.points[0].time, source: source, points: engine.points,
+                      segments: engine.segments, stats: engine.stats)
+}
+let phone = loop(0...600, offset: 0, source: "iPhone")
+let watch = loop(0...600, offset: 45, source: "Apple Watch")
+let lift = loop(0...300, offset: 0, source: "iPhone")
+precondition(lift.stats.verticalDrop == 0 && lift.stats.runCount == 0 && lift.stats.skiDistance == 0)
+let combined = SkiDaySummary(day: start, sessions: [phone, watch])
+precondition(combined.outings == 1 && combined.runCount == 1 && combined.verticalDrop == 300)
+precondition(combined.skiDistance == phone.stats.skiDistance && phone.points.first?.alt == 1500)
+let switched = SkiDaySummary(day: start, sessions: [
+    loop(0...430, offset: 0, source: "iPhone"), loop(396...600, offset: 45, source: "Apple Watch")])
+precondition(switched.runCount == 1 && switched.verticalDrop == 300)
+let repeated = SkiDaySummary(day: start, sessions: [phone, loop(1200...1800, offset: 0, source: "iPhone")])
+precondition(repeated.outings == 2 && repeated.runCount == 2 && repeated.verticalDrop == 600)
+let filled = SkiDaySummary(day: start, sessions: [two, track(Array(200...260))])
+precondition(filled.runCount == 3 && filled.verticalDrop == 140)
+print("OK remontée exclue, iPhone + Watch, changement de baromètre, piste répétée et trous GPS")
 reloaded.delete(reloaded.sessions[0])
 reloaded.update(two.id) { $0.savedToHealth = true }
 precondition(reloaded.sessions.isEmpty && reloaded.detail(two.id) == nil)

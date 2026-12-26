@@ -50,13 +50,13 @@ final class SessionStore {
                    stamp >= original, let data = try? Data(contentsOf: cached),
                    let item = try? JSONDecoder().decode(SessionSummary.self, from: data), item.id == id {
                     sessions.append(item)
-                } else if let session = read(file), session.id == id {
+                } else if let session = Self.read(file), session.id == id {
                     sessions.append(cache(session))
                 } else { issue = String(localized: "Lecture impossible") }
             }
             sessions.sort { $0.startDate > $1.startDate }
             if FileManager.default.fileExists(atPath: backupURL.path) {
-                guard let session = read(backupURL) else { issue = String(localized: "Lecture impossible"); return }
+                guard let session = Self.read(backupURL) else { issue = String(localized: "Lecture impossible"); return }
                 if detail(session.id) != nil || save(session) {
                     clearBackup()
                 } else { pending = session }
@@ -72,7 +72,7 @@ final class SessionStore {
     }
     func url(_ id: UUID) -> URL { folder.appendingPathComponent(id.uuidString + ".json") }
     func detail(_ id: UUID) -> SkiSession? {
-        guard let item = read(url(id)), item.id == id else { return nil }
+        guard let item = Self.read(url(id)), item.id == id else { return nil }
         return item
     }
     func day(_ date: Date) -> [SkiSession] {
@@ -106,7 +106,7 @@ final class SessionStore {
         } catch { issue = error.localizedDescription }
     }
     func importFile(_ file: URL) -> UUID? {
-        guard let session = read(file) else { issue = String(localized: "Lecture impossible"); return nil }
+        guard let session = Self.read(file) else { issue = String(localized: "Lecture impossible"); return nil }
         if FileManager.default.fileExists(atPath: deleted(session.id).path) { return session.id }
         if var existing = detail(session.id) {
             if session.savedToHealth == true && existing.savedToHealth != true {
@@ -144,7 +144,7 @@ final class SessionStore {
         finished = session.id
         return true
     }
-    private func read(_ url: URL) -> SkiSession? {
+    static func read(_ url: URL) -> SkiSession? {
         guard let data = try? Data(contentsOf: url), let session = try? JSONDecoder().decode(SkiSession.self, from: data),
               session.segments.allSatisfy({ $0.start >= 0 && $0.start <= $0.end && $0.end < session.points.count }) else { return nil }
         return session

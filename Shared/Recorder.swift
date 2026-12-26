@@ -153,6 +153,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
             signalLost = false
             self.location = location
             guard isRecording, let startDate, location.timestamp >= startDate else { continue }
+            // Ne pas initialiser le dénivelé avec une altitude GPS indisponible.
+            guard engine.currentAltitude != nil || (0...30).contains(location.verticalAccuracy) else { continue }
             let point = TrackPoint(
                 time: location.timestamp,
                 lat: location.coordinate.latitude,
