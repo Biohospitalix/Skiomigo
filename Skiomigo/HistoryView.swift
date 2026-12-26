@@ -39,7 +39,7 @@ struct HistoryView: View {
                 var sessions: [SkiSession] = []
                 for (id, file) in files {
                     guard let session = SessionStore.read(file), session.id == id else { return nil }
-                    sessions.append(session)
+                    sessions.append(session.forJournal())
                 }
                 return SkiDaySummary(day: day, sessions: sessions)
             }.value
@@ -408,7 +408,7 @@ struct SessionView: View {
         .navigationTitle(session.startDate.formatted(.dateTime.day().month(.wide).year()))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            Button("GPX", systemImage: "square.and.arrow.up") { gpx = GPX.write(session) }
+            Button("GPX", systemImage: "square.and.arrow.up") { gpx = GPX.write(store.original(session.id) ?? session) }
         }
         .sheet(isPresented: Binding(get: { gpx != nil }, set: { if !$0 { gpx = nil } })) {
             if let gpx { GPXSheet(file: gpx) }

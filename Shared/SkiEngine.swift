@@ -164,3 +164,22 @@ struct SkiEngine {
         return stats
     }
 }
+
+extension SkiSession {
+    /// Le Journal relit aussi les sorties antérieures au filtrage des sauts GPS.
+    /// Filtrer uniquement la copie affichée. Les segments indexent ses points filtrés.
+    func forJournal() -> SkiSession {
+        guard points.count >= 2 else { return self }
+        var engine = SkiEngine()
+        for point in points { engine.add(point) }
+        guard engine.points.count >= 2 else { return self }
+        var result = self
+        result.points = engine.points
+        result.segments = engine.segments
+        // Les pauses automatiques et les mesures de calories ne se déduisent pas du GPS.
+        result.stats = engine.stats
+        result.stats.duration = stats.duration
+        result.stats.calories = stats.calories
+        return result
+    }
+}
