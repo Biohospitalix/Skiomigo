@@ -48,7 +48,72 @@ print("OK confirmation Santé reçue après la sortie Watch")
 let overlap = DayTrack(day: start, sessions: [track(Array(0...100)), track(Array(95...170))])
 precondition(overlap.points.count == 171 && Set(overlap.points.map(\.time)).count == 171)
 precondition(overlap.segments.allSatisfy { $0.start <= $0.end && $0.end < overlap.points.count })
+precondition(overlap.segments.count == 1 && overlap.segments[0].vertical == 170)
 print("OK recouvrement partiel")
+
+func loop(_ times: ClosedRange<Int>, offset: Double, source: String) -> SkiSession {
+    var engine = SkiEngine()
+    for i in times {
+        let height = 300 - abs(300 - i % 600)
+        engine.add(TrackPoint(time: start.addingTimeInterval(Double(i)), lat: 45 + Double(height)*0.00004,
+                              lon: 6, alt: 1500 + offset + Double(height), speed: 5))
+    }
+    return SkiSession(startDate: engine.points[0].time, source: source, points: engine.points,
+                      segments: engine.segments, stats: engine.stats)
+}
+let phone = loop(0...600, offset: 0, source: "iPhone")
+let watch = loop(0...600, offset: 45, source: "Apple Watch")
+let lift = loop(0...300, offset: 0, source: "iPhone")
+precondition(lift.stats.verticalDrop == 0 && lift.stats.runCount == 0 && lift.stats.skiDistance == 0)
+let combined = SkiDaySummary(day: start, sessions: [phone, watch])
+precondition(combined.outings == 1 && combined.runCount == 1 && combined.verticalDrop == 300)
+precondition(combined.skiDistance == phone.stats.skiDistance && phone.points.first?.alt == 1500)
+// Ancienne sortie unique avec un décrochage ponctuel, résumé et segments périmés.
+let journalDir = dir.appendingPathComponent("journal")
+let journal = SessionStore(folder: journalDir)
+var legacy = phone
+legacy.points[410].alt = 0
+legacy.stats.verticalDrop = 9000
+legacy.stats.runCount = 18
+legacy.stats.duration = 570
+legacy.stats.calories = 850
+legacy.segments[1].vertical = 9000
+precondition(journal.save(legacy))
+let originalURL = journal.url(legacy.id)
+let before = try Data(contentsOf: originalURL)
+let cachedURL = journalDir.appendingPathComponent("index").appendingPathComponent(legacy.id.uuidString)
+var cached = try JSONSerialization.jsonObject(with: Data(contentsOf: cachedURL)) as! [String: Any]
+cached.removeValue(forKey: "calculationVersion")
+cached["stats"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(legacy.stats))
+try JSONSerialization.data(withJSONObject: cached).write(to: cachedURL)
+let reopened = SessionStore(folder: journalDir)
+let corrected = reopened.detail(legacy.id)!
+precondition(corrected.stats.verticalDrop == 300 && corrected.stats.runCount == 1)
+precondition(corrected.stats.duration == 570 && corrected.stats.calories == 850)
+precondition(corrected.points.count == 600 && corrected.runs[0].end == 599 && reopened.original(legacy.id)?.points == legacy.points)
+precondition(corrected.runs[0].vertical == 300 && corrected.forJournal().stats == corrected.stats)
+precondition(SkiDaySummary(reopened.sessions[0]).verticalDrop == 300)
+precondition(DayTrack(day: start, sessions: reopened.day(start)).segments.last?.vertical == 300)
+let after = try Data(contentsOf: originalURL)
+precondition(before == after)
+print("OK ancienne sortie unique, détail, résumé, replay et conservation du fichier original")
+// Après une pause, plusieurs mesures décalées de plus de 1 km sur place.
+var pausedTrip = phone
+pausedTrip.points[1].alt -= 150
+for i in 200...600 { pausedTrip.points[i].time += 13 }
+for i in 200...202 { pausedTrip.points[i].alt += 1000 }
+let cleaned = pausedTrip.forJournal()
+precondition(cleaned.stats.verticalDrop == 300 && cleaned.stats.maxAltitude == 1800)
+precondition(cleaned.stats.runCount == 1 && cleaned.points.count == 597)
+print("OK décrochage au départ et trois mesures aberrantes après une pause")
+let switched = SkiDaySummary(day: start, sessions: [
+    loop(0...430, offset: 0, source: "iPhone"), loop(396...600, offset: 45, source: "Apple Watch")])
+precondition(switched.runCount == 1 && switched.verticalDrop == 300)
+let repeated = SkiDaySummary(day: start, sessions: [phone, loop(1200...1800, offset: 0, source: "iPhone")])
+precondition(repeated.outings == 2 && repeated.runCount == 2 && repeated.verticalDrop == 600)
+let filled = SkiDaySummary(day: start, sessions: [two, track(Array(200...260))])
+precondition(filled.runCount == 3 && filled.verticalDrop == 140)
+print("OK remontée exclue, iPhone + Watch, changement de baromètre, piste répétée et trous GPS")
 reloaded.delete(reloaded.sessions[0])
 reloaded.update(two.id) { $0.savedToHealth = true }
 precondition(reloaded.sessions.isEmpty && reloaded.detail(two.id) == nil)

@@ -11,7 +11,11 @@ struct SessionSummary: Codable, Identifiable {
     let weather: Weather?
     let awaitingPhone: Bool
     let profile: [Double]
+    // Un ancien résumé sans version doit être reconstruit depuis le fichier GPS.
+    static let currentVersion = 2
+    let calculationVersion: Int
     init(_ session: SkiSession) {
+        calculationVersion = Self.currentVersion
         id = session.id
         startDate = session.startDate
         source = session.source
@@ -48,16 +52,17 @@ final class SessionStore {
                 if let stamp = try? cached.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
                    let original = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
                    stamp >= original, let data = try? Data(contentsOf: cached),
-                   let item = try? JSONDecoder().decode(SessionSummary.self, from: data), item.id == id {
+                   let item = try? JSONDecoder().decode(SessionSummary.self, from: data), item.id == id,
+                   item.calculationVersion == SessionSummary.currentVersion {
                     sessions.append(item)
-                } else if let session = read(file), session.id == id {
+                } else if let session = Self.read(file), session.id == id {
                     sessions.append(cache(session))
                 } else { issue = String(localized: "Lecture impossible") }
             }
             sessions.sort { $0.startDate > $1.startDate }
             if FileManager.default.fileExists(atPath: backupURL.path) {
-                guard let session = read(backupURL) else { issue = String(localized: "Lecture impossible"); return }
-                if detail(session.id) != nil || save(session) {
+                guard let session = Self.read(backupURL) else { issue = String(localized: "Lecture impossible"); return }
+                if original(session.id) != nil || save(session) {
                     clearBackup()
                 } else { pending = session }
             }
@@ -66,13 +71,16 @@ final class SessionStore {
 
     private func summaryURL(_ id: UUID) -> URL { index.appendingPathComponent(id.uuidString) }
     private func cache(_ session: SkiSession) -> SessionSummary {
-        let item = SessionSummary(session)
+        let item = SessionSummary(session.forJournal())
         try? Self.write(item, to: summaryURL(session.id))
         return item
     }
     func url(_ id: UUID) -> URL { folder.appendingPathComponent(id.uuidString + ".json") }
     func detail(_ id: UUID) -> SkiSession? {
-        guard let item = read(url(id)), item.id == id else { return nil }
+        original(id)?.forJournal()
+    }
+    func original(_ id: UUID) -> SkiSession? {
+        guard let item = Self.read(url(id)), item.id == id else { return nil }
         return item
     }
     func day(_ date: Date) -> [SkiSession] {
@@ -89,7 +97,7 @@ final class SessionStore {
         } catch { issue = error.localizedDescription; return false }
     }
     func update(_ id: UUID, _ change: (inout SkiSession) -> Void) {
-        guard var fresh = detail(id) else { return }
+        guard var fresh = original(id) else { return }
         change(&fresh)
         save(fresh)
     }
@@ -106,9 +114,9 @@ final class SessionStore {
         } catch { issue = error.localizedDescription }
     }
     func importFile(_ file: URL) -> UUID? {
-        guard let session = read(file) else { issue = String(localized: "Lecture impossible"); return nil }
+        guard let session = Self.read(file) else { issue = String(localized: "Lecture impossible"); return nil }
         if FileManager.default.fileExists(atPath: deleted(session.id).path) { return session.id }
-        if var existing = detail(session.id) {
+        if var existing = original(session.id) {
             if session.savedToHealth == true && existing.savedToHealth != true {
                 existing.savedToHealth = true
                 guard save(existing) else { return nil }
@@ -144,7 +152,7 @@ final class SessionStore {
         finished = session.id
         return true
     }
-    private func read(_ url: URL) -> SkiSession? {
+    static func read(_ url: URL) -> SkiSession? {
         guard let data = try? Data(contentsOf: url), let session = try? JSONDecoder().decode(SkiSession.self, from: data),
               session.segments.allSatisfy({ $0.start >= 0 && $0.start <= $0.end && $0.end < session.points.count }) else { return nil }
         return session

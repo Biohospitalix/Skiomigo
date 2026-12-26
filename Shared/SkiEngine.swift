@@ -41,6 +41,8 @@ struct SkiEngine {
         if let last = points.last {
             let dt = point.time.timeIntervalSince(last.time)
             guard dt > 0 else { return }
+            // Écarter les pics verticaux entre deux mesures rapprochées.
+            if dt <= 30, abs(point.alt - last.alt) > 10 + 15 * dt { return }
             // Une téléportation GPS ne doit ni couper une piste ni créer une remontée.
             if dt < 30 && last.distance(to: point) > 55 * dt + 80 { return }
         }
@@ -114,7 +116,8 @@ struct SkiEngine {
 
     private func segment(_ kind: Segment.Kind, from start: Int, to end: Int) -> Segment? {
         guard end > start else { return nil }
-        let vertical = abs(points[end].alt - points[start].alt)
+        let change = points[end].alt - points[start].alt
+        let vertical = kind == .lift ? change : -change
         guard vertical >= Self.minimumVertical else { return nil }
         return Segment(
             kind: kind, start: start, end: end,
@@ -159,5 +162,24 @@ struct SkiEngine {
         let rest = max(0, stats.duration - stats.movingTime - liftTime)
         stats.calories = weight * (6 * stats.movingTime + 1.5 * liftTime + 1.8 * rest) / 3600
         return stats
+    }
+}
+
+extension SkiSession {
+    /// Le Journal relit aussi les sorties antérieures au filtrage des sauts GPS.
+    /// Filtrer uniquement la copie affichée. Les segments indexent ses points filtrés.
+    func forJournal() -> SkiSession {
+        guard points.count >= 2 else { return self }
+        var engine = SkiEngine()
+        for point in points { engine.add(point) }
+        guard engine.points.count >= 2 else { return self }
+        var result = self
+        result.points = engine.points
+        result.segments = engine.segments
+        // Les pauses automatiques et les mesures de calories ne se déduisent pas du GPS.
+        result.stats = engine.stats
+        result.stats.duration = stats.duration
+        result.stats.calories = stats.calories
+        return result
     }
 }
