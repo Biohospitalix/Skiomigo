@@ -113,7 +113,7 @@ struct HistoryView: View {
                     Toggle("Photo de couverture", isOn: $showDayPhoto)
                     Toggle("Météo", isOn: $weatherEnabled)
                 } footer: {
-                    Text("Open-Meteo reçoit une position arrondie à 1 km. Plans, les webcams et Photos iCloud peuvent utiliser le réseau.")
+                    Text("Si activée, la météo envoie les dates, la position et l’altitude arrondies à Open-Meteo. Ses journaux peuvent garder l’adresse IP et les coordonnées pendant 90 jours.")
                 }
                 Section {
                     Toggle("Apple Santé", isOn: $healthEnabled)

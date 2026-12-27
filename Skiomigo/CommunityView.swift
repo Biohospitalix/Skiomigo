@@ -34,9 +34,6 @@ struct CommunityView: View {
                 } footer: {
                     Text("Les échanges sont publics. Ne partagez ni données personnelles, ni traces GPS, ni données de santé.")
                 }
-                Link(destination: URL(string: "https://biohospitalix.github.io/Skiomigo/#beta")!) {
-                    Label("Rejoindre la bêta TestFlight", systemImage: "airplane")
-                }
                 SupportSection()
             }
             .navigationTitle("Communauté")

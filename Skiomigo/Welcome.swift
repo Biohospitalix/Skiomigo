@@ -27,7 +27,7 @@ struct Welcome: View {
                             .foregroundStyle(Alpine.lime).font(.headline)
                         VStack(alignment: .leading, spacing: 6) {
                             Toggle("Météo", isOn: $weatherEnabled)
-                            Text("Si activée, la météo transmet à Open-Meteo les dates, la position et l’altitude arrondies.").font(.footnote).fixedSize(horizontal: false, vertical: true)
+                            Text("Si activée, la météo envoie les dates, la position et l’altitude arrondies à Open-Meteo. Ses journaux peuvent garder l’adresse IP et les coordonnées pendant 90 jours.").font(.footnote).fixedSize(horizontal: false, vertical: true)
                             Button { privacy = true } label: { Text("Confidentialité").underline().foregroundStyle(Alpine.lime) }
                         }
                         Button(action: finish) {
