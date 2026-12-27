@@ -23,6 +23,18 @@ struct PisteMapView: UIViewRepresentable {
         var dashed = false
     }
 
+    /// Cadrer une carte sans dimensions l'envoie au milieu de l'océan : on attend sa mise en page.
+    final class SizedMapView: MKMapView {
+        var whenSized: (() -> Void)?
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            guard !bounds.isEmpty, let action = whenSized else { return }
+            whenSized = nil
+            action()
+        }
+    }
+
     final class SelectedLine: MKPolyline {}
     final class TrackLine: MKPolyline {}
 
@@ -38,8 +50,8 @@ struct PisteMapView: UIViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    func makeUIView(context: Context) -> MKMapView {
-        let view = MKMapView()
+    func makeUIView(context: Context) -> SizedMapView {
+        let view = SizedMapView()
         view.delegate = context.coordinator
         view.applyStyle(snow: false, around: nil)
         view.showsUserLocation = showsUser
@@ -60,8 +72,17 @@ struct PisteMapView: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ view: MKMapView, context: Context) {
+    func updateUIView(_ view: SizedMapView, context: Context) {
         let coordinator = context.coordinator
+        guard !view.bounds.isEmpty else {
+            view.whenSized = { [weak view] in if let view { update(view, coordinator) } }
+            return
+        }
+        view.whenSized = nil
+        update(view, coordinator)
+    }
+
+    private func update(_ view: MKMapView, _ coordinator: Coordinator) {
         coordinator.onTap = onTap
 
         if coordinator.mapID != mapID || coordinator.recenter != recenter {

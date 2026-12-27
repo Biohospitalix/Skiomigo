@@ -346,6 +346,18 @@ Les pistes et mesures sont indicatives. Suivez le balisage local. Demandez l’a
 Pour accéder à vos données, les rectifier, demander leur effacement ou vous opposer à leur utilisation, écrivez à contact@kilomigo.com. Vous pouvez saisir la CNIL.|For access, correction, erasure or objections, email contact@kilomigo.com. You can lodge a complaint with the CNIL.|Voor inzage, correctie, verwijdering of bezwaar kun je mailen naar contact@kilomigo.com. Je kunt een klacht indienen bij de CNIL.|Per accesso, rettifica, cancellazione o opposizione scrivi a contact@kilomigo.com. Puoi presentare reclamo alla CNIL.|Für Auskunft, Berichtigung, Löschung oder Widerspruch schreibe an contact@kilomigo.com. Du kannst dich bei der CNIL beschweren.
 """
 
+EXTRA += """
+Activez « Position exacte » dans Réglages pour enregistrer vos descentes.|Turn on Precise Location in Settings to record your runs.|Zet Exacte locatie aan in Instellingen om je afdalingen op te nemen.|Attiva Posizione esatta in Impostazioni per registrare le discese.|Aktiviere „Genauer Standort“ in den Einstellungen, um deine Abfahrten aufzuzeichnen.
+"""
+APP += """
+Démarrer sur l'iPhone|Start on iPhone|Starten op iPhone|Avvia su iPhone|Auf dem iPhone starten
+Position approximative|Approximate location|Geschatte locatie|Posizione approssimativa|Ungefährer Standort
+Sans nouvelles : ouvrez Skiomigo|No updates: open Skiomigo|Geen updates: open Skiomigo|Nessun aggiornamento: apri Skiomigo|Keine Updates: Skiomigo öffnen
+"""
+WATCH += """
+Démarrer sur la montre|Start on Watch|Starten op Watch|Avvia su Watch|Auf der Watch starten
+"""
+
 common = table(EXTRA)
 app = {**table(APP), **common}
 write("Skiomigo/Localizable.xcstrings", app)

@@ -80,6 +80,13 @@ struct SkiEngine {
         updatePhase(i)
     }
 
+    /// Recale toute la trace : les dénivelés, qui sont des différences, ne changent pas.
+    mutating func shiftAltitude(by offset: Double) {
+        guard offset.isFinite, !points.isEmpty else { return }
+        for i in points.indices { points[i].alt += offset }
+        maxAltitude += offset
+    }
+
     private mutating func updatePhase(_ i: Int) {
         let alt = points[i].alt
         switch phase {
@@ -162,6 +169,43 @@ struct SkiEngine {
         let rest = max(0, stats.duration - stats.movingTime - liftTime)
         stats.calories = weight * (6 * stats.movingTime + 1.5 * liftTime + 1.8 * rest) / 3600
         return stats
+    }
+}
+
+/// Altitude d'un relevé : baromètre recalé lentement sur le GPS, ou GPS seul.
+/// Au départ, on attend une altitude GPS fiable, puis on enregistre avec une altitude
+/// provisoire plutôt que de perdre la sortie ; la trace est recalée dès que possible.
+struct AltitudeFilter {
+    static let patience: TimeInterval = 30
+    private var offset: Double?
+    private(set) var provisional = false
+
+    /// `shift` : correction à appliquer aux points déjà enregistrés. Nil : relevé à ignorer.
+    mutating func value(gps: Double, accuracy: Double, relative: Double?, previous: Double?,
+                        waited: TimeInterval) -> (altitude: Double, shift: Double)? {
+        let relative = relative.flatMap { $0.isFinite ? $0 : nil }
+        let reliable = (0...30).contains(accuracy)
+        if previous == nil {
+            guard reliable || waited >= Self.patience else { return nil }
+            provisional = !reliable
+        }
+        if provisional {
+            // Seules les variations du baromètre comptent : une altitude GPS imprécise
+            // créerait des descentes fictives.
+            if let relative, offset == nil { offset = (previous ?? gps) - relative }
+            let held = relative.flatMap { value in offset.map { $0 + value } } ?? previous ?? gps
+            guard reliable else { return (held, 0) }
+            provisional = false
+            offset = relative.map { gps - $0 }
+            return (gps, gps - held)
+        }
+        let fallback = accuracy < 0 ? previous ?? gps : gps
+        guard let relative else { return (fallback, 0) }
+        if accuracy > 0, accuracy < 30 {
+            let measured = gps - relative
+            offset = offset.map { $0 + (measured - $0) * 0.005 } ?? measured
+        }
+        return (offset.map { $0 + relative } ?? fallback, 0)
     }
 }
 

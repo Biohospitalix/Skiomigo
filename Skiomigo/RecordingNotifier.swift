@@ -11,6 +11,7 @@ final class RecordingNotifier {
     private var timer: Timer?
     private var shown: RecordingAttributes.ContentState?
     private var notified = false
+    private var refreshed = Date.distantPast
 
     init(recorder: Recorder, link: LiveLink) {
         (self.recorder, self.link) = (recorder, link)
@@ -35,18 +36,26 @@ final class RecordingNotifier {
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
     }
 
+    /// Sans mise à jour dans ce délai (appli fermée), l'activité ne prétend plus enregistrer.
+    /// iOS n'applique la péremption qu'environ deux minutes après la dernière nouvelle.
+    private func content(_ state: RecordingAttributes.ContentState) -> ActivityContent<RecordingAttributes.ContentState> {
+        ActivityContent(state: state, staleDate: Date().addingTimeInterval(60))
+    }
+
     func refresh() {
         guard let state = current else { return end() }
         if let activity {
-            guard state != shown else { return }
-            shown = state
-            Task { await activity.update(ActivityContent(state: state, staleDate: Date().addingTimeInterval(15))) }
+            // À l'arrêt rien ne change, mais il faut confirmer que l'appli tourne toujours.
+            guard state != shown || Date().timeIntervalSince(refreshed) > 20 else { return }
+            (shown, refreshed) = (state, Date())
+            let update = content(state)
+            Task { await activity.update(update) }
         } else {
             // Refusé par iOS quand l'appli n'est pas à l'écran.
-            activity = try? Activity.request(attributes: RecordingAttributes(),
-                                             content: ActivityContent(state: state, staleDate: Date().addingTimeInterval(15)))
+            activity = try? Activity.request(attributes: RecordingAttributes(interrupted: String(localized: "Sans nouvelles : ouvrez Skiomigo")),
+                                             content: content(state))
             if activity != nil {
-                shown = state
+                (shown, refreshed) = (state, Date())
             } else if !recorder.isRecording, !notified {
                 notified = true
                 Self.post("recording", String(localized: "Enregistrement en cours"),

@@ -1,6 +1,34 @@
 {
   "sourceLanguage": "fr",
   "strings": {
+    "Activez « Position exacte » dans Réglages pour enregistrer vos descentes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktiviere „Genauer Standort“ in den Einstellungen, um deine Abfahrten aufzuzeichnen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Precise Location in Settings to record your runs."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva Posizione esatta in Impostazioni per registrare le discese."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet Exacte locatie aan in Instellingen om je afdalingen op te nemen."
+          }
+        }
+      }
+    },
     "Altitude": {
       "localizations": {
         "de": {
@@ -333,6 +361,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start"
+          }
+        }
+      }
+    },
+    "Démarrer sur la montre": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Watch starten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start on Watch"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvia su Watch"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starten op Watch"
           }
         }
       }

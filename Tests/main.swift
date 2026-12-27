@@ -98,4 +98,32 @@ for i in 0...100 {
     noisy.add(point)
 }
 yes("aucune descente fictive pendant une remontée avec pic GPS", noisy.stats.runCount == 0 && noisy.stats.verticalDrop == 0 && noisy.stats.ascent == 100)
+
+// Altitude GPS imprécise au départ : attendre 30 s, puis enregistrer sans descente fictive.
+func start(barometer: Bool, reliableAt: Int, seconds: Int) -> (SkiEngine, Int) {
+    var filter = AltitudeFilter(), engine = SkiEngine(), kept = 0
+    for i in 0..<seconds {
+        // Vraie descente de 1 m/s depuis 2 000 m ; GPS imprécis décalé de 150 m et bruité.
+        let truth = 2000 - Double(i), reliable = i >= reliableAt
+        guard let reading = filter.value(gps: reliable ? truth : truth + 150 + (i % 2 == 0 ? 40 : -40),
+                                         accuracy: reliable ? 5 : 80, relative: barometer ? -Double(i) : nil,
+                                         previous: engine.currentAltitude, waited: Double(i)) else { continue }
+        if reading.shift != 0 { engine.shiftAltitude(by: reading.shift) }
+        engine.add(TrackPoint(time: origin.time + Double(i), lat: 45 + Double(i) * 1e-4, lon: 6, alt: reading.altitude, speed: 11))
+        kept += 1
+    }
+    return (engine, kept)
+}
+let quick = start(barometer: true, reliableAt: 5, seconds: 100)
+check("altitude fiable après 5 s : points gardés", Double(quick.1), 95, 0)
+let late = start(barometer: true, reliableAt: 90, seconds: 200)
+check("altitude tardive avec baromètre : points gardés", Double(late.1), 170, 0)
+check("altitude tardive avec baromètre : dénivelé", late.0.stats.verticalDrop, 169, 1)
+check("altitude tardive avec baromètre : altitude max recalée", late.0.stats.maxAltitude, 1970, 1)
+yes("altitude tardive avec baromètre : une descente", late.0.stats.runCount == 1 && late.0.stats.liftCount == 0)
+let bare = start(barometer: false, reliableAt: 90, seconds: 200)
+check("altitude tardive sans baromètre : dénivelé depuis le recalage", bare.0.stats.verticalDrop, 109, 1)
+yes("altitude tardive sans baromètre : pas de remontée fictive", bare.0.stats.runCount == 1 && bare.0.stats.liftCount == 0)
+let unreliable = start(barometer: false, reliableAt: 999, seconds: 200)
+yes("altitude jamais fiable : trace gardée sans dénivelé inventé", unreliable.1 == 170 && unreliable.0.stats.verticalDrop == 0 && unreliable.0.stats.ascent == 0)
 exit(failures == 0 ? 0 : 1)

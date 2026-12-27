@@ -138,12 +138,17 @@ struct LiveView: View {
                         }
                     }
                 }
-                Label(recorder.authorizationDenied ? String(localized: "GPS refusé") : fix ? String(localized: "GPS prêt") : String(localized: "Recherche GPS…"),
+                Label(recorder.authorizationDenied ? String(localized: "GPS refusé") : recorder.approximate ? String(localized: "Position approximative") : fix ? String(localized: "GPS prêt") : String(localized: "Recherche GPS…"),
                       systemImage: fix ? "location.fill" : "location.slash")
             }.font(.subheadline.bold()).minimumScaleFactor(0.72).buttonStyle(.plain)
                 .padding(.horizontal, 10).padding(.vertical, 7)
                 .foregroundStyle(Alpine.ink)
                 .background(Color(red: 0.78, green: 0.95, blue: 0.80).opacity(0.82), in: .capsule)
+            if recorder.approximate {
+                Text("Activez « Position exacte » dans Réglages pour enregistrer vos descentes.")
+                    .font(.subheadline.bold()).padding(12)
+                    .foregroundStyle(Alpine.ivory).background(Alpine.pine, in: .rect(cornerRadius: 14))
+            }
             Spacer()
             action
         }
@@ -213,7 +218,21 @@ struct LiveView: View {
                 }
             }.padding(.horizontal, 24).padding(.top, 18)
         }
-        .safeAreaInset(edge: .bottom) { action.padding(.horizontal, 24).padding(.vertical, 10).background(Alpine.ink) }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 10) {
+                if link.isLost(at: date) {
+                    Button {
+                        link.forgetRemote()
+                        start()
+                    } label: {
+                        Label("Démarrer sur l'iPhone", systemImage: "play.fill")
+                            .font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 60)
+                            .foregroundStyle(Alpine.ink).background(Alpine.lime, in: .rect(cornerRadius: 19))
+                    }.buttonStyle(.plain).disabled(starting || link.stopping)
+                }
+                action
+            }.padding(.horizontal, 24).padding(.vertical, 10).background(Alpine.ink)
+        }
         .foregroundStyle(Alpine.ivory)
         .background { Alpine.ink.overlay { Relief() }.ignoresSafeArea() }
         .environment(\.colorScheme, .dark)
@@ -234,30 +253,32 @@ struct LiveView: View {
         if weatherEnabled, let weather { WeatherCard(title: "Météo ici", weather: weather) }
     }
 
+    private func start() {
+        starting = true
+        Task {
+            defer { starting = false }
+            await HealthSync.requestAuthorization()
+            await RecordingNotifier.requestAuthorization()
+            guard !active else { return }
+            recorder.start()
+            if recorder.isRecording { link.publish(); await HealthSync.openWatchApp() }
+        }
+    }
+
     private var action: some View {
         Button {
             if active { confirmingStop = true }
             else if let pending = store.pending {
                 if store.finish(pending), HealthSync.isEnabled { PhoneRecording.sync(pending, store) }
-            } else if recorder.authorizationDenied {
+            } else if recorder.authorizationDenied || recorder.approximate {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-            } else {
-                starting = true
-                Task {
-                    defer { starting = false }
-                    await HealthSync.requestAuthorization()
-                    await RecordingNotifier.requestAuthorization()
-                    guard !active else { return }
-                    recorder.start()
-                    if recorder.isRecording { link.publish(); await HealthSync.openWatchApp() }
-                }
-            }
+            } else { start() }
         } label: {
             Group {
                 if starting || link.stopping { ProgressView().tint(.white) }
                 else if active { Label(watch == nil ? String(localized: "Terminer") : String(localized: "Terminer sur la montre"), systemImage: "stop.fill") }
                 else if store.pending != nil { Label("Réessayer", systemImage: "arrow.clockwise") }
-                else if recorder.authorizationDenied { Label("Réglages", systemImage: "gearshape") }
+                else if recorder.authorizationDenied || recorder.approximate { Label("Réglages", systemImage: "gearshape") }
                 else { Label("Démarrer", systemImage: "play.fill") }
             }.font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 60)
                 .foregroundStyle(Alpine.ivory).background(active ? Alpine.ink : Alpine.pine, in: .rect(cornerRadius: 19))

@@ -35,12 +35,19 @@ struct WatchView: View {
                         dashboard(moment.date)
                     }
                     details(link.mirrored?.stats ?? recorder.stats)
-                    VStack {
+                    TimelineView(.periodic(from: .now, by: 5)) { moment in VStack {
                         Text(Alpine.clock(link.mirrored?.stats.duration ?? recorder.stats.duration)).monospacedDigit()
                         Button(link.mirrored == nil ? String(localized: "Terminer") : String(localized: "Terminer sur l'iPhone"), role: .destructive) {
                             confirmingStop = true
                         }.controlSize(.large).disabled(link.stopping)
-                    }
+                        // L'iPhone ne répond plus : ne pas bloquer la montre.
+                        if link.isLost(at: moment.date) {
+                            Button("Démarrer sur la montre") {
+                                link.forgetRemote()
+                                controller.start()
+                            }.disabled(controller.starting || link.stopping)
+                        }
+                    } }
                 }.tabViewStyle(.verticalPage)
             } else {
                 ScrollView {
@@ -55,13 +62,16 @@ struct WatchView: View {
                             else { Label("Démarrer", systemImage: "play.fill") }
                         }
                         .controlSize(.large).buttonStyle(.borderedProminent).tint(Alpine.lime).foregroundStyle(Alpine.ink).bold()
-                        .disabled(controller.starting || (recorder.authorizationDenied && store.pending == nil))
+                        .disabled(controller.starting || ((recorder.authorizationDenied || recorder.approximate) && store.pending == nil))
                         if link.isReachable {
                             Label("iPhone", systemImage: "iphone.radiowaves.left.and.right").font(.caption2)
                         }
                         if recorder.authorizationDenied {
                             Text("GPS refusé").foregroundStyle(.orange)
                             Text("Autorisez la localisation dans Réglages pour enregistrer vos sorties.").font(.caption2)
+                        }
+                        if recorder.approximate {
+                            Text("Activez « Position exacte » dans Réglages pour enregistrer vos descentes.").font(.caption2)
                         }
                         if let last = store.sessions.first {
                             Button { summary = true } label: {
@@ -95,7 +105,8 @@ struct WatchView: View {
         #if DEBUG
         .onAppear {
             if UserDefaults.standard.bool(forKey: "mirror") {
-                link.simulate(LiveState(source: "iPhone", isRecording: true, startDate: .now.addingTimeInterval(-1380), date: .now, speed: 13.3, altitude: 2120, phase: .run, stats: SessionStats(duration: 1380, skiDistance: 7230, verticalDrop: 1240, runCount: 7), heartRate: 0))
+                let lost = UserDefaults.standard.bool(forKey: "mirrorLost")
+                link.simulate(LiveState(source: "iPhone", isRecording: true, startDate: .now.addingTimeInterval(-1380), date: .now.addingTimeInterval(lost ? -90 : 0), speed: 13.3, altitude: 2120, phase: .run, stats: SessionStats(duration: 1380, skiDistance: 7230, verticalDrop: 1240, runCount: 7), heartRate: 0), lost: lost)
             }
         }
         #endif

@@ -54,13 +54,14 @@ enum Demo {
                               segments: engine.segments, stats: engine.stats))
     }
 
-    /// `-mirror YES` : simule une sortie en cours sur la montre.
+    /// `-mirror YES` : simule une sortie en cours sur la montre. Avec `-mirrorLost YES`, la montre ne répond plus.
     static func mirrorIfRequested(in link: LiveLink) {
         guard UserDefaults.standard.bool(forKey: "mirror") else { return }
+        let lost = UserDefaults.standard.bool(forKey: "mirrorLost")
         var stats = SessionStats()
         (stats.runCount, stats.verticalDrop, stats.maxSpeed, stats.skiDistance, stats.duration) = (3, 1240, 16.4, 5300, 4520)
         link.simulate(LiveState(source: "Apple Watch", isRecording: true, startDate: Date().addingTimeInterval(-4520),
-                                date: Date(), speed: 11.7, altitude: 2140, phase: .run, stats: stats, heartRate: 132, profile: [2640, 2622, 2550, 2540, 2440, 2445, 2300, 2270, 2210, 2140]))
+                                date: Date().addingTimeInterval(lost ? -90 : 0), speed: 11.7, altitude: 2140, phase: .run, stats: stats, heartRate: 132, profile: [2640, 2622, 2550, 2540, 2440, 2445, 2300, 2270, 2210, 2140]), lost: lost)
     }
 }
 #endif

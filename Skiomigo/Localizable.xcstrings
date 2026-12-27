@@ -197,6 +197,34 @@
         }
       }
     },
+    "Activez « Position exacte » dans Réglages pour enregistrer vos descentes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktiviere „Genauer Standort“ in den Einstellungen, um deine Abfahrten aufzuzeichnen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Precise Location in Settings to record your runs."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva Posizione esatta in Impostazioni per registrare le discese."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet Exacte locatie aan in Instellingen om je afdalingen op te nemen."
+          }
+        }
+      }
+    },
     "Adresse de la page": {
       "localizations": {
         "de": {
@@ -2125,6 +2153,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start"
+          }
+        }
+      }
+    },
+    "Démarrer sur l'iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem iPhone starten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start on iPhone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvia su iPhone"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starten op iPhone"
           }
         }
       }
@@ -4117,6 +4173,34 @@
         }
       }
     },
+    "Position approximative": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ungefährer Standort"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approximate location"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posizione approssimativa"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschatte locatie"
+          }
+        }
+      }
+    },
     "Pour accéder à vos données, les rectifier, demander leur effacement ou vous opposer à leur utilisation, écrivez à contact@kilomigo.com. Vous pouvez saisir la CNIL.": {
       "localizations": {
         "de": {
@@ -4729,6 +4813,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seizoen"
+          }
+        }
+      }
+    },
+    "Sans nouvelles : ouvrez Skiomigo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Updates: Skiomigo öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No updates: open Skiomigo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun aggiornamento: apri Skiomigo"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen updates: open Skiomigo"
           }
         }
       }
