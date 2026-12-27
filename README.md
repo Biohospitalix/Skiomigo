@@ -80,7 +80,7 @@ L'iPhone enregistre les siennes avec leur tracé et lit le poids ; désactivable
 Lancer les deux en même temps créerait deux entraînements pour la même sortie.
 
 ## Données
-Pistes © contributeurs OpenStreetMap, sous licence ODbL, via OpenSkiData / OpenSkiMap.org.
+[Données de pistes distribuées](Skiomigo/Pistes) sous [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), via [OpenSkiData / OpenSkiMap.org](https://openskidata.org), [© contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright), [Skimap.org](https://skimap.org), [Who’s On First](https://whosonfirst.org) et [© Mapterhorn](https://mapterhorn.com).
 Le fond de carte (Apple Plans) a besoin du réseau s'il n'est pas déjà en cache ;
 les pistes, elles, sont embarquées.
 

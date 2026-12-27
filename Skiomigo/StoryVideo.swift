@@ -546,6 +546,9 @@ struct StoryVideo {
             Self.text(line, size: 80, weight: .heavy, x: 540, y: 640 + CGFloat(row) * 160)
         }
         Self.brand(y: 215)
+        Self.text(PisteCredits.map, size: 28, weight: .medium, x: 540, y: 1450)
+        Self.text(PisteCredits.sources, size: 28, weight: .medium, x: 540, y: 1490)
+        Self.text("openstreetmap.org/copyright", size: 28, weight: .medium, x: 540, y: 1530)
     }
 
     private func dimmed(_ context: CGContext, _ map: MiniMap) {

@@ -1,6 +1,13 @@
 import CoreLocation
 import SwiftUI
 
+enum PisteCredits {
+    static let map = "© OpenStreetMap contributors (ODbL) · OpenSkiData / OpenSkiMap.org"
+    static let sources = "Skimap.org · Who’s On First · © Mapterhorn"
+    static let license = URL(string: "https://www.openstreetmap.org/copyright")!
+    static let database = URL(string: "https://github.com/Biohospitalix/Skiomigo/tree/main/Skiomigo/Pistes")!
+}
+
 struct PistesView: View {
     @Environment(PisteStore.self) private var pistes
     @Environment(Recorder.self) private var recorder
@@ -83,6 +90,17 @@ struct PistesView: View {
                     .padding(12)
                     .background(.regularMaterial, in: .capsule)
                     .padding(.horizontal, 60).padding(.bottom, 90)
+                }
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if resort != nil {
+                    Link(destination: PisteCredits.license) {
+                        Text(verbatim: PisteCredits.map + "\n" + PisteCredits.sources)
+                            .font(.caption2).multilineTextAlignment(.center)
+                            .foregroundStyle(.primary).padding(.vertical, 3)
+                            .padding(.horizontal, 6).frame(maxWidth: .infinity)
+                            .background(.regularMaterial)
+                    }
                 }
             }
             .navigationTitle(resort?.name ?? String(localized: "Pistes"))
@@ -177,6 +195,8 @@ struct ResortList: View {
                 }
             } footer: {
                 Text("Données du \(pistes.generated) © contributeurs OpenStreetMap (ODbL), via OpenSkiData / OpenSkiMap.org.")
+                Text(verbatim: PisteCredits.sources)
+                Link(destination: PisteCredits.database) { Text(verbatim: "GitHub · ODbL 1.0") }
             }
         }
         .snowBackground()
