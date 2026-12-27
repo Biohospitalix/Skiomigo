@@ -89,7 +89,7 @@ les pistes, elles, sont embarquées.
 - **Revivre ma journée** (fiche d'une sortie) : rejoue sur la carte toutes les sorties du jour : descentes à ×1–×15 (×4 par défaut) avec la vitesse du moment en grand, remontées et pauses en accéléré (×60 au moins), altitude, piste et photos.
 - **Station par défaut** : étoile dans la barre de la carte (ou balayage dans la liste). Elle s'affiche quand on n'est dans aucune station ; ailleurs, la station où l'on se trouve prend le relais.
 - **Photos** : photos et vidéos de la pellicule prises entre le début et la fin du ski (à 10 minutes près), classées et sélectionnables par heure. Rien n'est copié.
-- **Webcams** : liens d'OpenStreetMap et sites officiels, régénérés par `python3 Tools/build_webcams.py`, plus ceux ajoutés à la main.
+- **Webcams** : liens HTTPS de webcams répertoriées par station dans OpenStreetMap, ouverts en dehors de l’application. Les favoris sont locaux. Vérifier les destinations après chaque génération avec `python3 Tools/build_webcams.py`.
 
 ## Suivi en direct
 

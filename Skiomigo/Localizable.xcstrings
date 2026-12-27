@@ -225,34 +225,6 @@
         }
       }
     },
-    "Adresse de la page": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse der Seite"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Page address"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Indirizzo della pagina"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adres van de pagina"
-          }
-        }
-      }
-    },
     "Afficher mes photos de ce jour": {
       "localizations": {
         "de": {
@@ -1257,34 +1229,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Besneeuwde kaart"
-          }
-        }
-      }
-    },
-    "Chercher sur le web": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im Web suchen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search the web"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cerca sul web"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zoek op het web"
           }
         }
       }
@@ -5037,34 +4981,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Een fout melden"
-          }
-        }
-      }
-    },
-    "Site officiel de la station": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Offizielle Website des Skigebiets"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Official resort website"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sito ufficiale della località"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Officiële website van het skigebied"
           }
         }
       }
