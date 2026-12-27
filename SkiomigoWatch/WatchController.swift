@@ -40,7 +40,7 @@ final class WatchController: NSObject, HKLiveWorkoutBuilderDelegate, HKWorkoutSe
     }
 
     func start() {
-        guard !starting, !recorder.isRecording, link.mirrored == nil, !recorder.authorizationDenied, store.pending == nil else { return }
+        guard !starting, !recorder.isRecording, link.mirrored == nil, !recorder.authorizationDenied, !recorder.approximate, store.pending == nil else { return }
         starting = true
         (calories, heartRate) = (0, 0)
         recorder.requestAuthorization()
@@ -53,7 +53,7 @@ final class WatchController: NSObject, HKLiveWorkoutBuilderDelegate, HKWorkoutSe
 
     private func beginWorkout() {
         starting = false
-        guard !recorder.authorizationDenied, link.mirrored == nil else { return }
+        guard !recorder.authorizationDenied, !recorder.approximate, link.mirrored == nil else { return }
         let configuration = HKWorkoutConfiguration()
         configuration.activityType = .downhillSkiing
         configuration.locationType = .outdoor

@@ -15,6 +15,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     private(set) var startDate: Date?
     private(set) var location: CLLocation?
     private(set) var authorizationDenied = false
+    /// Position exacte refusée : les relevés, au kilomètre près, sont inutilisables.
+    private(set) var approximate = false
     private(set) var isPaused = false
 
     /// Termine la sortie comme le bouton « Terminer » (chaque appareil a sa façon de le faire).
@@ -28,7 +30,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     @ObservationIgnored private let manager = CLLocationManager()
     @ObservationIgnored private let altimeter = CMAltimeter()
     @ObservationIgnored private var relativeAltitude: Double?
-    @ObservationIgnored private var altitudeOffset: Double?
+    @ObservationIgnored private var altitudes = AltitudeFilter()
     @ObservationIgnored private var lastBackup = Date.distantPast
     @ObservationIgnored let store: SessionStore
     @ObservationIgnored var source = "iPhone"
@@ -38,7 +40,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     private(set) var signalLost = false
     func hasFix(at date: Date) -> Bool {
         guard !authorizationDenied, !signalLost, let location, abs(date.timeIntervalSince(location.timestamp)) < 12 else { return false }
-        return !isRecording || location.timestamp >= (startDate ?? date)
+        // Tant qu'aucun point n'est gardé, ne pas laisser croire que la sortie s'enregistre.
+        return !isRecording || (altitude != nil && location.timestamp >= (startDate ?? date))
     }
     var points: [TrackPoint] { engine.points }
 
@@ -71,14 +74,14 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     }
 
     func start() {
-        guard !isRecording, !authorizationDenied, store.pending == nil else { return }
+        guard !isRecording, !authorizationDenied, !approximate, store.pending == nil else { return }
         recordingID = UUID()
         lastBackup = .distantPast
         requestAuthorization()
         engine = SkiEngine()
         let weight = UserDefaults.standard.double(forKey: "weight")
         engine.weight = weight > 0 ? weight : 75
-        (relativeAltitude, altitudeOffset) = (nil, nil)
+        (relativeAltitude, altitudes) = (nil, AltitudeFilter())
         isRecording = true
         startDate = Date()
         idle = IdleDetector(start: Date())
@@ -153,13 +156,15 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
             signalLost = false
             self.location = location
             guard isRecording, let startDate, location.timestamp >= startDate else { continue }
-            // Ne pas initialiser le dénivelé avec une altitude GPS indisponible.
-            guard engine.currentAltitude != nil || (0...30).contains(location.verticalAccuracy) else { continue }
+            guard let reading = altitudes.value(gps: location.altitude, accuracy: location.verticalAccuracy,
+                                                relative: relativeAltitude, previous: engine.currentAltitude,
+                                                waited: location.timestamp.timeIntervalSince(startDate)) else { continue }
+            if reading.shift != 0 { engine.shiftAltitude(by: reading.shift) }
             let point = TrackPoint(
                 time: location.timestamp,
                 lat: location.coordinate.latitude,
                 lon: location.coordinate.longitude,
-                alt: altitude(for: location),
+                alt: reading.altitude,
                 speed: speed(of: location, after: previous))
             let moved = idle.see(lat: point.lat, lon: point.lon, alt: point.alt,
                                  accuracy: location.horizontalAccuracy, time: point.time)
@@ -214,21 +219,10 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         return moved > location.horizontalAccuracy / 2 && moved / dt < 45 ? moved / dt : 0
     }
 
-    /// Le baromètre est précis en relatif ; on le recale lentement sur le GPS.
-    private func altitude(for location: CLLocation) -> Double {
-        let fallback = location.verticalAccuracy < 0 ? engine.currentAltitude : location.altitude
-        guard let relativeAltitude, relativeAltitude.isFinite else {
-            return fallback ?? location.altitude
-        }
-        if location.verticalAccuracy > 0, location.verticalAccuracy < 30 {
-            let measured = location.altitude - relativeAltitude
-            altitudeOffset = altitudeOffset.map { $0 + (measured - $0) * 0.005 } ?? measured
-        }
-        return altitudeOffset.map { $0 + relativeAltitude } ?? fallback ?? location.altitude
-    }
-
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         authorizationDenied = manager.authorizationStatus == .denied || manager.authorizationStatus == .restricted
+        approximate = !authorizationDenied && manager.authorizationStatus != .notDetermined
+            && manager.accuracyAuthorization == .reducedAccuracy
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) { signalLost = true }

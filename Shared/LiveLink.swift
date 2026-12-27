@@ -30,6 +30,8 @@ final class LiveLink: NSObject, WCSessionDelegate {
     @ObservationIgnored var calories: () -> Double = { 0 }
     @ObservationIgnored var stopRecording: () -> Bool = { false }
     private(set) var stopping = false
+    /// Dernières nouvelles que l'on a choisi d'ignorer pour démarrer ici.
+    private var forgotten = Date.distantPast
     @ObservationIgnored private var lastRetry = Date.distantPast
     @ObservationIgnored private var samples: [Double] = []
     @ObservationIgnored private var sampledAt = Date.distantPast
@@ -53,10 +55,19 @@ final class LiveLink: NSObject, WCSessionDelegate {
 
     /// L'enregistrement en cours sur l'autre appareil. Oublié après 30 min sans nouvelles.
     var mirrored: LiveState? {
-        guard !recorder.isRecording, let remote, remote.isRecording,
+        guard !recorder.isRecording, let remote, remote.isRecording, remote.date > forgotten,
               Date().timeIntervalSince(remote.date) < 1800 else { return nil }
         return remote
     }
+
+    /// Sans nouvelles depuis une minute, l'autre appareil est peut-être éteint : on peut démarrer ici.
+    /// S'il enregistre toujours, le Journal ne compte pas deux fois les descentes communes.
+    func isLost(at date: Date) -> Bool {
+        mirrored.map { date.timeIntervalSince($0.date) > 60 } ?? false
+    }
+
+    /// Ignore l'enregistrement distant jusqu'à ce que l'autre appareil redonne des nouvelles.
+    func forgetRemote() { forgotten = remote?.date ?? .distantPast }
 
     func stopRemote() {
         guard let remote, !stopping else { return }
@@ -167,8 +178,9 @@ final class LiveLink: NSObject, WCSessionDelegate {
     }
 
     #if DEBUG
-    func simulate(_ state: LiveState) {
+    func simulate(_ state: LiveState, lost: Bool = false) {
         remote = state
+        if lost { return }
         // Une démo reste active le temps de parcourir les écrans.
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] timer in
             guard let self, self.remote?.startDate == state.startDate else { timer.invalidate(); return }
