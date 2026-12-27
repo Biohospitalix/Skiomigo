@@ -59,7 +59,6 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scene
     @Environment(Recorder.self) private var recorder
     @Environment(LiveLink.self) private var link
-    @State private var coffee = Coffee()
     @Environment(SessionStore.self) private var store
     @State private var tab = UserDefaults.standard.string(forKey: "tab") ?? "ski"
 
@@ -82,8 +81,6 @@ struct RootView: View {
             Tab("Communauté", systemImage: "person.3.fill", value: "community") { CommunityView() }
         }
         .tint(Theme.accent)
-        .environment(coffee)
-        .task { await coffee.observe() }
         .recordingAlerts(store) {
             if let pending = store.pending, store.finish(pending), HealthSync.isEnabled { PhoneRecording.sync(pending, store) }
         }

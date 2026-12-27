@@ -197,34 +197,6 @@
         }
       }
     },
-    "Achat non vérifié": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kauf nicht verifiziert"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purchase not verified"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acquisto non verificato"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aankoop niet geverifieerd"
-          }
-        }
-      }
-    },
     "Adresse de la page": {
       "localizations": {
         "de": {
@@ -645,34 +617,6 @@
         }
       }
     },
-    "Apple traite les pourboires. Si vous envoyez un avis, votre adresse et votre message servent à vous répondre. Vous pouvez demander leur suppression par courriel.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple verarbeitet Trinkgelder. Bei Feedback verwenden wir deine Adresse und Nachricht zur Beantwortung. Du kannst per E-Mail um Löschung bitten."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple processes tips. If you send feedback, your address and message are used to reply. You can ask for deletion by email."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple gestisce le mance. Se invii un commento, il tuo indirizzo e il messaggio servono per risponderti. Puoi chiederne la cancellazione via email."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple verwerkt fooien. Als je feedback stuurt, gebruiken we je adres en bericht om te antwoorden. Je kunt per e-mail om verwijdering vragen."
-          }
-        }
-      }
-    },
     "Arrêt après un long arrêt": {
       "localizations": {
         "de": {
@@ -813,30 +757,30 @@
         }
       }
     },
-    "Aucun compte, aucune publicité, aucun suivi publicitaire. Les sorties GPS et les statistiques sont enregistrées sur l’appareil et transférées de la montre à l’iPhone jumelé.": {
+    "Aucun compte, aucune publicité, aucun suivi publicitaire. Les sorties GPS et les statistiques sont enregistrées sur l’appareil et transférées de la montre à l’iPhone jumelé. Skiomigo ne gère aucun serveur.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kein Konto, keine Werbung und kein Werbetracking. GPS-Routen und Statistiken werden lokal gespeichert und von der Watch an das gekoppelte iPhone übertragen."
+            "value": "Kein Konto, keine Werbung und kein Werbetracking. GPS-Routen und Statistiken werden lokal gespeichert und von der Watch an das gekoppelte iPhone übertragen. Skiomigo betreibt keine eigenen Server."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No account, ads or ad tracking. GPS tracks and statistics are saved on your device and sent from the watch to your paired iPhone."
+            "value": "No account, ads or ad tracking. GPS tracks and statistics are saved on your device and sent from the watch to your paired iPhone. Skiomigo runs no servers."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessun account, pubblicità o tracciamento pubblicitario. Tracce GPS e statistiche sono salvate sul dispositivo e inviate dall’orologio all’iPhone abbinato."
+            "value": "Nessun account, pubblicità o tracciamento pubblicitario. Tracce GPS e statistiche sono salvate sul dispositivo e inviate dall’orologio all’iPhone abbinato. Skiomigo non gestisce server."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geen account, advertenties of reclametracking. Gps-routes en statistieken worden op je apparaat bewaard en van je Watch naar je gekoppelde iPhone gestuurd."
+            "value": "Geen account, advertenties of reclametracking. Gps-routes en statistieken worden op je apparaat bewaard en van je Watch naar je gekoppelde iPhone gestuurd. Skiomigo beheert geen servers."
           }
         }
       }
@@ -2353,34 +2297,6 @@
         }
       }
     },
-    "En attente de validation": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Warten auf Freigabe"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pending approval"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In attesa di approvazione"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wacht op goedkeuring"
-          }
-        }
-      }
-    },
     "En direct de la montre": {
       "localizations": {
         "de": {
@@ -3389,34 +3305,6 @@
         }
       }
     },
-    "Merci pour le café !": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Danke für den Kaffee!"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thanks for the coffee!"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Grazie per il caffè!"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bedankt voor de koffie!"
-          }
-        }
-      }
-    },
     "Mes webcams": {
       "localizations": {
         "de": {
@@ -3609,34 +3497,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weer nu niet beschikbaar (verbinding vereist)."
-          }
-        }
-      }
-    },
-    "M’offrir un café": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spendier mir einen Kaffee"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buy me a coffee"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Offrimi un caffè"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trakteer me op koffie"
           }
         }
       }
@@ -4285,34 +4145,6 @@
         }
       }
     },
-    "Pourboire unique et facultatif. Toutes les fonctions sont déjà incluses.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Freiwilliges, einmaliges Trinkgeld. Alle Funktionen sind bereits enthalten."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optional one-time tip. All features are already included."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mancia facoltativa una tantum. Tutte le funzioni sono già incluse."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eenmalige, vrijwillige fooi. Alle functies zijn al inbegrepen."
-          }
-        }
-      }
-    },
     "Priorité aux selfies et aux favoris. Les prises trop proches sont regroupées.": {
       "localizations": {
         "de": {
@@ -4477,34 +4309,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "GPS zoeken…"
-          }
-        }
-      }
-    },
-    "Rejoindre la bêta TestFlight": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "An der TestFlight-Beta teilnehmen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Join the TestFlight beta"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Partecipa alla beta su TestFlight"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Doe mee aan de TestFlight-bèta"
           }
         }
       }
@@ -5041,30 +4845,58 @@
         }
       }
     },
-    "Si activée, la météo transmet à Open-Meteo les dates, la position et l’altitude arrondies.": {
+    "Si activée, la météo envoie les dates, la position et l’altitude arrondies à Open-Meteo. Ses journaux peuvent garder l’adresse IP et les coordonnées pendant 90 jours.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bei aktiviertem Wetter erhält Open-Meteo Datumsangaben, gerundeten Standort und gerundete Höhe."
+            "value": "Wenn aktiviert, sendet die Wetterfunktion Datum, gerundeten Standort und gerundete Höhe an Open-Meteo. IP-Adresse und Koordinaten können 90 Tage protokolliert werden."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If enabled, weather sends dates, rounded location and rounded elevation to Open-Meteo."
+            "value": "If enabled, weather sends dates, rounded location and rounded altitude to Open-Meteo. Logs may retain your IP address and coordinates for 90 days."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se attivo, il meteo invia a Open-Meteo date, posizione e altitudine arrotondate."
+            "value": "Se attivo, il meteo invia date, posizione e altitudine arrotondate a Open-Meteo. I registri possono conservare indirizzo IP e coordinate per 90 giorni."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Indien ingeschakeld ontvangt Open-Meteo datums, afgeronde locatie en afgeronde hoogte."
+            "value": "Indien ingeschakeld stuurt de weerfunctie datums, afgeronde locatie en hoogte naar Open-Meteo. Logs kunnen je IP-adres en coördinaten 90 dagen bewaren."
+          }
+        }
+      }
+    },
+    "Si vous envoyez un avis, votre adresse et votre message servent à vous répondre. Vous pouvez demander leur suppression par courriel.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei Feedback verwenden wir deine Adresse und Nachricht zur Beantwortung. Du kannst per E-Mail um Löschung bitten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you send feedback, your address and message are used to reply. You can ask for deletion by email."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se invii un commento, il tuo indirizzo e il messaggio servono per risponderti. Puoi chiederne la cancellazione via email."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als je feedback stuurt, gebruiken we je adres en bericht om te antwoorden. Je kunt per e-mail om verwijdering vragen."
           }
         }
       }
