@@ -20,7 +20,6 @@ Ma saison|My season|Mijn seizoen|La mia stagione|Meine Saison
 %@ · Montre|%@ · Watch|%@ · Watch|%@ · Watch|%@ · Watch
 %1$lld descentes · %2$@ m · %3$@ km/h max · %4$@|%1$lld runs · %2$@ m · %3$@ km/h max · %4$@|%1$lld afdalingen · %2$@ m · max %3$@ km/h · %4$@|%1$lld discese · %2$@ m · %3$@ km/h max · %4$@|%1$lld Abfahrten · %2$@ m · max. %3$@ km/h · %4$@
 Accès limité : seules les photos autorisées dans Réglages apparaissent.|Limited access: only the photos allowed in Settings appear.|Beperkte toegang: alleen de in Instellingen toegestane foto's worden getoond.|Accesso limitato: compaiono solo le foto autorizzate in Impostazioni.|Eingeschränkter Zugriff: Es erscheinen nur die in den Einstellungen freigegebenen Fotos.
-Adresse de la page|Page address|Adres van de pagina|Indirizzo della pagina|Adresse der Seite
 Afficher mes photos de ce jour|Show my photos from this day|Mijn foto's van deze dag tonen|Mostra le mie foto di questo giorno|Meine Fotos dieses Tages zeigen
 Ajouter|Add|Voeg toe|Aggiungi|Hinzufügen
 Ajouter à Santé|Add to Health|Toevoegen aan Gezondheid|Aggiungi a Salute|Zu Health hinzufügen
@@ -40,7 +39,6 @@ Autour de moi|Around me|Om mij heen|Intorno a me|In meiner Nähe
 Bleue|Blue|Blauw|Blu|Blau
 Brouillard|Fog|Mist|Nebbia|Nebel
 Calories|Calories|Calorieën|Calorie|Kalorien
-Chercher sur le web|Search the web|Zoek op het web|Cerca sul web|Im Web suchen
 Choisissez Instagram, Facebook ou TikTok dans la feuille de partage. La carte montre où vous avez skié.|Pick Instagram, Facebook or TikTok in the share sheet. The map shows where you skied.|Kies Instagram, Facebook of TikTok in het deelmenu. De kaart laat zien waar je hebt geskied.|Scegli Instagram, Facebook o TikTok nel menu di condivisione. La mappa mostra dove hai sciato.|Wähle Instagram, Facebook oder TikTok im Teilen-Menü. Die Karte zeigt, wo du Ski gefahren bist.
 Couvert|Overcast|Bewolkt|Coperto|Bedeckt
 Création de la vidéo…|Creating the video…|Video wordt gemaakt…|Creazione del video…|Video wird erstellt…
@@ -103,7 +101,6 @@ Rouge|Red|Rood|Rossa|Rot
 Rythme des descentes|Run playback speed|Snelheid van de afdalingen|Velocità delle discese|Tempo der Abfahrten
 Saison|Season|Seizoen|Stagione|Saison
 Sert à estimer les calories sur iPhone. La montre utilise ses propres mesures.|Used to estimate calories on iPhone. The watch uses its own measurements.|Om calorieën op de iPhone te schatten. De watch gebruikt eigen metingen.|Serve a stimare le calorie su iPhone. L'orologio usa le proprie misurazioni.|Zur Kalorienschätzung auf dem iPhone. Die Watch nutzt eigene Messwerte.
-Site officiel de la station|Official resort website|Officiële website van het skigebied|Sito ufficiale della località|Offizielle Website des Skigebiets
 Ski|Ski|Ski|Sci|Ski
 Sorties|Sessions|Sessies|Uscite|Skitage
 Station ou département|Resort or département|Skigebied of departement|Località o dipartimento|Skigebiet oder Département

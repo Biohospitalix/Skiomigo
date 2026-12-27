@@ -7,3 +7,4 @@ swiftc Shared/Models.swift Shared/SkiEngine.swift Shared/Idle.swift Tests/main.s
 "$tempdir/engine"
 swiftc Shared/Models.swift Shared/SkiEngine.swift Shared/Idle.swift Shared/SessionStore.swift Skiomigo/DayReplay.swift Tests/Recovery/main.swift -o "$tempdir/recovery"
 "$tempdir/recovery"
+python3 -B Tests/webcams.py
