@@ -38,7 +38,7 @@ for lang, prompt in zip(langs, prompts):
 GitHub B.V. · Prins Bernhardplein 200, 1097 JB Amsterdam, NL · <a href="https://support.github.com/">GitHub Support</a></p>
 <p>{tr('GitHub enregistre')}</p>
 <p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> · <a href="https://www.apple.com/legal/privacy/">Apple</a> · <a href="https://testflight.apple.com/">TestFlight</a> · <a href="https://www.cnil.fr/">CNIL</a> · <a href="https://github.com/Biohospitalix/Skiomigo/blob/main/BRAND.md">Skiomigo · MPL 2.0</a></p>
-<footer><a href="https://open-meteo.com/en/terms">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap · ODbL</a> · <a href="https://openskidata.org">OpenSkiData</a></footer></html>"""
+<footer><a href="https://open-meteo.com/en/terms">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a> · <a href="https://openskidata.org">OpenSkiData / OpenSkiMap.org</a> · <a href="https://skimap.org">Skimap.org</a> · <a href="https://whosonfirst.org">Who's On First</a> · <a href="https://mapterhorn.com">© Mapterhorn</a> · <a href="https://github.com/Biohospitalix/Skiomigo/tree/main/Skiomigo/Pistes">GitHub · ODbL 1.0</a></footer></html>"""
     (folder / f'{lang}.html').write_text(page)
     (root / "docs" / f"{lang}.html").write_text(page)
 (folder / 'TestFlight.md').write_text('# Skiomigo · TestFlight\n\n'+'\n\n'.join(pages)+'\n')

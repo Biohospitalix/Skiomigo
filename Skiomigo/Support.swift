@@ -35,6 +35,8 @@ struct PrivacyPage: View {
                 Text("Plans, les webcams et Photos iCloud peuvent utiliser le réseau. Les médias sont associés par heure. Vérifiez le tracé, les photos et le son avant de partager un export.")
                 Link("© OpenStreetMap · ODbL", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
                 Link("OpenSkiData", destination: URL(string: "https://openskidata.org")!)
+                Text(verbatim: PisteCredits.sources)
+                Link(destination: PisteCredits.database) { Text(verbatim: "GitHub · ODbL 1.0") }
             }
             Section {
                 Text("Si vous envoyez un avis, votre adresse et votre message servent à vous répondre. Vous pouvez demander leur suppression par courriel.")
