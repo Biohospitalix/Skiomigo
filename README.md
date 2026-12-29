@@ -3,9 +3,9 @@
 [![Tests](https://github.com/Biohospitalix/Skiomigo/actions/workflows/tests.yml/badge.svg)](https://github.com/Biohospitalix/Skiomigo/actions/workflows/tests.yml)
 [![MPL 2.0](https://img.shields.io/badge/code-MPL_2.0-004225)](LICENSE)
 
-Suivez vos descentes, retrouvez les pistes et revivez votre journée sur iPhone, iPhone Duo et Apple Watch.
+**Skiomigo est disponible sur l’App Store.** Suivez vos descentes, retrouvez les pistes et revivez votre journée sur iPhone, iPhone Duo et Apple Watch.
 
-[Rejoindre la bêta TestFlight](https://testflight.apple.com/join/Vyhqr4p8) · [Découvrir Skiomigo](https://biohospitalix.github.io/Skiomigo/) · [Proposer une idée ou voter](https://github.com/Biohospitalix/Skiomigo/discussions/categories/ideas) · [Signaler un problème](https://github.com/Biohospitalix/Skiomigo/issues/new/choose)
+[Télécharger sur l’App Store](https://apps.apple.com/fr/app/skiomigo/id6850863405) · [Découvrir Skiomigo](https://biohospitalix.github.io/Skiomigo/) · [Proposer une idée ou voter](https://github.com/Biohospitalix/Skiomigo/discussions/categories/ideas) · [Signaler un problème](https://github.com/Biohospitalix/Skiomigo/issues/new/choose)
 
 <p><img src="docs/phone-ski.png" width="21%" alt="Départ à Paradiski"> <img src="docs/phone-community.png" width="21%" alt="Communauté"> <img src="docs/inside-mirror.png" width="35%" alt="Suivi sur iPhone Duo"> <img src="docs/watch-ski-fr.png" width="16%" alt="Apple Watch"></p>
 
@@ -19,7 +19,7 @@ Le [code est sous MPL 2.0](LICENSE). Le nom, le logo et les illustrations de Ski
 
 L’application fonctionne sur iPhone, iPhone Duo et Apple Watch. Les sorties restent sur les appareils jumelés. Plans, les webcams et Photos iCloud peuvent utiliser le réseau. La météo facultative transmet à Open-Meteo des dates, une altitude arrondie et des coordonnées à deux décimales. Voir Journal → Réglages → Confidentialité.
 
-## Bêta TestFlight
+## Assistance et tests
 
 - [Textes pour les testeurs](Publication/TestFlight.md) et [assistance](Publication/fr.html), avec quatre autres langues. Contact public : contact@kilomigo.com.
 - Les saisons vont du 1er juillet au 30 juin. Les anciennes sorties JSON sont conservées. Les résumés sont recréés à la première lecture. Les données de démonstration sont réservées au Debug.
