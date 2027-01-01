@@ -116,7 +116,9 @@ struct SkiWorld {
     var markers = Mesh(), orange = Mesh()
     let marking: (String,Difficulty)
     let markerCount: Int
-    private let exposure: [SIMD2<Float>]
+    let exposure: [SIMD2<Float>]
+    /// Pieds des pylônes dessinés : des obstacles pour la dameuse.
+    var pylons = [MountainPoint]()
 
     func sunlight(at distance: Double, evening: Bool) -> CGFloat {
         let t = min(1,max(0,distance/length))*Double(exposure.count-1)
@@ -621,9 +623,10 @@ struct SkiWorld {
 
     /// Montagnes autour de la grille fine, jusqu'à 25 km. Le maillage rayonne depuis
     /// la piste : sa finesse à l'écran reste constante, du versant d'en face à l'horizon.
-    private mutating func panorama(_ dem: SkiTerrain, base: Double, low: SIMD2<Float>, high: SIMD2<Float>, soil: inout [MountainPoint: SIMD4<Float>]) {
-        let middle = (low+high)/2, half = (high-low)/2, sectors = 960, far: Float = 25000
-        let rings = Int(log(far/min(half.x,half.y))/0.022)
+    mutating func panorama(_ dem: SkiTerrain, base: Double, low: SIMD2<Float>, high: SIMD2<Float>, soil: inout [MountainPoint: SIMD4<Float>],
+                           sectors: Int = 960) {
+        let middle = (low+high)/2, half = (high-low)/2, far: Float = 25000
+        let rings = Int(log(far/min(half.x,half.y))/0.022*Float(sectors)/960)
         var inner = [MountainPoint?]()
         for k in -1...rings {
             if Task.isCancelled { return }

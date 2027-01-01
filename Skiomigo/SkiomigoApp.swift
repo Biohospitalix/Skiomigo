@@ -61,6 +61,7 @@ struct RootView: View {
     @Environment(LiveLink.self) private var link
     #if DEBUG
     @State private var gamePreview: SkiGameDay?
+    @State private var groomPreview: GroomJob?
     #endif
     @Environment(PisteStore.self) private var pistes
     @AppStorage("resort") private var selectedID = ""
@@ -81,6 +82,11 @@ struct RootView: View {
             if UserDefaults.standard.bool(forKey: "demo"),
                let id = UserDefaults.standard.string(forKey: "previewDomain"),
                let resort = pistes.resorts.first(where: { $0.id == id }) {
+                // Dameuse : -previewGroom powder ou bumps.
+                if let scene = UserDefaults.standard.string(forKey: "previewGroom").flatMap(GroomScene.init) {
+                    groomPreview = GroomJob(resort: resort, map: pistes.map(for: resort), scene: scene)
+                    return
+                }
                 let rows = SkiCatalogue.entries(pistes.map(for: resort), heights: resort.offset != nil ? [] : SkiCatalogue.profiles[id] ?? [])
                 let name = UserDefaults.standard.string(forKey: "previewRun") ?? ""
                 if let entry = rows.first(where: { $0.name == name }) ?? rows.max(by: { $0.course.length < $1.course.length }) {
@@ -92,6 +98,7 @@ struct RootView: View {
             }
         }
         .fullScreenCover(item: $gamePreview) { SkiGameView(day: $0) }
+        .fullScreenCover(item: $groomPreview) { GroomView(job: $0) }
         #endif
         .onChange(of: scene) { if scene == .background { recorder.checkpoint() } }
     }

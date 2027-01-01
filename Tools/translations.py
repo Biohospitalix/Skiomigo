@@ -14,6 +14,30 @@ LANGUAGES = ("en", "nl", "it", "de")
 
 # français | anglais | néerlandais | italien | allemand
 APP = """
+Conduire la dameuse|Drive the snow groomer|Bestuur de pistenbully|Guida il gatto delle nevi|Pistenraupe fahren
+Après la chute de neige|After the snowfall|Na de sneeuwval|Dopo la nevicata|Nach dem Schneefall
+Fin de journée|End of the day|Einde van de dag|Fine giornata|Ende des Skitags
+55 cm de neige fraîche sur tout le domaine.|55 cm of fresh snow all over the resort.|55 cm verse sneeuw in het hele skigebied.|55 cm di neve fresca su tutto il comprensorio.|55 cm Neuschnee im ganzen Skigebiet.
+Les skieurs ont creusé des bosses partout.|Skiers have carved moguls everywhere.|Skiërs hebben overal buckels gemaakt.|Gli sciatori hanno scavato gobbe ovunque.|Skifahrer haben überall Buckel hinterlassen.
+Préparation de la dameuse|Preparing the groomer|Pistenbully wordt klaargemaakt|Preparazione del gatto delle nevi|Pistenraupe wird vorbereitet
+Pas de piste à damer ici.|No runs to groom here.|Hier zijn geen pistes om te prepareren.|Nessuna pista da battere qui.|Hier gibt es keine Piste zu präparieren.
+Recommencer le domaine|Reset the resort|Skigebied opnieuw beginnen|Ricomincia il comprensorio|Skigebiet neu beginnen
+Recommencer le domaine ?|Reset the resort?|Skigebied opnieuw beginnen?|Ricominciare il comprensorio?|Skigebiet neu beginnen?
+Recommencer|Reset|Opnieuw beginnen|Ricomincia|Neu beginnen
+Toute la neige damée ici redevient intacte.|All the snow you groomed here will be ungroomed again.|Alle geprepareerde sneeuw wordt weer onaangeroerd.|Tutta la neve battuta qui tornerà intatta.|Der gesamte präparierte Schnee wird wieder unberührt.
+Fraise|Tiller|Frees|Fresa|Fräse
+Abaissée|Down|Omlaag|Abbassata|Unten
+Relevée|Up|Omhoog|Sollevata|Oben
+Hors piste|Off piste|Buiten de piste|Fuoripista|Abseits der Piste
+Trop vite : la neige reste grossière|Too fast: the snow stays rough|Te snel: de sneeuw blijft ruw|Troppo veloce: la neve resta grezza|Zu schnell: Der Schnee bleibt grob
+Trop raide : les chenilles patinent|Too steep: the tracks are slipping|Te steil: de rupsen slippen|Troppo ripido: i cingoli slittano|Zu steil: Die Ketten rutschen durch
+Hors piste : rien ne compte ici|Off piste: nothing counts here|Buiten de piste: dit telt niet mee|Fuoripista: qui non conta nulla|Abseits der Piste: Hier zählt nichts
+Rejoindre une piste|Go to a run|Ga naar een piste|Raggiungi una pista|Zu einer Piste
+Piste terminée !|Run finished!|Piste klaar!|Pista completata!|Piste fertig!
+%@ est prête !|%@ is ready!|%@ is klaar!|%@ è pronta!|%@ ist fertig!
+Avance|Throttle|Gas|Avanzamento|Fahrhebel
+AR|R|A|R|R
+AV|F|V|A|V
 Recentrer|Recenter|Centreren|Ricentra|Zentrieren
 Course ou ski libre|Race or free ski|Race of vrij skiën|Gara o sci libero|Rennen oder freies Fahren
 Jouer en 3D|Play in 3D|Speel in 3D|Gioca in 3D|In 3D spielen

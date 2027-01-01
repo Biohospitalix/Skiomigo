@@ -187,6 +187,18 @@ En mode **Sauts**, chaque seconde de vol vaut 100 points, une impulsion 25, une 
 
 Toucher un piquet ou un fanion fait tomber, sur toute la largeur dessinée (82 cm) et jusqu’à 1,6 m de haut. Auparavant, seuls les 22 premiers centimètres comptaient et on traversait le reste. Passer plus loin fait seulement manquer la porte. En Entraînement, le contact ralentit sans faire tomber. Une réception trop en travers ou trop violente fait tomber aussi. Le skieur roule, glisse et se relève en 2,6 à 4,2 s selon la vitesse, presque à l’arrêt. Les skis alpins et le monoski déchaussent. Le télémark et le surf restent aux pieds.
 
+## Mode dameuse
+
+Depuis « Jouer », chaque station propose de conduire une dameuse sur tout le domaine, pistes sans nom comprises. Deux états de départ : 55 cm de neige fraîche partout, ou des pistes creusées de bosses en fin de journée.
+
+- **Conduite.** Direction à gauche, levier d’avance à droite. Le levier reste où on le laisse. Les chenilles pivotent sur place. La montée ralentit l’engin, et au-delà de 75 % il patine. Arbres, pylônes et bâtiments arrêtent l’engin. Rien ne conduit à la place du joueur.
+- **Qualité.** Jusqu’à 18 km/h, un passage suffit. Plus vite, la fraise saute et il faut repasser. Un vrai damage se fait plutôt vers 10 km/h : la limite est relevée pour finir une piste en quelques minutes. Pour la même raison, la largeur à damer va de 12 à 22 m selon la difficulté.
+- **Neige.** Le champ est au mètre près. Les bosses grossissent avec la pente, en quinconce et sans ligne droite. Leur emplacement est inventé : aucune donnée ne le donne. Le sol vient du vrai relief, lu tous les 10 m et lissé par une courbe sans cassure. Le dévers des pistes est réduit de moitié, comme après un terrassement.
+- **Affichage.** 49 carreaux de 32 m au mètre près suivent l’engin. Un trou découpé dans la grille de 10 m leur laisse la place. Le décor se reconstruit en arrière-plan tous les 260 m. Le velours reste visible de loin sous forme de rubans.
+- **Sauvegarde.** Une partie par station et par état de neige, sur l’appareil. Le plan montre la part damée de chaque piste et permet d’en rejoindre une autre.
+
+Code : [Groomer.swift](Skiomigo/Groomer.swift) pour les calculs, testés par la suite Recovery, [GroomStage.swift](Skiomigo/GroomStage.swift) pour la 3D et [GroomView.swift](Skiomigo/GroomView.swift) pour l’écran. Essai Debug : ajouter `-previewGroom powder` ou `bumps` aux arguments de prévisualisation. En mode démo, la partie repart de zéro.
+
 ## Top 10 en ligne
 
 **Le service est en ligne sur Kilomigo.** La build 2.0 (20) réactive le bouton en Release. Si le service ne répond pas, l’écran indique que le tableau est indisponible et le record local est conservé.

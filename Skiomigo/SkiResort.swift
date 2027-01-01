@@ -295,6 +295,7 @@ extension SkiWorld {
 
     private mutating func pylon(_ top: MountainPoint,foot: MountainPoint,_ d: MountainPoint,_ cross: MountainPoint,_ kind: LiftKind,_ gauge: Float) {
         let up = Self.up, arm = cross*(gauge+0.5)
+        pylons.append(foot)
         switch kind {
         case .rope:
             liftSteel.beam(foot,top+up*0.1,0.06)

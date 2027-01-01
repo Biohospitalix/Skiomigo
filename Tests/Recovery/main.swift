@@ -901,3 +901,63 @@ for area in europeAreas {
 }
 print("Europe", europeAreas.count, importedRuns, assembledRuns, eligibleRuns, terrainRuns, coveredRuns)
 precondition(eligibleRuns > 20000 && terrainRuns == eligibleRuns && coveredRuns == eligibleRuns)
+
+// Dameuse : vrai domaine, vrai relief, conduite complète d'un passage.
+do {
+    let map = try JSONDecoder().decode(ResortMap.self,from: Data(contentsOf: URL(fileURLWithPath: "Skiomigo/Pistes/resort-775634f8f5f5b072.json")))
+    let plan = GroomPlan(map)!
+    precondition(plan.runs.count > 200)
+    // Un point de la ligne se retrouve à moins de 30 cm, à sa distance.
+    let index = plan.runs.firstIndex { $0.name == "Edelweiss" && $0.length > 500 }!, run = plan.runs[index]
+    for d in stride(from: Float(30),to: run.length-30,by: 50) {
+        let (p,way) = run.at(d), off = p+SIMD2(-way.y,way.x)*3, near = plan.nearest(off)!
+        precondition(near.distance < 3.3 && (near.run != index || abs(near.along-d) < 6 && near.side > 2))
+    }
+    for scene in GroomScene.allCases {
+        let ground = GroomGround(plan,scene)
+        // Pente sans cassure : deux pas voisins ne diffèrent presque pas.
+        var rough: Float = 0
+        for d in stride(from: Float(40),to: 400,by: 0.5) {
+            let p = run.at(200).point+SIMD2(0.6,0.8)*(d-200), h = SIMD2<Float>(0.3,0.4)
+            let a = ground.natural(p-h), b = ground.natural(p), c = ground.natural(p+h)
+            rough = max(rough,abs(a-2*b+c))
+        }
+        precondition(rough < 0.03,"\(rough)")
+        // Les bosses dépassent 50 cm entre creux et crête. La poudreuse est régulière.
+        let heights = stride(from: Float(100),to: 200,by: 0.5).map { d in
+            let (c,way) = run.at(d), p = c+SIMD2(-way.y,way.x)*sin(d)*6; return ground.raw(p,plan.nearest(p)) }
+        let relief = heights.max()!-heights.min()!
+        print("Dameuse",scene,"relief de la neige",relief,"m, cassure",rough)
+        precondition(scene == .bumps ? relief > 0.5 && relief < 1.6 : relief < 0.35,"\(relief)")
+        
+        precondition(heights.min()! > 0,"\(heights.min()!)")
+
+        let start = run.at(20)
+        var shift = GroomShift(scene: scene,machine: Groomer(place: start.point,heading: atan2(start.way.x,-start.way.y)))
+        // Un conducteur suit l'axe, à allure de travail.
+        for _ in 0..<(60*60) {
+            let m = shift.machine, near = plan.nearest(m.place)!, line = plan.runs[near.run]
+            let goal = line.at(min(line.length,near.along+12)).point-m.place
+            shift.machine.steer = max(-1,min(1,atan2(simd_dot(goal,m.right),simd_dot(goal,m.way))*2))
+            shift.machine.lever = 0.7
+            shift.update(1.0/60,ground: ground)
+        }
+        print("Dameuse",Int(shift.travelled),"m en 60 s,",Int(shift.groomed),"m²,",shift.marks.count,"repères")
+        precondition((150...400).contains(shift.travelled) && shift.groomed > shift.travelled*4 && shift.groomed < shift.travelled*7.5)
+        let behind = shift.machine.comb-shift.machine.way*6
+        precondition(shift.field.value(behind) > 0.99 && abs(ground.surface(behind,shift.field)-ground.bench(behind,plan.nearest(behind))-GroomGround.packed) < 0.001)
+        // La sauvegarde rend la même neige et le même avancement.
+        let back = GroomShift(try JSONDecoder().decode(GroomShift.Save.self,from: JSONEncoder().encode(shift.save)))
+        precondition(back.groomed == shift.groomed && back.marks.count == shift.marks.count)
+        for m in shift.marks.dropLast(2) { precondition(back.field.value([m.x,m.z]) > 0.99) }
+    }
+    // Trop vite, la fraise ne finit pas. En montée raide, l'engin cale.
+    var fast = Groomer(place: .zero,heading: 0); fast.speed = 7
+    precondition(fast.quality < 0.6 && Groomer.limit(grade: 0.6,lever: 1,tiller: true) < 2.2 && Groomer.limit(grade: 0,lever: 0.7,tiller: true) < Groomer.best)
+    // Un arbre arrête l'engin sans le traverser.
+    let ground = GroomGround(plan,.powder)
+    var m = Groomer(place: run.at(60).point,heading: 0); m.lever = 1
+    let tree = m.place+m.way*12
+    for _ in 0..<600 { m.update(1.0/60,ground: ground,obstacles: [[tree.x,tree.y,0.5]]); precondition(simd_distance(m.place,tree) > 3) }
+    print("OK dameuse : plan, neige, damage, sauvegarde et obstacles")
+}

@@ -62,7 +62,7 @@ import os
     }
 
     func stop() {
-        mix.withLock { $0.wind = 0; $0.glide = 0; $0.carve = 0; $0.scrape = 0 }
+        mix.withLock { $0.wind = 0; $0.glide = 0; $0.carve = 0; $0.scrape = 0; $0.motor = 0; $0.strain = 0 }
         player.pause()
         engine.pause()
     }
@@ -76,6 +76,11 @@ import os
             $0.carve = snow*Float(min(1,max(0,carve)))*(0.3+0.7*pace)
             $0.scrape = snow*Float(min(1,max(0,brake)))*(0.35+0.65*pace)
         }
+    }
+
+    /// Dameuse : moteur, et fraise qui râpe la neige.
+    func drive(rpm: Double, strain: Double, work: Double) {
+        mix.withLock { $0.motor = Float(rpm); $0.strain = Float(strain); $0.scrape = Float(work); $0.wind = 0.04 }
     }
 
     func chime(_ frequency: Float) { mix.withLock { $0.tone = frequency; $0.chimes += 1 } }

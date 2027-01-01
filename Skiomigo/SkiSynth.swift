@@ -95,6 +95,8 @@ struct SnowVoice {
         var tone: Float = 0, chimes = 0
         var thud: Float = 0, thuds = 0
         var falls = 0
+        // Dameuse : régime et charge du moteur.
+        var motor: Float = 0, strain: Float = 0
     }
     /// Filtre passe-bande à variables d'état.
     private struct Band {
@@ -113,6 +115,7 @@ struct SnowVoice {
     private var grain: Float = 0, grit: Float = 0
     private var phase: Float = 0, chime: Float = 0, chimes = 0
     private var boom: Float = 0, boomPhase: Float = 0, thuds = 0
+    private var crank: Float = 0
     private var tumble: Float = 0, falls = 0, knock: Float = 0
 
     init(rate: Float) { self.rate = rate }
@@ -161,7 +164,19 @@ struct SnowVoice {
         if phase > 1 { phase -= 1 }
         chime *= 0.99985
         let signal = sin(2*Float.pi*phase)*chime
-        let sum = wind+glide+carve+scrape+hit+signal
+        var diesel: Float = 0
+        smooth.motor += (mix.motor-smooth.motor)*0.00009
+        smooth.strain += (mix.strain-smooth.strain)*0.00015
+        if smooth.motor > 0.001 {
+            // Six cylindres : grondement grave, plus dur quand le moteur peine.
+            crank += (21+34*smooth.motor)/rate
+            // Deux tours : les harmoniques en 1,5 restent continues.
+            if crank > 2 { crank -= 2 }
+            let a = 2*Float.pi*crank
+            let pulse = sin(a*3)+0.55*sin(a*6+0.7)+0.35*sin(a*1.5)+0.28*sin(a*9+1.9)+0.16*sin(a*12)
+            diesel = pulse*(0.055+0.075*smooth.strain)*(0.9+0.1*n)
+        }
+        let sum = wind+glide+carve+scrape+hit+signal+diesel
         // Écrêtage doux.
         return sum/(1+abs(sum)*0.45)
     }

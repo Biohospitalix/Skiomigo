@@ -1,6 +1,34 @@
 {
   "sourceLanguage": "fr",
   "strings": {
+    "%@ est prête !": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist fertig!"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is ready!"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è pronta!"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is klaar!"
+          }
+        }
+      }
+    },
     "%@ m de dénivelé": {
       "localizations": {
         "de": {
@@ -305,6 +333,118 @@
           "stringUnit": {
             "state": "translated",
             "value": "30–60 seconden · Tot 16 momenten verspreid over je dag"
+          }
+        }
+      }
+    },
+    "55 cm de neige fraîche sur tout le domaine.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "55 cm Neuschnee im ganzen Skigebiet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "55 cm of fresh snow all over the resort."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "55 cm di neve fresca su tutto il comprensorio."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "55 cm verse sneeuw in het hele skigebied."
+          }
+        }
+      }
+    },
+    "AR": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "R"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "R"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "R"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A"
+          }
+        }
+      }
+    },
+    "AV": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V"
+          }
+        }
+      }
+    },
+    "Abaissée": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Down"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbassata"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omlaag"
           }
         }
       }
@@ -977,6 +1117,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple Gezondheid"
+          }
+        }
+      }
+    },
+    "Après la chute de neige": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Schneefall"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After the snowfall"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo la nevicata"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na de sneeuwval"
           }
         }
       }
@@ -1709,6 +1877,34 @@
         }
       }
     },
+    "Avance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrhebel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Throttle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanzamento"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gas"
+          }
+        }
+      }
+    },
     "Avec reportage RM.net": {
       "localizations": {
         "de": {
@@ -2349,6 +2545,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Community"
+          }
+        }
+      }
+    },
+    "Conduire la dameuse": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pistenraupe fahren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drive the snow groomer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guida il gatto delle nevi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestuur de pistenbully"
           }
         }
       }
@@ -4425,6 +4649,34 @@
         }
       }
     },
+    "Fin de journée": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende des Skitags"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End of the day"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine giornata"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einde van de dag"
+          }
+        }
+      }
+    },
     "Fin de journée à partir de": {
       "localizations": {
         "de": {
@@ -4505,6 +4757,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Achtergrond"
+          }
+        }
+      }
+    },
+    "Fraise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fräse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiller"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresa"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frees"
           }
         }
       }
@@ -5069,6 +5349,62 @@
         }
       }
     },
+    "Hors piste": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abseits der Piste"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off piste"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuoripista"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buiten de piste"
+          }
+        }
+      }
+    },
+    "Hors piste : rien ne compte ici": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abseits der Piste: Hier zählt nichts"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off piste: nothing counts here"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuoripista: qui non conta nulla"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buiten de piste: dit telt niet mee"
+          }
+        }
+      }
+    },
     "Impulsion": {
       "localizations": {
         "de": {
@@ -5569,6 +5905,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oudste eerst"
+          }
+        }
+      }
+    },
+    "Les skieurs ont creusé des bosses partout.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skifahrer haben überall Buckel hinterlassen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiers have carved moguls everywhere."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli sciatori hanno scavato gobbe ovunque."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiërs hebben overal buckels gemaakt."
           }
         }
       }
@@ -6721,6 +7085,34 @@
         }
       }
     },
+    "Pas de piste à damer ici.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier gibt es keine Piste zu präparieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No runs to groom here."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna pista da battere qui."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier zijn geen pistes om te prepareren."
+          }
+        }
+      }
+    },
     "Passer": {
       "localizations": {
         "de": {
@@ -7137,6 +7529,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Naamloze piste"
+          }
+        }
+      }
+    },
+    "Piste terminée !": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piste fertig!"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run finished!"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pista completata!"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piste klaar!"
           }
         }
       }
@@ -7701,6 +8121,34 @@
         }
       }
     },
+    "Préparation de la dameuse": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pistenraupe wird vorbereitet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing the groomer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparazione del gatto delle nevi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pistenbully wordt klaargemaakt"
+          }
+        }
+      }
+    },
     "Prêt": {
       "localizations": {
         "de": {
@@ -7925,6 +8373,90 @@
         }
       }
     },
+    "Recommencer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu beginnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricomincia"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnieuw beginnen"
+          }
+        }
+      }
+    },
+    "Recommencer le domaine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skigebiet neu beginnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset the resort"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricomincia il comprensorio"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skigebied opnieuw beginnen"
+          }
+        }
+      }
+    },
+    "Recommencer le domaine ?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skigebiet neu beginnen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset the resort?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricominciare il comprensorio?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skigebied opnieuw beginnen?"
+          }
+        }
+      }
+    },
     "Record": {
       "localizations": {
         "de": {
@@ -7981,6 +8513,34 @@
         }
       }
     },
+    "Rejoindre une piste": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu einer Piste"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to a run"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raggiungi una pista"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga naar een piste"
+          }
+        }
+      }
+    },
     "Rejouer": {
       "localizations": {
         "de": {
@@ -8033,6 +8593,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Speel mijn afdalingen"
+          }
+        }
+      }
+    },
+    "Relevée": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sollevata"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omhoog"
           }
         }
       }
@@ -10445,6 +11033,34 @@
         }
       }
     },
+    "Toute la neige damée ici redevient intacte.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der gesamte präparierte Schnee wird wieder unberührt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All the snow you groomed here will be ungroomed again."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutta la neve battuta qui tornerà intatta."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle geprepareerde sneeuw wordt weer onaangeroerd."
+          }
+        }
+      }
+    },
     "Toutes les saisons": {
       "localizations": {
         "de": {
@@ -10665,6 +11281,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Traject %lld"
+          }
+        }
+      }
+    },
+    "Trop raide : les chenilles patinent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu steil: Die Ketten rutschen durch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too steep: the tracks are slipping"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Troppo ripido: i cingoli slittano"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te steil: de rupsen slippen"
+          }
+        }
+      }
+    },
+    "Trop vite : la neige reste grossière": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu schnell: Der Schnee bleibt grob"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too fast: the snow stays rough"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Troppo veloce: la neve resta grezza"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te snel: de sneeuw blijft ruw"
           }
         }
       }

@@ -19,6 +19,7 @@ struct CoursePicker: View {
     @State private var entries: [SkiCatalogue.Entry]?
     @State private var main = [SkiCatalogue.Entry]()
     @State private var game: SkiGameDay?
+    @State private var job: GroomJob?
 
     var body: some View {
         NavigationStack {
@@ -72,6 +73,7 @@ struct CoursePicker: View {
                 if !Task.isCancelled { main = rows.1; entries = rows.0 }
             }
             .fullScreenCover(item: $game) { SkiGameView(day: $0) }
+            .fullScreenCover(item: $job) { GroomView(job: $0) }
         }
     }
 
@@ -112,6 +114,23 @@ struct CoursePicker: View {
                     Button(action: showStations) { GameBanner(station: r.name, switching: true) }
                         .buttonStyle(.plain).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 }
+            }
+            if search.isEmpty && level == nil {
+                Section {
+                    ForEach(GroomScene.allCases, id: \.self) { scene in
+                        Button { job = GroomJob(resort: r, map: pistes.map(for: r), scene: scene) } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: scene.symbol).font(.title3).frame(width: 30).foregroundStyle(Theme.accent)
+                                VStack(alignment: .leading) {
+                                    Text(scene.title).font(.headline)
+                                    Text(scene.detail).font(.subheadline).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "play.fill").font(.subheadline.bold()).frame(width: 39, height: 39).foregroundStyle(Alpine.ink).background(Alpine.lime, in: .circle)
+                            }.frame(minHeight: 52).contentShape(Rectangle())
+                        }.buttonStyle(.plain)
+                    }
+                } header: { Text("Conduire la dameuse") }
             }
             Section {
                 ScrollView(.horizontal) {
