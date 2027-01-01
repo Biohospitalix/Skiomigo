@@ -50,6 +50,7 @@ struct HistoryView: View {
         summaryRevision = revision
     }
     @State private var replay: DayTrack?
+    @State private var reliving: DayTrack?
     private let export = VideoExport.shared
     @State private var lastVideo = false
     @State private var sharing: DayTrack?
@@ -173,6 +174,14 @@ struct HistoryView: View {
                 } label: {
                     Image(systemName: "video.fill").frame(width: 48, height: 44).background(.white.opacity(0.16), in: .rect(cornerRadius: 13))
                 }.accessibilityLabel("Partager une vidéo")
+                Button {
+                    targetResort = resort(item)
+                    let track = DayTrack(day: item.startDate, sessions: store.day(item.startDate))
+                    guard track.points.count > 1 else { store.issue = String(localized: "Lecture impossible"); return }
+                    reliving = track
+                } label: {
+                    Image(systemName: "figure.skiing.downhill").frame(width: 48, height: 44).background(.white.opacity(0.16), in: .rect(cornerRadius: 13))
+                }.accessibilityLabel("Revivre une descente en 3D")
             }.buttonStyle(.plain)
         }
         .padding(18).foregroundStyle(Alpine.ivory)
@@ -252,6 +261,9 @@ struct HistoryView: View {
             .sheet(isPresented: Binding(get: { sharing != nil }, set: { if !$0 { sharing = nil } })) {
                 if let sharing { ShareVideoView(track: sharing, resort: targetResort, photos: PhotoLibrary.photos(during: sharing)) }
             }
+            .sheet(isPresented: Binding(get: { reliving != nil }, set: { if !$0 { reliving = nil } })) {
+                if let reliving { RelivePicker(track: reliving, resort: targetResort) }
+            }
             .alert("Supprimer cette sortie ?", isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }), presenting: toDelete) { session in
                 Button("Supprimer", role: .destructive) { store.delete(session) }
                 Button("Annuler", role: .cancel) {}
@@ -312,6 +324,7 @@ struct SessionView: View {
     @State private var gpx: URL?
     @State private var photos: [DayPhoto] = []
     @State private var replay: DayTrack?
+    @State private var reliving: DayTrack?
     @State private var sharing = false
     @AppStorage("defaultResort") private var defaultID = ""
 
@@ -356,6 +369,12 @@ struct SessionView: View {
                 .buttonStyle(.bordered)
                 .disabled(session.points.count < 2)
                 if !session.runs.isEmpty {
+                    Button {
+                        reliving = DayTrack(day: session.startDate, sessions: store.day(session.startDate))
+                    } label: {
+                        Label("Revivre une descente en 3D", systemImage: "figure.skiing.downhill")
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                    }.buttonStyle(.bordered)
                     Button {
                         let day = DayTrack(day: session.startDate, sessions: store.day(session.startDate))
                         game = SkiGameDay(points: day.points, segments: day.segments)
@@ -423,6 +442,9 @@ struct SessionView: View {
         .fullScreenCover(item: $game) { SkiGameView(day: $0) }
         .sheet(isPresented: Binding(get: { gpx != nil }, set: { if !$0 { gpx = nil } })) {
             if let gpx { GPXSheet(file: gpx) }
+        }
+        .sheet(isPresented: Binding(get: { reliving != nil }, set: { if !$0 { reliving = nil } })) {
+            if let reliving { RelivePicker(track: reliving, resort: resort) }
         }
         .sheet(isPresented: $sharing) {
             ShareVideoView(track: DayTrack(day: session.startDate, sessions: store.day(session.startDate)), resort: resort, photos: photos)

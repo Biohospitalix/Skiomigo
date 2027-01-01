@@ -1010,3 +1010,66 @@ do {
     for _ in 0..<600 { m.update(1.0/60,ground: ground,obstacles: [[tree.x,tree.y,0.5]]); precondition(simd_distance(m.place,tree) > 3) }
     print("OK dameuse : plan, neige, damage, sauvegarde et obstacles")
 }
+
+// Revivre une descente : la trace GPS suivie en temps réel, sur la piste du plan.
+do {
+    let map = try JSONDecoder().decode(ResortMap.self,from: Data(contentsOf: URL(fileURLWithPath: "Skiomigo/Pistes/resort-775634f8f5f5b072.json")))
+    let line = map.runs.filter { $0.n == "Edelweiss" }.max { $0.c.count < $1.c.count }!.coordinates
+    // Skieur fictif : 12 m/s environ, virages de 5 m de large, GPS à 3 m près, et une pause.
+    let east = 111320*cos(line[0].latitude * .pi/180), start = Date(timeIntervalSince1970: 1_770_000_000)
+    var points = [TrackPoint](), truth = [SIMD2<Double>](), clock = 0.0, seed: UInt64 = 7
+    func noise() -> Double { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Double(seed >> 40)/Double(1 << 24)*2-1 }
+    var at = 0, done = 0.0, walked = 0.0, paused = 0
+    while at < line.count-1 {
+        let a = line[at], b = line[at+1], dx = (b.longitude-a.longitude)*east, dy = (b.latitude-a.latitude)*110540, span = hypot(dx,dy)
+        if done > span { done -= span; at += 1; continue }
+        let way = SIMD2(dx,dy)/span, swing = 5*sin(walked*0.075)
+        let p = SIMD2((a.longitude-line[0].longitude)*east,(a.latitude-line[0].latitude)*110540)+way*done+SIMD2(way.y,-way.x)*swing
+        let resting = walked > 400 && paused < 20
+        let speed = resting ? 0 : 12+3*sin(walked/120)
+        truth.append(p)
+        points.append(TrackPoint(time: start.addingTimeInterval(clock),lat: line[0].latitude+(p.y+noise()*2.5)/110540,
+                                 lon: line[0].longitude+(p.x+noise()*2.5)/east,alt: 2000,speed: speed))
+        clock += 1
+        if resting { paused += 1 } else { done += speed; walked += speed }
+    }
+    let run = Segment(kind: .run,start: 0,end: points.count-1,duration: clock,movingTime: clock,distance: walked,vertical: 300,maxSpeed: 15)
+    let began = Date()
+    let relive = SkiRelive(points: points,run: run,map: map)!
+    let cost = Date().timeIntervalSince(began)
+    precondition(relive.title == "Edelweiss" && relive.course.difficulty == .intermediate && relive.course.gates.isEmpty)
+    precondition(relive.duration < clock-15 && relive.duration > clock-22,"\(relive.duration) \(clock)")
+    precondition(abs(relive.course.length-walked) < walked*0.05,"\(relive.course.length) \(walked)")
+    var gaps = [Double](), previous = relive.state(at: 0), widest = 0.0, jerk = 0.0
+    for k in 1...Int(relive.duration*30) {
+        let s = relive.state(at: Double(k)/30)
+        precondition(s.distance >= previous.distance && abs(s.lane) < 0.93 && s.date >= previous.date)
+        // Le déplacement à l'écran suit la vitesse enregistrée, même à l'arrêt brutal de cet essai.
+        jerk = max(jerk,(s.distance-previous.distance)*30-s.speed)
+        precondition(abs(s.lane-previous.lane) < 0.05)
+        widest = max(widest,abs(s.lane))
+        let i = s.date.timeIntervalSince(start)
+        if i+1 < Double(truth.count) {
+            let real = truth[Int(i)]+(truth[Int(i)+1]-truth[Int(i)])*(i-floor(i))
+            let a = relive.course.point(at: s.distance-3), b = relive.course.point(at: s.distance+3), c = relive.course.point(at: s.distance)
+            let way = SIMD2(b.east-a.east,b.north-a.north), long = max(0.1,hypot(way.x,way.y)), right = SIMD2(way.y,-way.x)/long
+            let origin = SIMD2((points[0].lon-line[0].longitude)*east,(points[0].lat-line[0].latitude)*110540)
+            let here = origin+SIMD2(c.east,c.north)+right*s.lane*9
+            gaps.append(hypot(here.x-real.x,here.y-real.y))
+        }
+        previous = s
+    }
+    gaps.sort()
+    print("Revivre : écart médian",gaps[gaps.count/2],"m, 95 %",gaps[gaps.count*95/100],"m, à-coup",jerk,"m/s, virages",widest*9,"m, calcul",cost,"s")
+    precondition(gaps[gaps.count/2] < 3 && gaps[gaps.count*95/100] < 5 && jerk < 7 && widest*9 > 3 && previous.distance > relive.course.length*0.97)
+    let quick = relive.highlight(6)
+    precondition(quick >= 0 && quick+6 <= relive.duration+0.01 && relive.state(at: quick+3).speed > 13)
+    // Trous, trace trop courte et piste inconnue.
+    precondition(SkiRelive(points: Array(points.prefix(5)),run: Segment(kind: .run,start: 0,end: 4,duration: 4,movingTime: 4,distance: 40,vertical: 9,maxSpeed: 12),map: map) == nil)
+    precondition(SkiRelive(points: points,run: run,map: nil)?.title == "")
+    let holed = Array(points[..<30])+Array(points[90...])
+    let rest = SkiRelive(points: holed,run: Segment(kind: .run,start: 0,end: holed.count-1,duration: clock,movingTime: clock,distance: walked,vertical: 300,maxSpeed: 15),map: map)
+    // Les 30 premiers relevés forment la plus longue partie continue.
+    precondition(rest.map { abs($0.duration-29) < 0.5 } == true)
+    print("OK revivre : vitesse, trajectoire, arrêts et trous")
+}

@@ -17,6 +17,7 @@ struct ReplayView: View {
     @State private var follow = true
     @State private var piste: String?
     @State private var opened: DayPhoto?
+    @State private var relive: ReliveJob?
     @AppStorage("replaySkipPauses") private var skipPauses = true
     @AppStorage("replay3D") private var threeD = true
     @AppStorage("mapSnow") private var snow = true
@@ -82,6 +83,7 @@ struct ReplayView: View {
                     }
                 }
                 .sheet(item: $opened) { PhotoViewer(photos: photos, current: $0.id) }
+                .fullScreenCover(item: $relive) { ReliveView(job: $0) }
                 .onAppear { time = start }
                 .task(id: playing) {
                     var last = Date()
@@ -127,7 +129,16 @@ struct ReplayView: View {
             HStack {
                 Text(point.time, format: .dateTime.hour().minute()).font(.headline)
                 Spacer()
-                if !isRun {
+                if isRun, let segment {
+                    Button {
+                        playing = false
+                        relive = ReliveJob(track: track, segment: segment, resort: resort)
+                    } label: {
+                        Label("Revivre en 3D", systemImage: "figure.skiing.downhill").font(.subheadline.bold())
+                            .padding(.horizontal, 12).frame(minHeight: 36).foregroundStyle(Alpine.ink).background(Alpine.lime, in: .capsule)
+                    }.buttonStyle(.plain)
+                    Spacer()
+                } else {
                     Label("×\(Int(rate))", systemImage: "forward.fill").foregroundStyle(.secondary)
                     Spacer()
                 }

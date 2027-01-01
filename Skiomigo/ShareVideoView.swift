@@ -23,6 +23,25 @@ struct ShareVideoView: View {
     private let export = VideoExport.shared
     @State private var showingExport = false
     @State private var error: String?
+    /// Descentes rejouées en 3D dans le résumé. Nil : choix automatique.
+    @AppStorage("storyRelive") private var reliving = true
+    @State private var picks: Set<Int>?
+    @AppStorage("game.avatar") private var avatar = SkiStyle.alpine
+    @AppStorage("game.sky") private var sky = SkiSky.clear
+    @Environment(PisteStore.self) private var pistes
+
+    private var runs: [Segment] { track.segments.filter { $0.kind == .run } }
+    /// La plus rapide, puis celle au plus grand dénivelé.
+    private var suggested: Set<Int> {
+        let fastest = runs.max { $0.maxSpeed < $1.maxSpeed }
+        let longest = runs.filter { $0.id != fastest?.id }.max { $0.vertical < $1.vertical }
+        return Set([fastest, longest].compactMap { $0?.id })
+    }
+    private var relived: [Segment] {
+        guard reliving, kind == .summary else { return [] }
+        let chosen = picks ?? suggested
+        return runs.filter { chosen.contains($0.id) }
+    }
 
     private var library: [DayPhoto] { discovered.isEmpty ? photos : discovered }
     private var all: [DayPhoto] { library + extra }
@@ -70,6 +89,9 @@ struct ShareVideoView: View {
             .sheet(isPresented: $annotating) { AnnotationEditor(annotations: $annotations, first: media.first) }
             .onAppear {
                 if single == nil { single = videos.first?.id }
+                #if DEBUG
+                if UserDefaults.standard.bool(forKey: "demo"), UserDefaults.standard.bool(forKey: "previewFilm") { create() }
+                #endif
             }
             .onChange(of: export.hasActivity, initial: true) {
                 if !export.hasActivity { showingExport = false }
@@ -150,6 +172,8 @@ struct ShareVideoView: View {
             }
         }
 
+        if kind == .summary && !runs.isEmpty { relives }
+
         Button {
             annotating = true
         } label: {
@@ -165,6 +189,33 @@ struct ShareVideoView: View {
         }
         .buttonStyle(.borderedProminent)
         .disabled(track.points.count < 2 || media.count > 16 || (kind == .single && media.isEmpty))
+    }
+
+    private var relives: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle(isOn: $reliving) { Label("Descentes en 3D", systemImage: "figure.skiing.downhill").font(.headline) }
+            if reliving {
+                Text("Le meilleur moment de chaque descente choisie, rejoué dans le décor du jeu. Trois au maximum. Gardez Skiomigo ouvert pendant leur création.").font(.footnote)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(Array(runs.enumerated()), id: \.element.id) { number, run in
+                            let on = (picks ?? suggested).contains(run.id)
+                            Button {
+                                var next = picks ?? suggested
+                                if next.remove(run.id) == nil, next.count < 3 { next.insert(run.id) }
+                                picks = next
+                            } label: {
+                                VStack {
+                                    Text("Descente \(number + 1)").font(.subheadline.bold())
+                                    Text(verbatim: "\(Format.speed(run.maxSpeed)) km/h").font(.caption).monospacedDigit()
+                                }.padding(.horizontal, 12).frame(minHeight: 48)
+                                    .foregroundStyle(on ? Alpine.ink : Color.primary).background(on ? Alpine.lime : Theme.snow, in: .rect(cornerRadius: 12))
+                            }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+                        }
+                    }
+                }
+            }
+        }.padding().background(Theme.card, in: RoundedRectangle(cornerRadius: 20))
     }
 
     private func coverPicker(_ current: DayPhoto) -> some View {
@@ -249,7 +300,8 @@ struct ShareVideoView: View {
     private func create() {
         let hero = cover?.asset
         let clips = media.filter { !automatic || kind != .summary || $0.id != hero?.localIdentifier }
-        let maker = StoryVideo(kind: kind, track: track, media: clips, resortName: resort?.name, annotations: annotations, cover: hero)
+        let maker = StoryVideo(kind: kind, track: track, media: clips, resortName: resort?.name, annotations: annotations, cover: hero,
+                               relives: relived.map { ReliveFilm.Clip(segment: $0, map: resort.map { pistes.map(for: $0) }, style: avatar, sky: sky, seconds: relived.count > 1 ? 6 : 8) })
         error = nil
         if export.saved { export.clear() }
         showingExport = true

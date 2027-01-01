@@ -1457,6 +1457,34 @@
         }
       }
     },
+    "Aucune descente": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Abfahrten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No runs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna discesa"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen afdalingen"
+          }
+        }
+      }
+    },
     "Aucune photo ni vidéo prise pendant vos heures de ski.": {
       "localizations": {
         "de": {
@@ -2237,6 +2265,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Besneeuwde kaart"
+          }
+        }
+      }
+    },
+    "Cette descente ne peut pas être revécue": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Abfahrt lässt sich nicht wiedergeben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This run can’t be relived"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa discesa non può essere rivissuta"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze afdaling kan niet worden herbeleefd"
           }
         }
       }
@@ -3165,6 +3221,34 @@
         }
       }
     },
+    "Descente entière": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganze Abfahrt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entire run"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discesa intera"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hele afdaling"
+          }
+        }
+      }
+    },
     "Descente la plus rapide": {
       "localizations": {
         "de": {
@@ -3301,6 +3385,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afdalingen: %lld"
+          }
+        }
+      }
+    },
+    "Descentes en 3D": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abfahrten in 3D"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs in 3D"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discese in 3D"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afdalingen in 3D"
           }
         }
       }
@@ -4593,6 +4705,34 @@
         }
       }
     },
+    "Extrait le plus rapide, 20 s": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnellste 20 Sekunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fastest 20 seconds"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I 20 secondi più veloci"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snelste 20 seconden"
+          }
+        }
+      }
+    },
     "Fermer": {
       "localizations": {
         "de": {
@@ -5009,6 +5149,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kies maximaal 16 items voor de korte video."
+          }
+        }
+      }
+    },
+    "Gardez Skiomigo ouvert pendant la création des images en 3D.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lass Skiomigo geöffnet, während die 3D-Bilder erstellt werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Skiomigo open while the 3D images are being created."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni aperto Skiomigo durante la creazione delle immagini 3D."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Houd Skiomigo open terwijl de 3D-beelden worden gemaakt."
           }
         }
       }
@@ -5797,6 +5965,34 @@
         }
       }
     },
+    "La trace GPS est trop courte ou le relief manque à cet endroit.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die GPS-Spur ist zu kurz oder hier fehlen Geländedaten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The GPS track is too short or there is no terrain data here."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La traccia GPS è troppo breve o qui manca il rilievo."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De gps-track is te kort of er zijn hier geen terreingegevens."
+          }
+        }
+      }
+    },
     "La vidéo n'a pas pu être créée. Vérifiez le réseau (fond de carte) et réessayez.": {
       "localizations": {
         "de": {
@@ -5849,6 +6045,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "De Top 10 van het spel maakt bij openen verbinding met kilomigo.com. Er wordt niets gepubliceerd zonder op Publiceren te tikken: bijnaam, score, discipline en piste. Schrijf ons om een score te laten verwijderen."
+          }
+        }
+      }
+    },
+    "Le meilleur moment de chaque descente choisie, rejoué dans le décor du jeu. Trois au maximum. Gardez Skiomigo ouvert pendant leur création.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der beste Moment jeder gewählten Abfahrt in der Landschaft des Spiels. Höchstens drei. Lass Skiomigo dabei geöffnet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The best moment of each chosen run, replayed in the game’s scenery. Three at most. Keep Skiomigo open while they are created."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il momento migliore di ogni discesa scelta, rigiocato nello scenario del gioco. Al massimo tre. Tieni aperto Skiomigo durante la creazione."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het beste moment van elke gekozen afdaling, nagespeeld in het decor van het spel. Maximaal drie. Houd Skiomigo open tijdens het maken."
           }
         }
       }
@@ -8261,6 +8485,34 @@
         }
       }
     },
+    "Préparation du décor": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Landschaft wird vorbereitet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing the scenery"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparazione dello scenario"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decor wordt voorbereid"
+          }
+        }
+      }
+    },
     "Prêt": {
       "localizations": {
         "de": {
@@ -9129,6 +9381,34 @@
         }
       }
     },
+    "Revivre en 3D": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 3D erleben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relive in 3D"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rivivi in 3D"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herbeleef in 3D"
+          }
+        }
+      }
+    },
     "Revivre ma journée": {
       "localizations": {
         "de": {
@@ -9153,6 +9433,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mijn dag herbeleven"
+          }
+        }
+      }
+    },
+    "Revivre une descente": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abfahrt noch einmal erleben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relive a run"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rivivi una discesa"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herbeleef een afdaling"
+          }
+        }
+      }
+    },
+    "Revivre une descente en 3D": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abfahrt in 3D noch einmal erleben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relive a run in 3D"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rivivi una discesa in 3D"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herbeleef een afdaling in 3D"
           }
         }
       }
@@ -9825,6 +10161,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vrij skiën"
+          }
+        }
+      }
+    },
+    "Skieur": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skifahrer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sciatore"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiër"
           }
         }
       }
@@ -12401,6 +12765,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je tekst"
+          }
+        }
+      }
+    },
+    "Votre vitesse et votre trajectoire viennent du GPS. Le décor est celui du jeu.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo und Linie stammen vom GPS. Die Landschaft ist die des Spiels."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your speed and line come from GPS. The scenery is from the game."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocità e traiettoria vengono dal GPS. Lo scenario è quello del gioco."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je snelheid en lijn komen van de gps. Het decor komt uit het spel."
           }
         }
       }

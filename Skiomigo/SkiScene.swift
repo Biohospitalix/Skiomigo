@@ -1,7 +1,43 @@
 import SwiftUI
 import SceneKit
 
+/// Vue du jeu à l'écran. Tout le dessin est dans SkiShot, partagé avec les vidéos.
 struct SkiScene: UIViewRepresentable {
+    let world: SkiWorld
+    let round: SkiRound
+    let sky: SkiSky
+    var ghost: SkiGhost?
+    // Présentation du skieur avant le départ.
+    var showcase = false
+    typealias Rig = SkiShot.Rig
+
+    private var shot: SkiShot { SkiShot(world: world,round: round,sky: sky,ghost: ghost,showcase: showcase) }
+
+    func makeCoordinator() -> Rig { Rig() }
+
+    func makeUIView(context: Context) -> SCNView {
+        let view = SCNView()
+        view.preferredFramesPerSecond = 60
+        view.antialiasingMode = .multisampling2X
+        view.contentScaleFactor = min(2,view.contentScaleFactor)
+        #if DEBUG
+        view.showsStatistics = UserDefaults.standard.bool(forKey: "previewStats")
+        #endif
+        view.scene = shot.build(context.coordinator)
+        view.pointOfView = context.coordinator.camera
+        return view
+    }
+
+    func updateUIView(_ view: SCNView, context: Context) {
+        view.isPlaying = round.playing
+        let pace = SkiClock.framesPerSecond
+        if view.preferredFramesPerSecond != pace { view.preferredFramesPerSecond = pace }
+        if let scene = view.scene { shot.update(context.coordinator,scene) }
+    }
+}
+
+/// Une image du jeu : décor, skieur, lumière et caméra.
+struct SkiShot {
     let world: SkiWorld
     let round: SkiRound
     let sky: SkiSky
@@ -34,14 +70,7 @@ struct SkiScene: UIViewRepresentable {
         var rivalPose = SkiPose()
     }
 
-    func makeCoordinator() -> Rig { Rig() }
-
-    func makeUIView(context: Context) -> SCNView {
-        let rig = context.coordinator
-        let view = SCNView()
-        view.preferredFramesPerSecond = 60
-        view.antialiasingMode = .multisampling2X
-        view.contentScaleFactor = min(2,view.contentScaleFactor)
+    func build(_ rig: Rig) -> SCNScene {
         let scene = SCNScene()
         let root = scene.rootNode
         let mountains = world.terrain.node(.white)
@@ -118,12 +147,7 @@ struct SkiScene: UIViewRepresentable {
         mount(round.avatar,on: rig,root: root)
         root.addChildNode(rig.tracks.root)
         root.addChildNode(rig.camera)
-        #if DEBUG
-        view.showsStatistics = UserDefaults.standard.bool(forKey: "previewStats")
-        #endif
-        view.scene = scene
-        view.pointOfView = rig.camera
-        return view
+        return scene
     }
 
     private func mount(_ style: SkiStyle, on rig: Rig, root: SCNNode) {
@@ -175,13 +199,10 @@ struct SkiScene: UIViewRepresentable {
         return simd_length(axis) > 0.1 ? simd_normalize(axis) : MountainPoint(0,0,-1)
     }
 
-    func updateUIView(_ view: SCNView, context: Context) {
-        let rig = context.coordinator
-        if rig.appearance != sky, let scene = view.scene {
-            sky.apply(to:scene,rig:rig)
-        }
+    func update(_ rig: Rig, _ scene: SCNScene) {
+        if rig.appearance != sky { sky.apply(to:scene,rig:rig) }
         let changed = rig.style != round.avatar
-        if changed, let root = view.scene?.rootNode { mount(round.avatar,on: rig,root: root) }
+        if changed { mount(round.avatar,on: rig,root: scene.rootNode) }
         let f = world.frame(round.distance)
         let facing = facing(round.distance)
         let delta = round.distance - (rig.lastDistance ?? round.distance)
@@ -204,9 +225,6 @@ struct SkiScene: UIViewRepresentable {
         let normal = spot.normal, right = spot.right
         // Bosse sous un skieur tombé.
         let bed = MountainPoint(0,Float(round.swell.rise),0)
-        view.isPlaying = round.playing
-        let pace = SkiClock.framesPerSecond
-        if view.preferredFramesPerSecond != pace { view.preferredFramesPerSecond = pace }
         SCNTransaction.begin()
         // Du portrait de départ à la poursuite, en un seul mouvement.
         let sweep = rig.showcase && !showcase

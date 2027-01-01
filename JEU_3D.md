@@ -209,6 +209,17 @@ Depuis « Jouer », chaque station propose de conduire une dameuse sur tout le d
 
 Code : [Groomer.swift](Skiomigo/Groomer.swift) pour les calculs, testés par la suite Recovery, [GroomStage.swift](Skiomigo/GroomStage.swift) pour la 3D et [GroomView.swift](Skiomigo/GroomView.swift) pour l’écran. Essai Debug : ajouter `-previewGroom powder` ou `bumps` aux arguments de prévisualisation. En mode démo, la partie repart de zéro.
 
+## Revivre une descente
+
+Depuis le Journal, une descente enregistrée se revoit dans le décor du jeu. Elle se choisit dans la liste de la journée ou pendant « Revivre ma journée ».
+
+- **Fidélité.** Vitesse, altitude, heure et trajectoire viennent de l’enregistrement. Rien n’est simulé. Le GPS donne environ une position par seconde : des virages plus courts que 2 à 3 secondes n’apparaissent pas, et l’app n’en invente pas.
+- **Calage.** La trace lissée est ramenée sur la piste du plan à moins de 40 m, si elle va dans le même sens. Ce que le lissage enlève est montré comme un écart à l’axe, limité à la largeur du jeu. L’altitude du sol est celle du relief. Dans l’essai automatique, avec un GPS bruité de 2,5 m, l’écart médian à la vraie trajectoire est de 1,9 m.
+- **Arrêts et trous.** Un arrêt est dix fois plus court. Un trou de plus de 30 secondes coupe la descente, et la plus longue partie est gardée.
+- **Vidéo.** Depuis la descente : l’extrait le plus rapide de 20 secondes, ou la descente entière, accélérée au-delà de 90 secondes. Dans le résumé de la journée : jusqu’à trois passages, par défaut la descente la plus rapide et celle au plus grand dénivelé. Les images en 3D sont créées en premier et attendent que l’app soit à l’écran, car iOS interdit la carte graphique en arrière-plan.
+
+Code : [SkiRelive.swift](Skiomigo/SkiRelive.swift) pour le calage, [ReliveView.swift](Skiomigo/ReliveView.swift) pour l’écran et [ReliveFilm.swift](Skiomigo/ReliveFilm.swift) pour la vidéo. Essai Debug : `-demo YES -previewRelive 0`, ou `99` pour le résumé, avec `-previewFilm YES` pour lancer la vidéo.
+
 ## Top 10 en ligne
 
 **Le service est en ligne sur Kilomigo.** La build 2.0 (20) réactive le bouton en Release. Si le service ne répond pas, l’écran indique que le tableau est indisponible et le record local est conservé.

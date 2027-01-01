@@ -12,6 +12,8 @@ struct StoryVideo {
         case summary
         /// Une seule vidéo, entière, enrichie.
         case single
+        /// Une descente rejouée dans le décor du jeu.
+        case relive
     }
 
     let kind: Kind
@@ -20,6 +22,8 @@ struct StoryVideo {
     let resortName: String?
     let annotations: StoryAnnotations
     var cover: PHAsset? = nil
+    /// Passages rejoués en 3D.
+    var relives: [ReliveFilm.Clip] = []
 
     static let size = CGSize(width: 1080, height: 1920)
     private static let fps = 30
@@ -35,6 +39,8 @@ struct StoryVideo {
         case stat(String, String, Double)
         case clip(AVAsset, CMTimeRange, Date)
         case run(Segment)
+        /// Film en 3D, heure du début et accélération.
+        case relive(AVAsset, Date, Double, Double)
         case outro
 
         var seconds: Double {
@@ -43,6 +49,7 @@ struct StoryVideo {
             case let .photo(_, _, duration), let .stat(_, _, duration): duration
             case let .clip(_, range, _): range.duration.seconds
             case .run: 6
+            case let .relive(_, _, _, duration): duration
             case .outro: 4
             }
         }
@@ -62,8 +69,9 @@ struct StoryVideo {
 
     // MARK: Montage
 
-    private func parts() async throws -> [Part] {
+    private func parts(_ films: [ReliveFilm]) async throws -> [Part] {
         var list: [Part] = []
+        if kind == .relive { return films.map { .relive($0.asset, $0.start, $0.rate, $0.seconds) } + [.outro] }
         let ordered = media.sorted { $0.date < $1.date }
         let indices = kind == .single ? Array(ordered.indices) : StoryTiming.selection(ordered.count)
         let slot = StoryTiming.slot(indices.count)
@@ -94,6 +102,16 @@ struct StoryVideo {
                 }
             } ?? list.count
             list.insert(.run(best), at: index)
+        }
+        for film in films {
+            let index = list.firstIndex { part in
+                switch part {
+                case let .photo(_, date, _), let .clip(_, _, date), let .relive(_, date, _, _): date > film.start
+                case let .run(segment): track.points[segment.start].time > film.start
+                default: false
+                }
+            } ?? list.count
+            list.insert(.relive(film.asset, film.start, film.rate, film.seconds), at: index)
         }
         let runs = track.segments.filter { $0.kind == .run }
         let beat = StoryTiming.beat(content: list.reduce(0) { $0 + $1.seconds })
@@ -175,7 +193,16 @@ struct StoryVideo {
 
     func render(progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
         let stops = StopLookup()
-        let parts = try await parts()
+        // Les images en 3D d'abord : le système interdit la carte graphique en arrière-plan.
+        var films: [ReliveFilm] = []
+        defer { for film in films { try? FileManager.default.removeItem(at: film.url) } }
+        for (index, clip) in relives.enumerated() {
+            let share = 0.6 / Double(relives.count)
+            if let film = try await ReliveFilm.make(clip, track: track, progress: { progress((Double(index) + $0) * share) }) { films.append(film) }
+        }
+        let done = relives.isEmpty ? 0 : 0.6
+        if kind == .relive && films.isEmpty { throw Failure() }
+        let parts = try await parts(films)
         try Task.checkCancellation()
         guard !parts.isEmpty, track.points.count > 1 else { throw Failure() }
         let coordinates = track.points.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
@@ -224,7 +251,7 @@ struct StoryVideo {
                   adaptor.append(buffer, withPresentationTime: CMTime(value: CMTimeValue(frame), timescale: CMTimeScale(Self.fps)))
             else { throw writer.error ?? Failure() }
             frame += 1
-            if frame % 15 == 0 { progress(min(0.95, Double(frame) / (total * Double(Self.fps)))) }
+            if frame % 15 == 0 { progress(min(0.95, done + (1 - done) * Double(frame) / (total * Double(Self.fps)))) }
         }
 
         for part in parts {
@@ -266,6 +293,14 @@ struct StoryVideo {
                     try await append { context in
                         Self.fill(context, image, zoom: 1 + 0.08 * Double(step) / Double(count))
                         overlay(context, mini, stops, date)
+                    }
+                }
+            case let .relive(asset, date, rate, seconds):
+                let range = CMTimeRange(start: .zero, duration: CMTime(seconds: seconds, preferredTimescale: 600))
+                try await frames(of: asset, in: range) { image, offset in
+                    try await append(annotated: kind == .relive) { context in
+                        Self.fill(context, image, zoom: 1)
+                        overlay(context, mini, stops, date.addingTimeInterval(offset * rate), always: true)
                     }
                 }
             case let .clip(asset, range, date):
@@ -402,7 +437,7 @@ struct StoryVideo {
 
     // MARK: Dessin
 
-    private static func draw(pool: CVPixelBufferPool, _ content: (CGContext) -> Void) -> CVPixelBuffer? {
+    static func draw(pool: CVPixelBufferPool, _ content: (CGContext) -> Void) -> CVPixelBuffer? {
         var buffer: CVPixelBuffer?
         CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer)
         guard let buffer else { return nil }
@@ -441,7 +476,7 @@ struct StoryVideo {
     }
 
     /// Vitesse et carte par-dessus l'image, « Skiomigo » en bas.
-    private func overlay(_ context: CGContext, _ mini: MiniMap, _ stops: StopLookup, _ date: Date) {
+    private func overlay(_ context: CGContext, _ mini: MiniMap, _ stops: StopLookup, _ date: Date, always: Bool = false) {
         context.saveGState()
         defer { context.restoreGState() }
         let shade = UIColor(red: 0, green: 0.11, blue: 0.07, alpha: 0.88)
@@ -455,7 +490,7 @@ struct StoryVideo {
         if let now {
             let speed = Format.speed(now.speed)
             let altitude = "\(Format.meters(now.altitude)) m"
-            if speed == Format.speed(0) {
+            if speed == Format.speed(0) && !always {
                 Self.text(altitude, size: 130, weight: .heavy, x: 60, y: 1450, centered: false, maxWidth: 480)
                 if let name = stops.name(at: now, in: track.points) {
                     Self.text(name, size: 54, weight: .bold, x: 66, y: 1610, centered: false, maxWidth: 470)
@@ -469,6 +504,12 @@ struct StoryVideo {
 
             let frame = CGRect(x: 580, y: 1410, width: 320, height: 320)
             context.saveGState()
+            if always {
+                // Plus petite et à droite, pour ne pas cacher les skis.
+                context.translateBy(x: 700, y: 1470)
+                context.scaleBy(x: 0.78, y: 0.78)
+                context.translateBy(x: -frame.minX, y: -frame.minY)
+            }
             context.addPath(CGPath(roundedRect: frame, cornerWidth: 40, cornerHeight: 40, transform: nil))
             context.clip()
             mini.image.draw(in: frame)
@@ -535,14 +576,14 @@ struct StoryVideo {
 
     private func drawOutro(_ context: CGContext, _ map: MiniMap) {
         dimmed(context, map)
-        let runs = track.segments.filter { $0.kind == .run }
+        let runs = kind == .relive ? relives.map(\.segment) : track.segments.filter { $0.kind == .run }
         let lines = [
             "\(Format.speed(runs.map(\.maxSpeed).max() ?? 0)) km/h max",
             String(localized: "\(Format.meters(runs.reduce(0) { $0 + $1.vertical })) m de dénivelé"),
             "\(Format.kilometers(runs.reduce(0) { $0 + $1.distance })) km",
             String(localized: "Descentes : \(runs.count)"),
         ]
-        for (row, line) in lines.enumerated() {
+        for (row, line) in lines.prefix(kind == .relive ? 3 : 4).enumerated() {
             Self.text(line, size: 80, weight: .heavy, x: 540, y: 640 + CGFloat(row) * 160)
         }
         Self.brand(y: 215)

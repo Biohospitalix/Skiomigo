@@ -62,6 +62,8 @@ struct RootView: View {
     #if DEBUG
     @State private var gamePreview: SkiGameDay?
     @State private var groomPreview: GroomJob?
+    @State private var relivePreview: ReliveJob?
+    @State private var storyPreview: DayTrack?
     #endif
     @Environment(PisteStore.self) private var pistes
     @AppStorage("resort") private var selectedID = ""
@@ -92,6 +94,14 @@ struct RootView: View {
                 if let entry = rows.first(where: { $0.name == name }) ?? rows.max(by: { $0.course.length < $1.course.length }) {
                     gamePreview = SkiGameDay(course: entry.course)
                 }
+            } else if UserDefaults.standard.bool(forKey: "demo"), let number = UserDefaults.standard.string(forKey: "previewRelive").flatMap(Int.init),
+                      let item = store.sessions.first(where: { $0.source == "Démo" }) {
+                // Descente revécue : -previewRelive 0. Montage de la journée : -previewRelive 99, et -previewFilm YES pour lancer la vidéo.
+                let track = DayTrack(day: item.startDate, sessions: store.day(item.startDate)), runs = track.segments.filter { $0.kind == .run }
+                if number == 99 { storyPreview = track }
+                else if runs.indices.contains(number) {
+                    relivePreview = ReliveJob(track: track, segment: runs[number], resort: pistes.resorts.first { $0.name == "Les Trois Vallées" })
+                }
             } else if UserDefaults.standard.bool(forKey: "demo"), UserDefaults.standard.bool(forKey: "previewGame"),
                let item = store.sessions.first(where: { $0.source == "Démo" }), let demo = store.detail(item.id) {
                 gamePreview = SkiGameDay(points: demo.points, segments: demo.segments)
@@ -99,6 +109,10 @@ struct RootView: View {
         }
         .fullScreenCover(item: $gamePreview) { SkiGameView(day: $0) }
         .fullScreenCover(item: $groomPreview) { GroomView(job: $0) }
+        .fullScreenCover(item: $relivePreview) { ReliveView(job: $0) }
+        .sheet(isPresented: Binding(get: { storyPreview != nil }, set: { if !$0 { storyPreview = nil } })) {
+            if let storyPreview { ShareVideoView(track: storyPreview, resort: pistes.resorts.first { $0.name == "Les Trois Vallées" }, photos: []) }
+        }
         #endif
         .onChange(of: scene) { if scene == .background { recorder.checkpoint() } }
     }

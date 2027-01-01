@@ -206,7 +206,7 @@ struct SkiCourse {
     }
     var topSpeed: Double { min(event.topSpeed,shortestInterval/1.10) }
 
-    init?(track points: [TrackPoint], name: String?, difficulty: Difficulty = .other, profiled: Bool = false, event wanted: SkiEvent = .giant, powder: Bool = false, snow chosen: SkiSnow? = nil) {
+    init?(track points: [TrackPoint], name: String?, difficulty: Difficulty = .other, profiled: Bool = false, event wanted: SkiEvent = .giant, powder: Bool = false, snow chosen: SkiSnow? = nil, kickers: Bool = true) {
         let snow = chosen ?? (powder ? .powder : .groomed)
         let event = powder || snow != .groomed ? .free : wanted
         self.event = event
@@ -313,7 +313,7 @@ struct SkiCourse {
             let amplitude = (event.amplitude+0.12*t.grade)*(1-0.31*abs(t.bend))*drive
             let offset = max(half-0.95,min(0.95-half,side*amplitude + 0.14*t.bend*drive))
             // Pas de tremplin taillé dans un champ de bosses.
-            if event == .free && (!ramps.contains(i) || snow == .moguls) { continue }
+            if event == .free && (!ramps.contains(i) || snow == .moguls || !kickers) { continue }
             let before = event == .free ? max(0,position-60) : slalom.last?.distance ?? 0
             shortest = min(shortest,position-before)
             slalom.append(Gate(distance: position, offset: offset,
@@ -826,6 +826,24 @@ struct SkiRound {
         let start = next == 0 ? 0 : course.gates[next-1].distance
         let phase = min(1,max(0,(distance-start)/((gate.jump.map { $0-4 } ?? gate.distance)-start)))
         return from+(gate.offset-from)*(0.5-0.5*cos(.pi*min(1,phase*lead)))
+    }
+
+    /// Montrer un instant enregistré au GPS. Rien n'est simulé : ni pente, ni frein,
+    /// ni saut. `turning` est l'accélération latérale, en largeurs par seconde².
+    mutating func show(_ course: SkiCourse, distance: Double, lane: Double, lateral: Double, turning: Double, speed: Double, at time: Double, playing: Bool) {
+        self.distance = min(course.length,max(0,distance))
+        self.lane = max(-0.93,min(0.93,lane))
+        lateralSpeed = lateral
+        heading = atan2(9*lateral,max(6,speed))
+        steer = max(-1,min(1,turning*0.8))
+        glide = speed
+        elapsed = time
+        // Un skieur rapide et droit se baisse un peu.
+        tuck = 0.7*max(0,min(1,(speed-14)/8))*(1-abs(steer))
+        let a = course.point(at: distance-10), b = course.point(at: distance+10)
+        grade = (a.altitude-b.altitude)/max(1,b.distance-a.distance)
+        load = 1/hypot(1,grade)
+        self.playing = playing
     }
 
     /// Conduite automatique, pour les temps de référence et les prises de vue.

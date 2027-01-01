@@ -14,6 +14,20 @@ LANGUAGES = ("en", "nl", "it", "de")
 
 # français | anglais | néerlandais | italien | allemand
 APP = """
+Revivre une descente|Relive a run|Herbeleef een afdaling|Rivivi una discesa|Abfahrt noch einmal erleben
+Revivre une descente en 3D|Relive a run in 3D|Herbeleef een afdaling in 3D|Rivivi una discesa in 3D|Abfahrt in 3D noch einmal erleben
+Revivre en 3D|Relive in 3D|Herbeleef in 3D|Rivivi in 3D|In 3D erleben
+Descentes en 3D|Runs in 3D|Afdalingen in 3D|Discese in 3D|Abfahrten in 3D
+Votre vitesse et votre trajectoire viennent du GPS. Le décor est celui du jeu.|Your speed and line come from GPS. The scenery is from the game.|Je snelheid en lijn komen van de gps. Het decor komt uit het spel.|Velocità e traiettoria vengono dal GPS. Lo scenario è quello del gioco.|Tempo und Linie stammen vom GPS. Die Landschaft ist die des Spiels.
+Aucune descente|No runs|Geen afdalingen|Nessuna discesa|Keine Abfahrten
+Cette descente ne peut pas être revécue|This run can’t be relived|Deze afdaling kan niet worden herbeleefd|Questa discesa non può essere rivissuta|Diese Abfahrt lässt sich nicht wiedergeben
+La trace GPS est trop courte ou le relief manque à cet endroit.|The GPS track is too short or there is no terrain data here.|De gps-track is te kort of er zijn hier geen terreingegevens.|La traccia GPS è troppo breve o qui manca il rilievo.|Die GPS-Spur ist zu kurz oder hier fehlen Geländedaten.
+Préparation du décor|Preparing the scenery|Decor wordt voorbereid|Preparazione dello scenario|Landschaft wird vorbereitet
+Gardez Skiomigo ouvert pendant la création des images en 3D.|Keep Skiomigo open while the 3D images are being created.|Houd Skiomigo open terwijl de 3D-beelden worden gemaakt.|Tieni aperto Skiomigo durante la creazione delle immagini 3D.|Lass Skiomigo geöffnet, während die 3D-Bilder erstellt werden.
+Extrait le plus rapide, 20 s|Fastest 20 seconds|Snelste 20 seconden|I 20 secondi più veloci|Schnellste 20 Sekunden
+Descente entière|Entire run|Hele afdaling|Discesa intera|Ganze Abfahrt
+Skieur|Skier|Skiër|Sciatore|Skifahrer
+Le meilleur moment de chaque descente choisie, rejoué dans le décor du jeu. Trois au maximum. Gardez Skiomigo ouvert pendant leur création.|The best moment of each chosen run, replayed in the game’s scenery. Three at most. Keep Skiomigo open while they are created.|Het beste moment van elke gekozen afdaling, nagespeeld in het decor van het spel. Maximaal drie. Houd Skiomigo open tijdens het maken.|Il momento migliore di ogni discesa scelta, rigiocato nello scenario del gioco. Al massimo tre. Tieni aperto Skiomigo durante la creazione.|Der beste Moment jeder gewählten Abfahrt in der Landschaft des Spiels. Höchstens drei. Lass Skiomigo dabei geöffnet.
 Damée|Groomed|Geprepareerd|Battuta|Präpariert
 Bosses|Moguls|Buckels|Gobbe|Buckel
 Passez par les creux et tournez sur les crêtes. Trop vite tout droit, les bosses vous renvoient en l’air.|Ski the troughs and turn on the crests. Too fast straight down, the moguls throw you into the air.|Ski door de geulen en draai op de toppen. Te snel rechtdoor lanceren de buckels je de lucht in.|Passa negli avvallamenti e gira sulle creste. Troppo veloce in linea retta, le gobbe ti lanciano in aria.|Fahr durch die Mulden und dreh auf den Kuppen. Zu schnell geradeaus werfen dich die Buckel in die Luft.
