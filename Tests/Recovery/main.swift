@@ -374,6 +374,23 @@ func trail(_ turn: Double) -> SkiCourse {
     return SkiCourse(track: points,name: nil,event: .free)!
 }
 let straight = trail(0)
+// Relâcher sur une ligne droite : un arrondi d'un côté ou de l'autre ne change rien.
+do {
+    let ends = [-1e-12,0,1e-12].map { hand -> Double in
+        var r = SkiRound(); r.playing = true; r.glide = 14
+        for _ in 0..<40 { r.steer = 1; r.advance(1.0/60,course: straight) }
+        for _ in 0..<60 { r.steer = hand; r.advance(1.0/60,course: straight) }
+        return r.lane
+    }
+    precondition(abs(ends[0]-ends[1]) < 1e-9 && abs(ends[2]-ends[1]) < 1e-9,"retour des skis irrégulier : \(ends)")
+    // Longer le bord tout droit : pas de frein au hasard. S'y laisser porter freine toujours.
+    let edge = [-1e-12,0,1e-12,1].map { hand -> Double in
+        var r = SkiRound(); r.playing = true; r.glide = 14; r.lane = 0.86
+        for _ in 0..<60 { r.steer = hand; r.advance(1.0/60,course: straight) }
+        return r.glide
+    }
+    precondition(abs(edge[0]-edge[1]) < 1e-9 && abs(edge[2]-edge[1]) < 1e-9 && edge[3] < edge[1]-1.5,"frein du bord irrégulier : \(edge)")
+}
 for side in [-1.0,1] {
     let bent = trail(side/120)
     var r = SkiRound(); r.playing = true; r.glide = 14

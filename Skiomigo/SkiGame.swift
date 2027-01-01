@@ -521,16 +521,21 @@ struct SkiRound {
         skid += (max(whip,pivot)-skid)*(1-exp(-9*step))
         let most = Self.widest(at: glide)+0.24*pivot*skid
         let aim = aimed(most)
-        let easing = abs(aim) < abs(heading) && aim*heading >= 0
+        // Relâcher ramène les skis en douceur. Les demander de l'autre côté les ramène
+        // plus vite, peu à peu : au repos, le signe d'un arrondi ne doit rien décider.
+        let across = aim*heading < 0 ? abs(aim) : 0
+        let delay = across > 0 || abs(aim) < abs(heading) ? 0.22-0.1*min(1,across/0.15) : 0.12
         // Dans la neige profonde, le ski pivote moins vite et la neige freine.
         let agility = feel.response*(course.powder ? 0.78 : 1)*(1+0.5*skid)
         let quickest = min(3.1*agility,grip*(1+0.6*skid)/max(4,glide))
-        let rate = max(-quickest,min(quickest,(aim-heading)*agility/(easing ? 0.22 : 0.12)))
+        let rate = max(-quickest,min(quickest,(aim-heading)*agility/delay))
         heading += step*rate
         // Le bord de la piste repousse vers l'intérieur, sans rebond.
         let room = max(0,0.93-abs(lane))/0.16
-        // La neige non damée du bord freine celui qui s'y laisse porter.
-        let soft = heading*lane > 0 ? max(0,1-room) : 0
+        // La neige non damée du bord freine celui qui s'y laisse porter, pas
+        // celui qui la longe tout droit.
+        let outward = max(abs(heading),aim*lane > 0 ? abs(aim) : 0)
+        let soft = heading*lane > 0 ? max(0,1-room)*min(1,outward/0.01) : 0
         if room < 1, heading*lane > 0 { heading = copysign(min(abs(heading),(Self.widest+0.24*skid)*room),heading) }
         lateralSpeed = glide*sin(heading)/9
         lane = max(-0.93,min(0.93,lane+lateralSpeed*step))
