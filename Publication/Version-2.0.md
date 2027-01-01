@@ -1,4 +1,4 @@
-# Skiomigo 2.0 (22) — TestFlight
+# Skiomigo 2.0 (23) — TestFlight
 
 ## Description de l’app bêta
 
@@ -18,9 +18,9 @@ Skiomigo est gratuite, sans publicité, sans compte et sans abonnement.
 
 ## Éléments à tester
 
-Nouveauté de la build 22 : un pilotage tout neuf et le vrai décor autour des pistes.
+Nouveauté de la build 23 : un pilotage tout neuf et le vrai décor autour des pistes.
 
-À l’arrêt, ouvre Jouer et choisis une station que tu connais. Le skieur ne suit plus la piste tout seul : à toi de prendre les virages. Alterne virages coupés et dérapages, prends une bosse et tente une figure. La pente, les bosses, la forêt et les maisons ressemblent-elles à la réalité ? Essaie aussi une longue descente en Autriche et dis-nous si ton iPhone chauffe.
+À l’arrêt, ouvre Jouer et choisis une station que tu connais. Les skis suivent la pente, mais à toi de prendre les vrais virages. Alterne virages coupés et dérapages, prends une bosse et tente une figure. La pente, les bosses, la forêt et les maisons ressemblent-elles à la réalité ? Essaie aussi une longue descente en Autriche et dis-nous si ton iPhone chauffe.
 
 Côté suivi GPS, démarre une sortie et vérifie le dénivelé skié et le nombre de descentes dans le Journal.
 

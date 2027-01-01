@@ -363,7 +363,7 @@ precondition(events(2600,0.28,.advanced) == SkiEvent.allCases)
 
 // Inclinaison : même roulis debout et presque à plat, référence moyenne, tremblements filtrés.
 precondition(abs(SkiTilt.roll(0.5,-0.866,0)-30) < 0.1 && abs(SkiTilt.roll(0.5,0,-0.866)-30) < 0.1)
-// Sans appui, le skieur file droit : il ne suit jamais seul un virage de piste.
+// Sans appui, les skis suivent la pente avec un léger retard : ni rail, ni éjection.
 func trail(_ turn: Double) -> SkiCourse {
     var east = 0.0, north = 0.0, angle = 0.0, points = [TrackPoint]()
     for i in 0...260 {
@@ -382,10 +382,10 @@ for side in [-1.0,1] {
     let from = r.lane
     for _ in 0..<120 { r.advance(1.0/60,course: bent) }
     print("Virage à",side > 0 ? "droite" : "gauche","sans appui : ligne",from,"→",r.lane,"cap",r.heading)
-    precondition(r.steer == 0 && r.lane*side < -0.25)
-    // Le joueur peut toujours revenir, même poussé vers l'extérieur.
+    precondition(r.steer == 0 && (-0.3 ... -0.08).contains((r.lane-from)*side))
+    // Un appui franc ramène à l'intérieur du virage.
     for _ in 0..<90 { r.steer = side; r.advance(1.0/60,course: bent) }
-    precondition(r.lane*side > -0.3 && r.heading*side > 0.3)
+    precondition(r.lane*side > 0.3 && r.heading*side > 0)
 }
 do {
     var tilt = SkiTilt(), worst = 0.0

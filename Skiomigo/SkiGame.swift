@@ -346,10 +346,13 @@ struct SkiRound {
     // Cap des skis par rapport à l'axe de la piste, en radians.
     private(set) var heading = 0.0
     /// Direction que gardent les skis sans appui, par rapport à l'axe de la
-    /// piste. Quand la piste tourne, ils continuent tout droit. La gravité les
-    /// ramène vers le bas au rythme réel, g·sin(pente)/vitesse : environ 4 s à
-    /// 50 km/h sur une rouge. Prendre le virage reste le travail du joueur.
+    /// piste. Quand la piste tourne, ils suivent la pente avec un petit retard :
+    /// environ une demi-seconde à 50 km/h sur une rouge, moins si c'est raide,
+    /// plus sur un replat. Une courbe serrée demande donc encore un appui.
     private(set) var bearing = 0.0
+    /// Le skieur laisse ses skis chercher la pente, bien plus vite qu'un objet
+    /// qui glisse (1). À 1, chaque courbe le jetait dehors. Sans retard, c'est un rail.
+    private static let fallLine = 11.0
     /// Accélération due à la courbe du tracé, en largeurs de piste par seconde².
     private var swing = 0.0
     /// Ce que la posture retire au mouvement mesuré depuis l'axe : un skieur qui
@@ -503,7 +506,7 @@ struct SkiRound {
         let brake = calling ? 0 : self.brake
         let bend = course.bend(at: distance), curve = bend*glide*cos(heading)*cosine*step
         swing = bend*glide*glide/9
-        bearing = max(-Self.widest,min(Self.widest,(bearing-curve)*exp(-step*Self.gravity*max(0,sine)/max(3,glide))))
+        bearing = max(-Self.widest,min(Self.widest,(bearing-curve)*exp(-step*Self.fallLine*Self.gravity*max(0,sine)/max(3,glide))))
         heading = max(-1.2,min(1.2,heading-curve))
         let before = heading
         // Une bosse allège les skis et un creux les charge. Bas sur les skis,
