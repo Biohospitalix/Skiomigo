@@ -1,7 +1,7 @@
 name: personal-apps-skiomigo-scores
 services:
   scores:
-    image: skiomigo-scores:1
+    image: skiomigo-scores:2
     restart: unless-stopped
     networks:
       gateway:

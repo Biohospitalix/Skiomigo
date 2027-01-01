@@ -28,7 +28,7 @@ Lancer ensuite l’app en Debug avec `-scoresURL http://localhost:8099/skiomigo/
 
 ## Exploitation sur le VPS
 
-Répertoire de déploiement initial `/opt/personal-apps/releases/skiomigo-scores-20270101-v1`. Le projet Compose `personal-apps-skiomigo-scores` utilise le réseau externe `personal-apps-gateway_default` et le volume persistant `personal-apps-skiomigo-scores_scores`. Aucun port publié sur l’hôte. L’image `skiomigo-scores:1` tourne sous UID 10001, avec 128 Mio, 0,5 CPU et 64 processus au maximum.
+Répertoire de déploiement en service `/opt/personal-apps/releases/skiomigo-scores-20270101-v2`, image `skiomigo-scores:2`, qui accepte les scores de la build 2.0 (21). Pour revenir à la précédente, lancer `sudo docker compose up -d` dans `/opt/personal-apps/releases/skiomigo-scores-20270101-v1` : la base est commune. Le projet Compose `personal-apps-skiomigo-scores` utilise le réseau externe `personal-apps-gateway_default` et le volume persistant `personal-apps-skiomigo-scores_scores`. Aucun port publié sur l’hôte. L’image tourne sous UID 10001, avec 128 Mio, 0,5 CPU et 64 processus au maximum.
 
 Dans le bloc `kilomigo.com` de la passerelle, avant le proxy général, seule cette route est ajoutée.
 

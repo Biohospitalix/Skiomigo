@@ -24,6 +24,6 @@ Nouveauté de la build 21 : un pilotage tout neuf et le vrai décor autour des p
 
 Côté suivi GPS, démarre une sortie et vérifie le dénivelé skié et le nombre de descentes dans le Journal.
 
-Les records repartent de zéro, car le pilotage et certains départs ont changé. La publication des scores au Top 10 peut être momentanément indisponible. Tes records restent sur ton iPhone.
+Les records repartent de zéro, car le pilotage et certains départs ont changé. Après un géant, touche Top 10 et vérifie le classement. Pour publier ton score, choisis un pseudo sans ton vrai nom.
 
 En cas de souci, indique dans TestFlight ton modèle d’iPhone, la piste et l’épreuve, sans joindre de données de santé ni de coordonnées GPS.
