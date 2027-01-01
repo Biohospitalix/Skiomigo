@@ -13,6 +13,8 @@ struct SkiWorld {
     struct Mesh {
         var positions = [SCNVector3]()
         var uv = [CGPoint]()
+        // Nature du sol par sommet : forêt, sol nu, eau. Vide pour les autres volumes.
+        var ground = [SIMD4<Float>]()
         var normals = [SCNVector3]()
         mutating func triangle(_ a: MountainPoint, _ b: MountainPoint, _ c: MountainPoint) {
             let raw = simd_cross(b-a,c-a)
@@ -86,6 +88,11 @@ struct SkiWorld {
                                              primitiveCount: positions.count/3, bytesPerIndex: 0)
             var sources: [SCNGeometrySource] = [.init(vertices: positions), .init(normals: normals)]
             if uv.count == positions.count { sources.append(.init(textureCoordinates: uv)) }
+            if ground.count == positions.count {
+                sources.append(SCNGeometrySource(data: ground.withUnsafeBytes { Data($0) },semantic: .color,vectorCount: ground.count,
+                                                 usesFloatComponents: true,componentsPerVector: 4,bytesPerComponent: 4,
+                                                 dataOffset: 0,dataStride: MemoryLayout<SIMD4<Float>>.stride))
+            }
             let geometry = SCNGeometry(sources: sources, elements: [element])
             let material = SCNMaterial()
             material.diffuse.contents = color
@@ -96,8 +103,9 @@ struct SkiWorld {
         }
     }
 
-    let saintSorlin: Bool
     let powder: Bool
+    /// Teinte des parois selon le massif.
+    let rock: MountainPoint
     var finishDark = Mesh(), raceWhite = Mesh()
     var timber = Mesh(), roofs = Mesh(), windows = Mesh(), eaves = Mesh()
     let frames: [Frame]
@@ -138,9 +146,8 @@ struct SkiWorld {
         guard course.length > 35, let base = dem.height(first.east,-first.north),
               abs(base-first.altitude) < 180 else { return nil }
         let startPoint = course.track[0]
-        let village = abs(startPoint.lat-45.226) < 0.032 && abs(startPoint.lon-6.222) < 0.047
-        saintSorlin = village
         powder = course.powder
+        rock = Self.rock(startPoint.lat,startPoint.lon)
         length = course.length
         let centers = dem.pisteCenters(course,base: base)
         let count = centers.count-1
@@ -201,14 +208,11 @@ struct SkiWorld {
             let lo = values.min()! - 160, hi = values.max()! + 160
             let step = max(8,(hi-lo)/280)
             var grid = Array(stride(from: lo, through: hi, by: step))
-            // Davantage de sommets sur les crêtes à moyenne distance.
-            for i in 1...116 {
+            // Jusqu'à 520 m du tracé. Au-delà, voir panorama.
+            for i in 1...24 {
                 let d = Float(i*i)*0.625
                 grid.append(lo-d)
                 grid.append(hi+d)
-            }
-            if village {
-                for i in 1...76 { grid.append(hi+8410+Float(i)*165) }
             }
             return grid.sorted()
         }
@@ -281,7 +285,13 @@ struct SkiWorld {
         real.sort { $0.away < $1.away }
         for (b,_) in real.prefix(900) {
             guard let i = xx.firstIndex(where: { $0 >= b.east }),
-                  let j = zz.firstIndex(where: { $0 >= b.south }), i > 0, j > 0 else { continue }
+                  let j = zz.firstIndex(where: { $0 >= b.south }), i > 0, j > 0 else {
+                // Au-delà de la grille fine, posé sur le panorama.
+                if let y = dem.height(Double(b.east),Double(b.south)) {
+                    chalet([b.east,Float(y-base)-0.5,b.south],[b.length,b.width,b.turn],b.height > 0 ? b.height : min(8,4+b.width*0.25))
+                }
+                continue
+            }
             buildings[j*xx.count+i,default: []].append([b.east,Float(sizes.count),b.south])
             sizes.append([b.length,b.width,b.turn])
             heights.append(b.height > 0 ? b.height : min(8,4+b.width*0.25))
@@ -309,11 +319,17 @@ struct SkiWorld {
         let thinning = min(1,3000/max(1,Float(groves)*0.48))
         func wooded(_ p: MountainPoint, _ a: MountainPoint, _ b: MountainPoint) -> Bool {
             if dem.surveyed(Double(p.x),Double(p.z)) { return dem.forest(Double(p.x),Double(p.z)) }
+            if let land = dem.land(Double(p.x),Double(p.z)) { return trees < 3400 && land[0] > 0.5 }
             guard course.profiled, trees < 3400, p.y+Float(base) < treeLine+65*sin(p.x*0.017),
                   abs(p.y-a.y) < (p.z-a.z)*0.82, abs(p.y-b.y) < (p.x-b.x)*0.82 else { return false }
             let grove = sin(0.041*p.x+0.013*p.z) + cos(0.019*p.x-0.037*p.z)
             return grove+0.66*sin(0.083*p.z+0.091*p.x) > -0.19
         }
+        // Nature du sol par sommet du relief. Dans les vallées basses, la neige ne
+        // tient plus, toujours bien en dessous de la piste.
+        var soil = [MountainPoint: SIMD4<Float>]()
+        soil.reserveCapacity(300_000)
+        let lowland = Float(min(900,course.vertices.map(\.altitude).min()!-200)*max(0,min(1,(58-startPoint.lat)/8))-base)
         let cell = max(8,max(xs.max()!-xs.min()!,zs.max()!-zs.min()!)/280)
         for (j,z) in zz.enumerated() {
             if Task.isCancelled { return nil }
@@ -325,6 +341,9 @@ struct SkiWorld {
                 let sink = max(1.7,cell*0.17)*(1-smooth(20,31,near?.distance ?? 100))
                 let y = surface(x,z,near)-sink
                 let p = MountainPoint(x,y,z)
+                var land = dem.land(Double(x),Double(z)) ?? .zero
+                if dem.surveyed(Double(x),Double(z)) { land[0] = dem.forest(Double(x),Double(z)) ? 1 : 0 }
+                soil[p] = land*smooth(22,50,near?.distance ?? 100)
                 if i > 0, !previous.isEmpty {
                     let a = previous[i-1], b = previous[i], c = row[i-1]
                     // Ancrer chaque volume sur le triangle réellement affiché.
@@ -368,14 +387,30 @@ struct SkiWorld {
             }
             previous = row
         }
+        panorama(dem,base: base,low: [xx.first!,zz.first!],high: [xx.last!,zz.last!],soil: &soil)
+        if Task.isCancelled { return nil }
         terrain.soften()
+        terrain.ground.reserveCapacity(terrain.positions.count)
+        terrain.uv.reserveCapacity(terrain.positions.count)
+        for q in terrain.positions {
+            let land = soil[MountainPoint(q)] ?? .zero
+            terrain.ground.append([land[0],1-smooth(lowland-350,lowland,q.y),land[1],1])
+            terrain.uv.append(CGPoint(x: CGFloat(land[2]),y: CGFloat(land[3])))
+        }
         let lanes: [Double] = [1.22,1.5,1.85,2.3,2.8,3.3,3.9]
         for side in [-1.0,1.0] {
             var before = [MountainPoint]()
             for f in full {
                 let strip = lanes.enumerated().map { i,lane -> MountainPoint in
                     var p = f.lane(side*lane)
-                    if i > 0 { p.y = surface(p.x,p.z,axis(p.x,p.z))-(i == lanes.count-1 ? 0.7 : 0) }
+                    if i > 0 {
+                        let near = axis(p.x,p.z)
+                        p.y = surface(p.x,p.z,near)-(i == lanes.count-1 ? 0.7 : 0)
+                        // À l'intérieur d'un virage serré, la bande se replie sur la piste : l'enfoncer dessous.
+                        if let near, near.distance < Float(lane*9)-0.5 {
+                            p.y -= 2*max(0,min(1,(13.5-near.distance)/2.5))
+                        }
+                    }
                     return p
                 }
                 if !before.isEmpty {
@@ -388,6 +423,8 @@ struct SkiWorld {
             }
         }
         shoulder.soften()
+        shoulder.uv = [CGPoint](repeating: .zero,count: shoulder.positions.count)
+        shoulder.ground = [SIMD4<Float>](repeating: [0,0,0,1],count: shoulder.positions.count)
         let finish = frames[frames.count-1]
         for i in 1..<full.count {
             let a = full[i-1], b = full[i]
@@ -580,6 +617,59 @@ struct SkiWorld {
         self.finish(place,line: finish,runout: full.count > ribbon.count ? [finish]+tail : [],
                     approach: Array(frames.suffix(min(frames.count,10)).dropLast()),ground: ground,stations: starts,
                     built: !real.isEmpty || dem.surveyed(Double(finish.center.x),Double(finish.center.z)))
+    }
+
+    /// Montagnes autour de la grille fine, jusqu'à 25 km. Le maillage rayonne depuis
+    /// la piste : sa finesse à l'écran reste constante, du versant d'en face à l'horizon.
+    private mutating func panorama(_ dem: SkiTerrain, base: Double, low: SIMD2<Float>, high: SIMD2<Float>, soil: inout [MountainPoint: SIMD4<Float>]) {
+        let middle = (low+high)/2, half = (high-low)/2, sectors = 960, far: Float = 25000
+        let rings = Int(log(far/min(half.x,half.y))/0.022)
+        var inner = [MountainPoint?]()
+        for k in -1...rings {
+            if Task.isCancelled { return }
+            var ring = [MountainPoint?]()
+            ring.reserveCapacity(sectors)
+            for s in 0..<sectors {
+                let angle = Float(s)/Float(sectors)*2 * .pi, way = SIMD2(cos(angle),sin(angle))
+                // Bord de la grille fine dans cette direction.
+                let edge = min(half.x/max(0.0001,abs(way.x)),half.y/max(0.0001,abs(way.y)))
+                let t = Float(max(0,k))/Float(rings), range = k < 0 ? edge*0.97 : edge*pow(far/edge,t)
+                func rise(_ r: Float) -> Float? {
+                    let at = middle+way*r
+                    return dem.height(Double(at.x),Double(at.y)).map { Float($0-base) }
+                }
+                guard var y = rise(range) else { ring.append(nil); continue }
+                // Au loin, garder les crêtes qui passent entre deux anneaux.
+                let gap = range*log(far/edge)/Float(rings)
+                if k > 0, gap > 60 { y = max(y,rise(range-gap/3) ?? y,rise(range+gap/3) ?? y) }
+                // Le premier anneau passe sous la grille, sans fente au raccord.
+                y -= k < 0 ? 12 : k == 0 ? 0.6 : 0
+                // Rondeur de la Terre, réfraction comprise.
+                y -= range*range/14_600_000
+                let at = middle+way*range, p = MountainPoint(at.x,y,at.y)
+                soil[p] = dem.land(Double(at.x),Double(at.y)) ?? .zero
+                ring.append(p)
+            }
+            if !inner.isEmpty {
+                for s in 0..<sectors {
+                    let next = (s+1)%sectors
+                    if let a = inner[s], let b = inner[next], let c = ring[next], let d = ring[s] { terrain.quad(a,b,c,d) }
+                }
+            }
+            inner = ring
+        }
+    }
+
+    /// Grands ensembles géologiques : dolomie pâle, calcaire gris clair des Préalpes,
+    /// du Jura et des Alpes du Nord, roche sombre ailleurs.
+    static func rock(_ lat: Double, _ lon: Double) -> MountainPoint {
+        let dolomites = (46.0...46.95).contains(lat) && (11.45...12.7).contains(lon) || (46.05...46.35).contains(lat) && (10.8...11).contains(lon)
+        if dolomites { return [0.50,0.44,0.40] }
+        let prealps = (45.9...46.45).contains(lat) && lon < 6.78 || (45.35...45.9).contains(lat) && lon < 6.33 ||
+            (44.55...45.35).contains(lat) && lon < 5.78 || (46.45...48).contains(lat) && lon < 7.1
+        let north = lat > 46.52 && lat < 47.2 && (7.1...9.6).contains(lon) || lat > 47.22 && lat < 48.2 && (9.6...16).contains(lon)
+        let pyrenees = (42.5...42.85).contains(lat) && (-0.7...0.15).contains(lon)
+        return prealps || north || pyrenees ? [0.40,0.40,0.42] : [0.23,0.27,0.35]
     }
 
     mutating func chalet(_ ground: MountainPoint, _ size: MountainPoint, _ height: Float, detailed: Bool = false) {

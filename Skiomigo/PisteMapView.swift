@@ -56,6 +56,8 @@ struct PisteMapView: UIViewRepresentable {
     final class ResortMapView: SizedMapView {
         var padding = UIEdgeInsets(top: 18, left: 18, bottom: 18, right: 18)
         var pendingSelection = false
+        /// Inclinaison à rendre après le cadrage, qui la remet à plat.
+        var pendingPitch: CGFloat?
         var pendingBounds: MKMapRect? { didSet { setNeedsLayout() } }
         override func layoutSubviews() {
             super.layoutSubviews()
@@ -65,6 +67,11 @@ struct PisteMapView: UIViewRepresentable {
             let insets = pendingSelection ? UIEdgeInsets(top: pad, left: 48, bottom: pad + 36, right: 48) : padding
             pendingSelection = false
             setVisibleMapRect(rect, edgePadding: insets, animated: false)
+            if let pitch = pendingPitch, let camera = camera.copy() as? MKMapCamera {
+                pendingPitch = nil
+                camera.pitch = pitch
+                setCamera(camera, animated: false)
+            }
         }
     }
 
@@ -201,7 +208,12 @@ struct PisteMapView: UIViewRepresentable {
                     }
                 }
             }
-            if initial && !bounds.isNull {
+            if initial && !bounds.isNull, threeD, let plan = view as? ResortMapView {
+                // La piste choisie au milieu de ses voisines, pas seule à l'écran.
+                let wide = max(bounds.width, bounds.height) * 0.7
+                plan.pendingPitch = 62
+                plan.pendingBounds = bounds.insetBy(dx: -wide, dy: -wide)
+            } else if initial && !bounds.isNull {
                 view.setVisibleMapRect(bounds, edgePadding: .init(top: 40, left: 40, bottom: 40, right: 40), animated: false)
             }
         }

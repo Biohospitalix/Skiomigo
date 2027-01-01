@@ -117,6 +117,9 @@ struct SkiGameView: View {
     @AppStorage("game.music") private var music = true
     @State private var overview = false
     @State private var inset: InsetMap?
+    // Plan du domaine, autour du tracé.
+    private struct Domain { let id: String, map: ResortMap }
+    @State private var domain: Domain?
     @State private var ghost: SkiGhost?
     @State private var reference = (time: 0.0,points: 0)
     @AppStorage("game.avatar") private var avatar = SkiStyle.alpine
@@ -199,7 +202,7 @@ struct SkiGameView: View {
         .sheet(isPresented: $overview) {
             NavigationStack {
                 let route = course
-                PisteMapView(track: route.track, showsUser: false, threeD: true, snow: true)
+                PisteMapView(map: domain?.map, mapID: domain?.id ?? "", track: route.track, showsUser: false, threeD: true, snow: true)
                     .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
                     .toolbar { Button("Fermer") { overview = false } }
             }
@@ -212,13 +215,16 @@ struct SkiGameView: View {
             round = fresh()
             let course = day.runs[index].staged(chosen)
             staged = course
-            inset = InsetMap(course)
+            inset = nil
             let p = course.middle
             let match = course.name == nil ? pistes.piste(for: course.track[...]) : nil
             difficulty = match.map { Difficulty($0.d) } ?? course.difficulty
             title = course.name ?? match?.n ?? pistes.nameAtStop(lat: p.lat, lon: p.lon) ?? ""
             let resort = pistes.resort(at: .init(latitude: p.lat, longitude: p.lon))
-            let lifts = resort.map { pistes.map(for: $0).lifts } ?? []
+            let plan = resort.map { pistes.map(for: $0) }
+            domain = resort.flatMap { r in plan.map { Domain(id: r.id,map: $0) } }
+            let lifts = plan?.lifts ?? [], ink = difficulty
+            let drawing = Task.detached(priority: .userInitiated) { InsetMap(course,map: plan,difficulty: ink) }
             let marking = (title,difficulty)
             let began = Date.now
             let job = Task.detached(priority: .userInitiated) { SkiWorld(course: course, lifts: lifts, facts: (try? await LiftFacts.load()) ?? [:], marking: marking) }
@@ -226,12 +232,15 @@ struct SkiGameView: View {
             #if DEBUG
             print("Décor",Date.now.timeIntervalSince(began),"s,",scene?.triangles ?? 0,"triangles")
             #endif
+            let drawn = await drawing.value
             if !Task.isCancelled {
+                inset = drawn
                 world = scene
                 ready = true
                 #if DEBUG
                 let quiet = UserDefaults.standard.bool(forKey: "demo")
                 if UserDefaults.standard.bool(forKey: "previewGuide") { guide = true }
+                if UserDefaults.standard.bool(forKey: "previewMap") { overview = true }
                 #else
                 let quiet = false
                 #endif
@@ -515,7 +524,7 @@ struct SkiGameView: View {
                     Spacer()
                     if let inset, size.width >= 320 && size.height >= 400 {
                         CourseInset(map:inset,course:course,distance:round.distance)
-                            .frame(width:84,height:110).scaleEffect(compact ? 0.78 : 1,anchor:.topTrailing)
+                            .frame(width:InsetMap.size.width,height:InsetMap.size.height).scaleEffect(compact ? 0.84 : 1,anchor:.topTrailing)
                     }
                 }.padding(compact ? 8 : 14).allowsHitTesting(false)
                     .opacity(round.distance == 0 && !round.playing && countdown == nil ? 0 : 1)

@@ -40,12 +40,12 @@ final class SkiTerrain {
             }
             return Array(output.prefix(count))
         }
-        func unpack(_ key: Key, size: Int) -> [UInt8]? {
+        func unpack(_ key: Key, size: Int, _ method: compression_algorithm = COMPRESSION_ZLIB) -> [UInt8]? {
             guard let range = ranges[key] else { return nil }
             var output = [UInt8](repeating: 0, count: size)
             let count = data.withUnsafeBytes { bytes in
                 compression_decode_buffer(&output, size, bytes.bindMemory(to: UInt8.self).baseAddress! + range.lowerBound,
-                                          range.count, nil, COMPRESSION_ZLIB)
+                                          range.count, nil, method)
             }
             return count == size ? output : nil
         }
@@ -59,10 +59,15 @@ final class SkiTerrain {
     private static let houses = Archive("buildings")
     /// Terrain fin autour des pistes. Voir Tools/build_ski_ground.swift.
     private static let ground = Archive("ground")
+    /// Montagnes et part de forêt jusqu'à 26 km. Voir Tools/build_ski_horizon.swift.
+    private static let horizon = Archive("horizon")
     private var missing = Set<Key>()
     private var lastMask = false
     private var heights = [Key: [Int16]]()
+    private var covers = [Key: [UInt8]]()
     private var masks = [Key: [UInt8]]()
+    // Dernière tuile lue par niveau : les points voisins évitent le dictionnaire.
+    private var recent = [(key: Key,grid: [Int16])](repeating: (Key(zoom: -1,x: 0,y: 0),[]),count: Level.allCases.count)
     private let latitude, longitude, scale: Double
 
     init(_ start: TrackPoint) {
@@ -71,43 +76,117 @@ final class SkiTerrain {
         scale = 111320 * cos(start.lat * .pi / 180)
     }
 
-    private func sample(_ z: Int, _ x: Int, _ y: Int) -> Double {
-        let key = Key(zoom: z, x: x>>8, y: y>>8)
-        if heights[key] == nil {
-            if missing.contains(key) { return 0 }
-            let source = z == Self.near ? Self.ground : z == 13 || z == 10 ? Self.archive : Self.european
-            guard let raw = source.unpack(z == Self.near ? Key(zoom: 13,x: key.x,y: key.y) : key, size: 131072) else {
-                missing.insert(key)
-                return 0
+    /// Grilles d'altitude, de la plus fidèle à la plus large.
+    private enum Level: Int, CaseIterable {
+        case ground, ign13, h12, h11, ign10, h10, mapzen12, mapzen11, h9, mapzen9
+        static let all = Level.allCases, general = all.filter { $0 != .ground }
+
+        var zoom: Int {
+            switch self {
+            case .ground, .ign13: 13
+            case .h12, .mapzen12: 12
+            case .h11, .mapzen11: 11
+            case .h10, .ign10: 10
+            case .h9, .mapzen9: 9
             }
-            var grid = raw.withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) }
-            for i in grid.indices where i & 255 != 0 { grid[i] = grid[i] &+ grid[i-1] }
-            heights[key] = grid
         }
-        return Double(heights[key]![(y & 255)*256+(x & 255)]) / (z == Self.near || z == 13 || z == 10 ? 2 : 1)
+        /// Grille géographique de l'IGN. Les autres sont en Web Mercator.
+        var geographic: Bool { self == .ign13 || self == .ign10 }
+        var panorama: Bool { self == .h12 || self == .h11 || self == .h10 || self == .h9 }
+        /// Valeur d'une unité, en mètres.
+        var step: Double {
+            switch self {
+            case .ground, .ign13, .ign10: 0.5
+            case .h11: 3
+            case .h10: 6
+            case .h9: 16
+            default: 1
+            }
+        }
     }
 
-    /// Niveau fictif du terrain fin : tuiles Web Mercator 13, au demi-mètre.
-    private static let near = 14
-    /// Grille générale seule, sans le terrain fin.
-    func general(_ east: Double, _ south: Double) -> Double? { height(east,south,levels: [13,12,11,10,9]) }
-    /// Vrai là où mountains.bin donne déjà un terrain fin.
-    func ign(_ east: Double, _ south: Double) -> Bool { height(east,south,levels: [13]) != nil }
-    func height(_ east: Double, _ south: Double) -> Double? { height(east,south,levels: [Self.near,13,12,11,10,9]) }
+    private func load(_ level: Level, _ key: Key) -> [Int16]? {
+        if let grid = heights[key] { return grid }
+        if missing.contains(key) { return nil }
+        // Les niveaux d'archives différentes ne partagent pas la même clé.
+        let tile = Key(zoom: level.zoom,x: key.x,y: key.y)
+        if level.panorama {
+            guard let raw = Self.horizon.unpack(tile,size: 163840,COMPRESSION_LZMA) else { missing.insert(key); return nil }
+            var grid = [Int16](repeating: 0,count: 65536)
+            for i in 0..<65536 {
+                let z = UInt16(raw[i])+256*UInt16(raw[65536+i])
+                let left = i & 255 > 0 ? grid[i-1] : 0, up = i > 255 ? grid[i-256] : 0
+                let corner = i & 255 > 0 && i > 255 ? grid[i-257] : 0
+                grid[i] = Int16(bitPattern: (z >> 1) ^ (0 &- (z & 1))) &+ left &+ up &- corner
+            }
+            heights[key] = grid
+            covers[key] = Array(raw[131072...])
+            return grid
+        }
+        let source = level == .ground ? Self.ground : level.geographic ? Self.archive : Self.european
+        guard let raw = source.unpack(tile,size: 131072) else { missing.insert(key); return nil }
+        var grid = raw.withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) }
+        for i in grid.indices where i & 255 != 0 { grid[i] = grid[i] &+ grid[i-1] }
+        heights[key] = grid
+        return grid
+    }
 
-    private func height(_ east: Double, _ south: Double, levels: [Int]) -> Double? {
+    private func sample(_ level: Level, _ x: Int, _ y: Int) -> Double {
+        let key = Key(zoom: 100+level.rawValue,x: x >> 8,y: y >> 8)
+        if recent[level.rawValue].key != key { recent[level.rawValue] = (key,load(level,key) ?? []) }
+        guard !recent[level.rawValue].grid.isEmpty else { return 0 }
+        return Double(recent[level.rawValue].grid[(y & 255)*256+(x & 255)])*level.step
+    }
+
+    /// Grille générale seule, sans le terrain fin.
+    func general(_ east: Double, _ south: Double) -> Double? { height(east,south,Level.general) }
+    /// Vrai là où mountains.bin donne déjà un terrain fin.
+    func ign(_ east: Double, _ south: Double) -> Bool { height(east,south,[.ign13]) != nil }
+    func height(_ east: Double, _ south: Double) -> Double? { height(east,south,Level.all) }
+
+    /// Pas de la grille qui répond ici, en mètres environ. Sert aux contrôles.
+    func detail(_ east: Double, _ south: Double) -> Double {
+        for level in Level.all where height(east,south,[level]) != nil { return 40075017*cos(latitude * .pi/180)/Double(256 << level.zoom) }
+        return .infinity
+    }
+
+    private func height(_ east: Double, _ south: Double, _ levels: [Level]) -> Double? {
         let lat = latitude - south/110540, lon = longitude + east/scale
         let mercatorY = 1-asinh(tan(lat * .pi / 180)) / .pi
-        for z in levels {
-            let ign = z == 13 || z == 10
-            let factor = Double(256 << min(z,13))/(ign ? 180 : 360)
+        for level in levels {
+            let factor = Double(256 << level.zoom)/(level.geographic ? 180 : 360)
             let x = (lon+180)*factor-0.5
-            let y = (ign ? (90-lat) : mercatorY*180)*factor-0.5
+            let y = (level.geographic ? (90-lat) : mercatorY*180)*factor-0.5
             let u = Int(x), v = Int(y)
-            let a = sample(z,u,v), b = sample(z,u+1,v), c = sample(z,u,v+1), d = sample(z,u+1,v+1)
-            guard min(a,b,c,d) > 0 else { continue }
+            let a = sample(level,u,v)
+            guard a > 0 else { continue }
+            let b = sample(level,u+1,v), c = sample(level,u,v+1), d = sample(level,u+1,v+1)
+            guard min(b,c,d) > 0 else { continue }
             let t = x-Double(u), s = y-Double(v)
             return (a+(b-a)*t)*(1-s) + (c+(d-c)*t)*s
+        }
+        return nil
+    }
+
+    /// Parts de forêt, d'eau, de ville et de glacier entre 0 et 1, lissées entre
+    /// les points. Nil si le sol est inconnu.
+    func land(_ east: Double, _ south: Double) -> SIMD4<Float>? {
+        let lat = latitude - south/110540, lon = longitude + east/scale
+        let mercatorY = 1-asinh(tan(lat * .pi / 180)) / .pi
+        for level in [Level.h12,.h11,.h10,.h9] {
+            let factor = Double(256 << level.zoom)/360
+            let x = (lon+180)*factor-0.5, y = mercatorY*180*factor-0.5, u = Int(x), v = Int(y)
+            let t = Float(x-Double(u)), s = Float(y-Double(v))
+            var value = SIMD4<Float>.zero, known = true
+            for j in 0...1 { for i in 0...1 where known {
+                guard sample(level,u+i,v+j) > 0, let cover = covers[Key(zoom: 100+level.rawValue,x: (u+i) >> 8,y: (v+j) >> 8)] else { known = false; break }
+                let k = ((v+j) & 255)*256+((u+i) & 255), shift = UInt8(2*(k & 3))
+                let weight = (i == 0 ? 1-t : t)*(j == 0 ? 1-s : s)
+                value[0] += weight*Float((cover[k >> 2] >> shift) & 3)/3
+                let kind = Int((cover[16384+(k >> 2)] >> shift) & 3)
+                if kind > 0 { value[kind] += weight }
+            } }
+            if known { return value }
         }
         return nil
     }

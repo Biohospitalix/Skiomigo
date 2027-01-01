@@ -1,6 +1,7 @@
 // Terrain fin autour des pistes du jeu hors des cinq grands domaines, déjà
 // couverts par mountains.bin : un point tous les 13 m environ jusqu'à 300 m de
 // l'axe. De 140 à 300 m, il rejoint la grille générale, sans marche visible.
+// Une piste qui n'est pas proposée (« main » à false) n'a qu'un couloir de 110 m.
 //
 // Se compile avec SkiTerrain.swift, qui donne la grille générale. Voir
 // JEU_3D.md. Usage, à la racine du projet : ground TRACÉS.json CACHE
@@ -11,7 +12,7 @@ import CoreGraphics
 import Foundation
 import ImageIO
 
-struct Run: Decodable { let c: [Double] }
+struct Run: Decodable { let c: [Double]; var main: Bool? }
 struct Key: Hashable { let x, y: Int }
 let runs = try JSONDecoder().decode([Run].self,from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
 let cache = URL(fileURLWithPath: CommandLine.arguments[2])
@@ -23,7 +24,7 @@ func pixel(_ lat: Double,_ lon: Double) -> (Double,Double) {
 // Distance de chaque point de grille à la piste la plus proche.
 var away = [Key: [Float]]()
 for run in runs {
-    let c = run.c
+    let c = run.c, outer = run.main ?? true ? 300.0 : 110.0, wide = 300/outer
     let home = SkiTerrain(TrackPoint(time: .distantPast,lat: c[0],lon: c[1],alt: 0,speed: 0))
     if home.ign(0,0) { continue }
     for k in stride(from: 0,to: c.count-3,by: 2) {
@@ -33,8 +34,9 @@ for run in runs {
             let t = Double(i)/Double(n), p = pixel(c[k]+(c[k+2]-c[k])*t,c[k+1]+(c[k+3]-c[k+1])*t)
             let u = Int(p.0.rounded()), v = Int(p.1.rounded())
             for y in v-reach...v+reach { for x in u-reach...u+reach {
-                let d = hypot(Double(x)-p.0,Double(y)-p.1)*meter
-                guard d < outer else { continue }
+                // Distance ramenée à l'échelle du grand couloir.
+                let d = hypot(Double(x)-p.0,Double(y)-p.1)*meter*wide
+                guard d < 300 else { continue }
                 let i = (y & 255)*256+(x & 255)
                 away[Key(x: x >> 8,y: y >> 8),default: [Float](repeating: .infinity,count: 65536)].withUnsafeMutableBufferPointer { $0[i] = min($0[i],Float(d)) }
             } }

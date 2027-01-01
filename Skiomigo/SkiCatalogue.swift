@@ -168,11 +168,16 @@ enum SkiCatalogue {
     /// Profils fins, à pas maximal de 5 m, des pistes proposées dans le jeu.
     /// Les points se recalculent depuis le tracé : seules les altitudes sont
     /// stockées, en écarts d'un octet. Voir Tools/build_ski_detail.py.
-    private static let details: (data: [UInt8],index: [UInt64: Range<Int>]) = {
+    private typealias Profiles = (data: [UInt8],index: [UInt64: Range<Int>])
+    private static let details = measures("ski-detail")
+    /// Les autres pistes nommées, trouvées par la recherche ou damées. Même
+    /// finesse, sans effet sur la sélection.
+    private static let others = measures("ski-profiles")
+    private static func measures(_ file: String) -> Profiles {
         #if os(macOS)
-        let url: URL? = URL(fileURLWithPath: "Skiomigo/ski-detail.bin")
+        let url: URL? = URL(fileURLWithPath: "Skiomigo/\(file).bin")
         #else
-        let url = Bundle.main.url(forResource: "ski-detail", withExtension: "bin")
+        let url = Bundle.main.url(forResource: file, withExtension: "bin")
         #endif
         guard let url, let data = try? Data(contentsOf: url), data.prefix(4) == Data("SD01".utf8) else { return ([],[:]) }
         let bytes = [UInt8](data)
@@ -186,14 +191,14 @@ enum SkiCatalogue {
             i = end
         }
         return (bytes,index)
-    }()
+    }
 
     /// Empreinte du tracé source. S'il change, le profil fin est ignoré.
     private static func signature(_ c: [Double]) -> UInt64 {
         c.reduce(14695981039346656037) { ($0 ^ UInt64(bitPattern: Int64(($1*100000).rounded()))) &* 1099511628211 }
     }
 
-    private static func detail(_ c: [Double]) -> [TrackPoint]? {
+    private static func detail(_ c: [Double], in details: Profiles) -> [TrackPoint]? {
         guard !details.data.isEmpty, let range = details.index[signature(c)] else { return nil }
         let bytes = details.data, count = Int(bytes[range.lowerBound])+256*Int(bytes[range.lowerBound+1])
         var z = Int(bytes[range.lowerBound+2])+256*Int(bytes[range.lowerBound+3]), next = range.lowerBound+4
@@ -237,9 +242,12 @@ enum SkiCatalogue {
             }
             // N’appliquer les mesures fines que si le tracé source est inchangé.
             var fine = false
-            if let measured = detail(p.c) {
+            if let measured = detail(p.c,in: details) {
                 points = measured
                 fine = true
+            } else if p.c[0] != p.c[2*count-2] || p.c[1] != p.c[2*count-1], let measured = detail(p.c,in: others) {
+                // Une surface fermée garde son contour : son axe en est déduit.
+                points = measured
             }
             let closed = points[0].distance(to: points[points.count-1]) < 0.5
             if closed && count == 2 { junctions.append(i); continue }
@@ -256,7 +264,7 @@ enum SkiCatalogue {
             let item = map.runs[i]
             let names = item.n.components(separatedBy: ", ")
             if let j = pieces.firstIndex(where: { piece in
-                names.contains(piece.name) && piece.points.contains { $0.lat == item.c[0] && $0.lon == item.c[1] }
+                names.contains(piece.name) && piece.points.contains { abs($0.lat-item.c[0]) < 1e-7 && abs($0.lon-item.c[1]) < 1e-7 }
             }) { pieces[j].ids.append(i) }
         }
         // Réunir les tronçons contigus dans le sens de la descente. Ne pas

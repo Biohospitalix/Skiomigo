@@ -172,23 +172,101 @@ private struct SlopePainter {
     }
 }
 
-/// Tracé réduit, calculé une seule fois par descente.
-struct InsetMap {
-    let path: Path
-    let minX, minY, scale: Double
+/// Plan du domaine autour de la piste : relief ombré, forêts, lacs, autres pistes
+/// et remontées. Dessiné une seule fois par descente, nord en haut.
+struct InsetMap: Sendable {
+    static let size = CGSize(width: 104,height: 132)
+    let image: UIImage
+    private let east, north, scale: Double
 
-    init(_ course: SkiCourse) {
+    /// Point du plan pour une position en mètres depuis le départ.
+    func spot(_ e: Double, _ n: Double) -> CGPoint {
+        CGPoint(x: Self.size.width/2+(e-east)*scale,y: Self.size.height/2-(n-north)*scale)
+    }
+
+    init(_ course: SkiCourse, map: ResortMap?, difficulty: Difficulty) {
+        let size = Self.size
         let x = course.vertices.map(\.east), y = course.vertices.map(\.north)
         let left = x.min() ?? 0, bottom = y.min() ?? 0
         let width = (x.max() ?? 0)-left, height = (y.max() ?? 0)-bottom
-        let factor = min(60/max(1,width), 84/max(1,height))
-        let cx = left + width/2, cy = bottom + height/2
-        minX = cx
-        minY = cy
-        scale = factor
-        var route = Path()
-        route.addLines(course.vertices.map { CGPoint(x: 42+($0.east-cx)*factor, y: 55-($0.north-cy)*factor) })
-        path = route
+        // Un tiers de domaine autour du tracé, et au moins 900 m de large.
+        let factor = min(size.width*0.68/max(1,width),size.height*0.68/max(1,height),size.width/900)
+        let middle = (east: left+width/2,north: bottom+height/2)
+        east = middle.east; north = middle.north; scale = factor
+        func place(_ e: Double, _ n: Double) -> CGPoint {
+            CGPoint(x: size.width/2+(e-middle.east)*factor,y: size.height/2-(n-middle.north)*factor)
+        }
+        let start = course.track[0], meter = 111320*cos(start.lat * .pi/180)
+        func line(_ piste: Piste) -> UIBezierPath? {
+            let points = piste.coordinates.map { place(($0.longitude-start.lon)*meter,($0.latitude-start.lat)*110540) }
+            guard points.count > 1 else { return nil }
+            let path = UIBezierPath()
+            path.move(to: points[0])
+            for p in points.dropFirst() { path.addLine(to: p) }
+            path.lineJoinStyle = .round; path.lineCapStyle = .round
+            return path.bounds.insetBy(dx: -2,dy: -2).intersects(CGRect(origin: .zero,size: size)) ? path : nil
+        }
+        let relief = Self.relief(start,east: middle.east,north: middle.north,scale: factor)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        image = UIGraphicsImageRenderer(size: size,format: format).image { output in
+            UIColor(red: 0.9,green: 0.94,blue: 0.98,alpha: 1).setFill()
+            output.fill(CGRect(origin: .zero,size: size))
+            if let relief {
+                output.cgContext.interpolationQuality = .high
+                UIImage(cgImage: relief).draw(in: CGRect(origin: .zero,size: size))
+            }
+            for lift in map?.lifts ?? [] {
+                guard let path = line(lift) else { continue }
+                path.lineWidth = 0.9
+                UIColor(red: 0.13,green: 0.16,blue: 0.25,alpha: 0.85).setStroke()
+                path.stroke()
+            }
+            for run in map?.runs ?? [] {
+                guard let path = line(run) else { continue }
+                path.lineWidth = 1.5
+                Difficulty(run.d).pisteInk.withAlphaComponent(0.72).setStroke()
+                path.stroke()
+            }
+            // La piste choisie, liserée de blanc.
+            let route = UIBezierPath()
+            for (i,v) in course.vertices.enumerated() {
+                if i == 0 { route.move(to: place(v.east,v.north)) } else { route.addLine(to: place(v.east,v.north)) }
+            }
+            route.lineJoinStyle = .round; route.lineCapStyle = .round
+            for (width,color) in [(7.2,UIColor.black.withAlphaComponent(0.25)),(5.8,.white),(3.4,difficulty.pisteInk)] {
+                route.lineWidth = width; color.setStroke(); route.stroke()
+            }
+        }
+    }
+
+    /// Ombrage du relief, éclairé du nord-ouest comme sur les cartes.
+    private static func relief(_ start: TrackPoint, east: Double, north: Double, scale: Double) -> CGImage? {
+        let dem = SkiTerrain(start), w = Int(size.width)*2, h = Int(size.height)*2, step = 0.5/scale
+        var heights = [Double](repeating: .nan,count: (w+2)*(h+2))
+        for j in 0..<h+2 { for i in 0..<w+2 {
+            let e = east+(Double(i)-0.5-Double(w)/2)*step, n = north-(Double(j)-0.5-Double(h)/2)*step
+            if let y = dem.height(e,-n) { heights[j*(w+2)+i] = y }
+        } }
+        var pixels = [UInt8](repeating: 255,count: w*h*4)
+        for j in 0..<h { for i in 0..<w {
+            let k = (j+1)*(w+2)+i+1
+            let dx = (heights[k+1]-heights[k-1])/(2*step), dz = (heights[k+w+2]-heights[k-w-2])/(2*step)
+            guard dx.isFinite, dz.isFinite else { continue }
+            // Normale (-dx, 1, -dz), lumière du nord-ouest à 45°.
+            let light = max(0,(dx*0.5+dz*0.5+0.7071)/(1+dx*dx+dz*dz).squareRoot())
+            let shade = Float(0.52+0.48*min(1,light/0.78))
+            let land = dem.land(east+(Double(i)+0.5-Double(w)/2)*step,-(north-(Double(j)+0.5-Double(h)/2)*step)) ?? .zero
+            var color = SIMD3<Float>(0.95,0.975,1)
+            color += (SIMD3<Float>(0.40,0.58,0.52)-color)*land[0]
+            color += (SIMD3<Float>(0.42,0.62,0.85)-color)*land[1]
+            color *= SIMD3<Float>(shade*0.97,shade*0.985,min(1,shade*1.05))
+            for c in 0..<3 { pixels[(j*w+i)*4+c] = UInt8(max(0,min(255,color[c]*255))) }
+        } }
+        guard let data = CGDataProvider(data: Data(pixels) as CFData) else { return nil }
+        return CGImage(width: w,height: h,bitsPerComponent: 8,bitsPerPixel: 32,bytesPerRow: w*4,space: CGColorSpaceCreateDeviceRGB(),
+                       bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),provider: data,decode: nil,
+                       shouldInterpolate: true,intent: .defaultIntent)
     }
 }
 
@@ -199,11 +277,12 @@ struct CourseInset: View {
 
     var body: some View {
         let v = course.point(at: distance)
-        ZStack {
-            RoundedRectangle(cornerRadius: 16).fill(Alpine.ink.opacity(0.6))
-            map.path.stroke(.white, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-            Circle().fill(Alpine.lime).frame(width: 11, height: 11)
-                .position(x: 42+(v.east-map.minX)*map.scale, y: 55-(v.north-map.minY)*map.scale)
-        }
+        Image(uiImage: map.image)
+            .clipShape(.rect(cornerRadius: 16))
+            .overlay { RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.75),lineWidth: 1.5) }
+            .overlay {
+                Circle().fill(Alpine.lime).stroke(Alpine.ink,lineWidth: 2).frame(width: 12,height: 12)
+                    .position(map.spot(v.east,v.north))
+            }
     }
 }

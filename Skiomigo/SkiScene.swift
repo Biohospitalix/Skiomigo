@@ -61,6 +61,9 @@ struct SkiScene: UIViewRepresentable {
         let shoulder = world.shoulder.node(.white)
         shoulder.geometry?.firstMaterial?.shaderModifiers = [.surface: SkiSky.snowShader]
         shoulder.categoryBitMask = 2
+        for node in [mountains,shoulder] {
+            node.geometry?.firstMaterial?.setValue(SCNVector3(world.rock.x,world.rock.y,world.rock.z),forKey: "cliff")
+        }
         shoulder.castsShadow = false
         root.addChildNode(shoulder)
         let forest = world.forest.node(UIColor(red: 0.05,green: 0.27,blue: 0.2,alpha: 1))
@@ -97,10 +100,10 @@ struct SkiScene: UIViewRepresentable {
         ambient.light?.type = .ambient
         root.addChildNode(ambient)
         SkiSky.install(on:rig,root:root)
-        sky.apply(to:scene,rig:rig,distant:world.saintSorlin)
+        sky.apply(to:scene,rig:rig)
         rig.camera.camera = SCNCamera()
         rig.camera.camera?.zNear = 0.5
-        rig.camera.camera?.zFar = world.saintSorlin ? 30500 : 12500
+        rig.camera.camera?.zFar = 30500
         rig.camera.camera?.fieldOfView = Self.lens
         rig.camera.camera?.wantsHDR = true
         rig.camera.camera?.wantsExposureAdaptation = false
@@ -175,7 +178,7 @@ struct SkiScene: UIViewRepresentable {
     func updateUIView(_ view: SCNView, context: Context) {
         let rig = context.coordinator
         if rig.appearance != sky, let scene = view.scene {
-            sky.apply(to:scene,rig:rig,distant:world.saintSorlin)
+            sky.apply(to:scene,rig:rig)
         }
         let changed = rig.style != round.avatar
         if changed, let root = view.scene?.rootNode { mount(round.avatar,on: rig,root: root) }
@@ -314,6 +317,13 @@ struct SkiScene: UIViewRepresentable {
             let wide = UserDefaults.standard.bool(forKey: "previewGrade")
             eye = rider.simdPosition-rig.heading*0.68-right*(wide ? 8.3 : 3.15)+MountainPoint(0,wide ? 2 : 1.05,0)
             focus = rider.simdPosition+MountainPoint(0,0.93,0)
+            up = [0,1,0]
+        }
+        // Panorama seul, pour comparer au vrai paysage : cap en degrés depuis le nord.
+        if let look = UserDefaults.standard.string(forKey: "previewLook").flatMap(Float.init) {
+            let angle = look * .pi/180
+            eye = f.center+MountainPoint(0,45,0)
+            focus = eye+MountainPoint(sin(angle),0.06,-cos(angle))*10
             up = [0,1,0]
         }
         #endif
