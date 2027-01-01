@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+ <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+ <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+ <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.VIBRATE"/>
+ <application android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@drawable/icon" android:label="Skiomigo" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+  <activity android:name=".Main" android:exported="true" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity>
+  <!-- Godot n'accepte qu'un moteur par processus. Le jeu a le sien, fermé avec lui. -->
+  <activity android:name=".Game" android:exported="false" android:process=":jeu" android:launchMode="singleTask"
+   android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:screenOrientation="fullUser"
+   android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"/>
+  <service android:name=".Tracker" android:foregroundServiceType="location" android:exported="false"/>
+  <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" tools:node="remove"/>
+ </application>
+</manifest>

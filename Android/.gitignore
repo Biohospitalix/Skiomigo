@@ -1,0 +1,6 @@
+/.local/
+/*.apk
+/local.properties
+.gradle/
+/build/
+/jeu/.godot/

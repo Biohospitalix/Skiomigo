@@ -1,0 +1,45 @@
+plugins { id 'com.android.application' version '8.10.1' }
+
+// Les ressources (pistes, relief, écrans, jeu) sont préparées par build.sh dans .local/assets.
+def secrets = file('.local/password')
+
+android {
+    namespace 'fr.jgrosjean.skiomigo'
+    compileSdk 36
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'fr.jgrosjean.skiomigo'
+        minSdk 26
+        targetSdk 35
+        versionCode 7
+        versionName '2.0-beta6'
+        ndk { abiFilters(*(project.findProperty('abis') ?: 'arm64-v8a,armeabi-v7a').split(',')) }
+    }
+    sourceSets.main {
+        manifest.srcFile 'AndroidManifest.xml'
+        java.srcDirs = ['src']
+        res.srcDirs = ['.local/res']
+        assets.srcDirs = ['.local/assets']
+    }
+    // Le dossier caché .godot du jeu doit être emballé. Les reliefs, déjà compressés, sont lus en place.
+    androidResources { ignoreAssetsPattern '!.DS_Store'; noCompress 'bin' }
+    packagingOptions { jniLibs.useLegacyPackaging = true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    signingConfigs {
+        local {
+            storeFile file('.local/local.jks')
+            storePassword secrets.exists() ? secrets.text.trim() : ''
+            keyAlias 'skiomigo'
+            keyPassword secrets.exists() ? secrets.text.trim() : ''
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.local; minifyEnabled false } }
+    lint { checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'org.godotengine:godot:4.8.0.stable'
+    implementation 'androidx.fragment:fragment:1.8.6'
+}
+
+layout.buildDirectory = file('.local/gradle-sortie')
