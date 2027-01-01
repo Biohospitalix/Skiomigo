@@ -187,6 +187,16 @@ En mode **Sauts**, chaque seconde de vol vaut 100 points, une impulsion 25, une 
 
 Toucher un piquet ou un fanion fait tomber, sur toute la largeur dessinée (82 cm) et jusqu’à 1,6 m de haut. Auparavant, seuls les 22 premiers centimètres comptaient et on traversait le reste. Passer plus loin fait seulement manquer la porte. En Entraînement, le contact ralentit sans faire tomber. Une réception trop en travers ou trop violente fait tomber aussi. Le skieur roule, glisse et se relève en 2,6 à 4,2 s selon la vitesse, presque à l’arrêt. Les skis alpins et le monoski déchaussent. Le télémark et le surf restent aux pieds.
 
+## Neige au choix
+
+Avant le départ, chaque piste propose une neige damée, poudreuse ou creusée de bosses. Les bosses sont réservées aux rouges, aux noires et aux traces GPS d’au moins 25 % de pente moyenne. Les pistes jamais damées n’ont pas le choix « Damée ». Poudreuse et bosses se skient sans portes, et chaque neige a son record, son fantôme et son Top 10.
+
+- **Poudreuse.** Frottement doublé, skis qui pivotent 22 % moins vite et s’enfoncent.
+- **Bosses.** 6 m de large, une rangée tous les 5 m en quinconce, de 25 cm à 1 m de creux selon la pente. Leur place est inventée. Le départ, l’arrivée, les replats et les bords restent lisses.
+- **Physique des bosses.** La pente et la courbure sous les skis entrent dans le calcul. Les jambes absorbent les trois quarts de la bosse. Chaque crête prise de face coûte de la vitesse, et trop vite elle renvoie en l’air. Une réception brutale fait tomber. On tourne plus court sur une crête. La bosse ne dévie jamais les skis d’elle-même : aucun pilotage caché.
+- **Mesure.** À 35 %, suivre les creux gagne 7 % sur un tout droit en schuss. À 50 %, foncer en schuss donne 5 chutes, et 32 km/h aucune. Les médailles viennent d’une conduite automatique qui suit les creux.
+- **Affichage.** La surface est dessinée tous les 90 cm, crêtes claires et creux bleutés pour lire sa ligne. La caméra ne suit que 20 % du mouvement vertical.
+
 ## Mode dameuse
 
 Depuis « Jouer », chaque station propose de conduire une dameuse sur tout le domaine, pistes sans nom comprises. Deux états de départ : 55 cm de neige fraîche partout, ou des pistes creusées de bosses en fin de journée.

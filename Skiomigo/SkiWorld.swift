@@ -104,6 +104,7 @@ struct SkiWorld {
     }
 
     let powder: Bool
+    private(set) var moguls: SkiMoguls?
     /// Teinte des parois selon le massif.
     let rock: MountainPoint
     var finishDark = Mesh(), raceWhite = Mesh()
@@ -149,6 +150,7 @@ struct SkiWorld {
               abs(base-first.altitude) < 180 else { return nil }
         let startPoint = course.track[0]
         powder = course.powder
+        moguls = course.moguls
         rock = Self.rock(startPoint.lat,startPoint.lon)
         length = course.length
         let centers = dem.pisteCenters(course,base: base)
@@ -432,7 +434,7 @@ struct SkiWorld {
             let a = full[i-1], b = full[i]
             // Des bandes étroites évitent qu’une diagonale de 22 m traverse
             // les skis dans les dévers et aux changements de pente.
-            for strip in -6..<6 {
+            for strip in course.moguls == nil ? -6..<6 : 0..<0 {
                 let left = Double(strip)*1.22/6, right = Double(strip+1)*1.22/6
                 let v = course.length/Double(count)/5
                 let l = left*9/4, r = right*9/4
@@ -464,6 +466,34 @@ struct SkiWorld {
                     edge.quad(next,cb,ca,inner)
                     snow.quad(cb,b.lane(outside),a.lane(outside),ca)
                 }
+            }
+        }
+        if let moguls = course.moguls {
+            // Un point tous les 90 cm environ : chaque bosse a son volume et son ombre.
+            let lead = full.count > ribbon.count ? Double((full.count-ribbon.count)/2) : 0
+            let strips = 24, spacing = course.length/Double(count), steps = max(1,Int((spacing/0.9).rounded(.up)))
+            var before = [(MountainPoint,CGPoint)]()
+            for i in 0..<(full.count-1)*steps+1 {
+                if Task.isCancelled { return nil }
+                let k = min(full.count-2,i/steps), t = Double(i-k*steps)/Double(steps)
+                let a = full[k], b = full[k+1]
+                let f = Frame(center: a.center+(b.center-a.center)*Float(t),right: a.right+(b.right-a.right)*Float(t))
+                let d = (Double(k)+t-lead)*spacing
+                let row = (0...strips).map { s -> (MountainPoint,CGPoint) in
+                    let lane = (Double(s)/Double(strips)*2-1)*1.22, bump = moguls.height(d,lane: lane)
+                    return (f.lane(lane)+MountainPoint(0,Float(bump.rise),0),CGPoint(x: bump.crest,y: min(1,moguls.size(at: d)*3)*(1-SkiMoguls.smooth(7.4,10,abs(lane*9)))))
+                }
+                if !before.isEmpty {
+                    for s in 0..<strips {
+                        let p = before[s], q = before[s+1], r = row[s+1], o = row[s]
+                        for face in [[p,q,r],[p,r,o]] {
+                            let start = groomed.positions.count
+                            groomed.triangle(face[0].0,face[1].0,face[2].0)
+                            if groomed.positions.count > start { groomed.uv += face.map(\.1) }
+                        }
+                    }
+                }
+                before = row
             }
         }
         groomed.soften()
@@ -515,7 +545,7 @@ struct SkiWorld {
         }
         // Bosses naturelles : la cassure du relief, soulignée en travers comme
         // le font les traceurs, pour la voir venir à temps.
-        for bump in course.powder ? [] : course.bumps {
+        for bump in course.snow == .groomed ? course.bumps : [] {
             for back in [0.4,1.3] {
                 for k in -6..<6 {
                     let x = Double(k)*0.14

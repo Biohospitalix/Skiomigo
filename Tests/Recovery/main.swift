@@ -579,6 +579,55 @@ func controlTests(_ real: SkiCourse) {
     print("Poudreuse",slow,"damé",fast)
     precondition(slow > fast*1.05 && slow < fast*2)
 
+    // Trois neiges : records séparés, bosses réservées aux pentes, portillon et arrivée plats.
+    do {
+        let level = Difficulty.allCases.map { d in SkiCourse(track: c.track,name: c.name,difficulty: d,profiled: c.profiled)!.snows }
+        precondition(level[0] == [.groomed,.powder] && level[1] == level[0] && level[2] == SkiSnow.allCases && level[3] == SkiSnow.allCases)
+        func slope(_ grade: Double, wild: Bool = false) -> SkiCourse {
+            var track = [TrackPoint]()
+            for i in 0...170 {
+                let d = Double(i)*6
+                track.append(TrackPoint(time: Date(timeIntervalSince1970: Double(i)),lat: 45-d/110540,lon: 6,alt: 2500-d*grade,speed: 0))
+            }
+            return SkiCourse(track: track,name: "Mur",difficulty: .advanced,profiled: true,event: .free,powder: wild)!
+        }
+        let wall = slope(0.5), field = wall.staged(.giant,snow: .moguls), deep = wall.staged(.free,snow: .powder)
+        precondition(field.snow == .moguls && field.event == .free && field.gates.isEmpty && field.staged(.slalom).snow == .moguls)
+        precondition(Set([wall,field,deep].map(\.recordKey)).count == 3 && field.staged(.giant,snow: .groomed).recordKey == wall.staged(.giant).recordKey)
+        precondition(field.recordKey.range(of: #"^free\.v[2345]\.[0-9a-f]{1,16}$"#,options: .regularExpression) != nil)
+        precondition(slope(0.5,wild: true).snows == [.powder,.moguls] && slope(0.5,wild: true).snow == .powder)
+        let moguls = field.moguls!
+        var highest = 0.0
+        for d in stride(from: 0.0,through: field.length,by: 0.7) {
+            for lane in stride(from: -1.2,through: 1.2,by: 0.1) {
+                let rise = moguls.height(d,lane: lane).rise
+                precondition(rise >= 0 && rise < 1.1 && (abs(lane) < 1.12 || rise == 0))
+                if d < 6 || d > field.length-5 { precondition(rise < 0.06,"\(d) \(rise)") }
+                highest = max(highest,rise)
+            }
+        }
+        precondition(highest > 0.6)
+        /// Trois façons de skier : tout droit, dans les creux, ou à 32 km/h.
+        func ski(_ course: SkiCourse, _ style: Int) -> SkiRound {
+            var r = SkiRound(); r.playing = true; r.event = .free
+            while r.playing && r.elapsed < 400 {
+                r.steer = r.steer(toward: style == 1 ? r.rut(course) : 0)
+                r.tuck = style == 0 && course.moguls != nil ? 1 : 0
+                r.brake = style == 2 && !r.airborne ? min(1,max(0,(r.glide-9)*0.6)) : 0
+                r.advance(1.0/60,course: course)
+            }
+            precondition(!r.playing)
+            return r
+        }
+        let medium = slope(0.35).staged(.free,snow: .moguls), straight = ski(medium,0), ruts = ski(medium,1), calm = ski(field,2), reckless = ski(field,0)
+        print("Bosses 35 % : tout droit",straight.elapsed,"dans les creux",ruts.elapsed,"| 50 % : prudent",calm.falls,"chute, tout schuss",reckless.falls,"chutes")
+        precondition(ruts.elapsed < ski(medium,3).elapsed && ruts.falls == 0 && calm.falls == 0 && reckless.falls > 0)
+        precondition(ski(slope(0.35),3).elapsed < ruts.elapsed)
+        let goal = SkiMedal.reference(for: field).time
+        precondition(goal > SkiMedal.reference(for: wall).time && goal < calm.elapsed)
+        print("OK neiges : damée, poudreuse et bosses")
+    }
+
     // Un joueur à 0,2 s de réaction et aux gestes imprécis doit maîtriser sa ligne.
     // Ce test ne remplace pas une vraie partie. Il empêche le retour des oscillations.
     for mode in [SkiControls.Mode.arrows,.slide] {

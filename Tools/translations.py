@@ -14,6 +14,10 @@ LANGUAGES = ("en", "nl", "it", "de")
 
 # français | anglais | néerlandais | italien | allemand
 APP = """
+Damée|Groomed|Geprepareerd|Battuta|Präpariert
+Bosses|Moguls|Buckels|Gobbe|Buckel
+Passez par les creux et tournez sur les crêtes. Trop vite tout droit, les bosses vous renvoient en l’air.|Ski the troughs and turn on the crests. Too fast straight down, the moguls throw you into the air.|Ski door de geulen en draai op de toppen. Te snel rechtdoor lanceren de buckels je de lucht in.|Passa negli avvallamenti e gira sulle creste. Troppo veloce in linea retta, le gobbe ti lanciano in aria.|Fahr durch die Mulden und dreh auf den Kuppen. Zu schnell geradeaus werfen dich die Buckel in die Luft.
+La neige profonde freine et les skis tournent moins court. Gardez de l’élan.|Deep snow slows you down and your skis turn wider. Keep your momentum.|Diepe sneeuw remt af en je ski’s draaien ruimer. Houd vaart.|La neve profonda frena e gli sci girano più larghi. Mantieni lo slancio.|Tiefschnee bremst und die Ski drehen weiter. Behalte den Schwung.
 Conduire la dameuse|Drive the snow groomer|Bestuur de pistenbully|Guida il gatto delle nevi|Pistenraupe fahren
 Après la chute de neige|After the snowfall|Na de sneeuwval|Dopo la nevicata|Nach dem Schneefall
 Fin de journée|End of the day|Einde van de dag|Fine giornata|Ende des Skitags

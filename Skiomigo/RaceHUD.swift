@@ -266,6 +266,42 @@ struct EventPicker: View {
     }
 }
 
+extension SkiSnow {
+    var title: String {
+        switch self {
+        case .groomed: String(localized: "Damée")
+        case .powder: String(localized: "Poudreuse")
+        case .moguls: String(localized: "Bosses")
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .groomed: "line.3.horizontal"
+        case .powder: "snowflake"
+        case .moguls: "water.waves"
+        }
+    }
+}
+
+/// État de la neige, avant le choix de l'épreuve.
+struct SnowPicker: View {
+    let snows: [SkiSnow]
+    let chosen: SkiSnow
+    let select: (SkiSnow) -> Void
+    var body: some View {
+        HStack(spacing:6) {
+            ForEach(snows,id:\.self) { snow in
+                Button { select(snow) } label: {
+                    Label(snow.title,systemImage:snow.symbol).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.7)
+                        .padding(.horizontal,6).frame(maxWidth:.infinity,minHeight:40)
+                        .foregroundStyle(snow == chosen ? Alpine.ink : .white)
+                        .background(snow == chosen ? Alpine.lime : .white.opacity(0.12),in:.capsule)
+                }.buttonStyle(.plain).accessibilityAddTraits(snow == chosen ? .isSelected : [])
+            }
+        }
+    }
+}
+
 struct AvatarPicker: View {
     @Binding var avatar: SkiStyle
     var body: some View {

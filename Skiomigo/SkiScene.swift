@@ -194,7 +194,7 @@ struct SkiScene: UIViewRepresentable {
         rig.rivalPose.style = round.avatar
         // Extension quand la neige se dérobe, flexion dans les creux.
         // En vol, ramener les genoux, puis tendre les jambes avant de toucher.
-        let terrain = round.fall != nil ? 0.3 : round.airborne ? Float(round.rise > -2.5 ? 0.45 : -0.1) : Float(round.load-1/hypot(1,round.grade))*0.5
+        let terrain = round.fall != nil ? 0.3 : round.airborne ? Float(round.rise > -2.5 ? 0.45 : -0.1) : Float(round.load-1/hypot(1,round.grade))*0.5+Float((round.swell.rise-0.15)*1.1)*(world.moguls == nil ? 0 : 1)
         rig.pose.update(dt: dt,speed: Float(round.glide),steering: Float(round.steer*0.56),
                         lateral: Float(round.lateralSpeed),bend: Float(round.sway),terrain: terrain,
                         distance: Float(round.distance),tuck: Float(round.tuck))
@@ -202,6 +202,8 @@ struct SkiScene: UIViewRepresentable {
         rig.heading = simd_length(heading) > 0.1 ? simd_normalize(heading) : facing
         let spot = place(round.distance,lane: round.lane,lateral: round.lateralSpeed,speed: round.glide,facing: facing)
         let normal = spot.normal, right = spot.right
+        // Bosse sous un skieur tombé.
+        let bed = MountainPoint(0,Float(round.swell.rise),0)
         view.isPlaying = round.playing
         let pace = SkiClock.framesPerSecond
         if view.preferredFramesPerSecond != pace { view.preferredFramesPerSecond = pace }
@@ -233,7 +235,7 @@ struct SkiScene: UIViewRepresentable {
         if let fall = round.fall {
             // Une roulade, une glissade sur le flanc, puis on se relève.
             var ground = simd_float4x4(spot.orientation)
-            ground.columns.3 = MountainPoint4(spot.position-normal*SkiPose.clearance,1)
+            ground.columns.3 = MountainPoint4(spot.position+bed-normal*SkiPose.clearance,1)
             let down = SkiRider.Tumble(progress: Float(fall.progress),side: Float(fall.side),speed: Float(round.glide),ground: ground)
             tumble = down
             let t = down.progress, lying = down.lying, side = down.side
@@ -243,7 +245,7 @@ struct SkiScene: UIViewRepresentable {
             // Deux rebonds amortis, puis le corps s'enfonce un peu dans la neige.
             let hop = 0.55*sin(Float.pi*min(1,t/0.3))+(t > 0.3 ? 0.16*sin(Float.pi*min(1,(t-0.3)/0.16)) : 0)
             rider.simdOrientation = spot.orientation*spin*roll
-            rider.simdPosition = spot.position+normal*(0.72-0.51*lying+hop)-rider.simdOrientation.act(waist)
+            rider.simdPosition = spot.position+bed+normal*(0.72-0.51*lying+hop)-rider.simdOrientation.act(waist)
         }
         if rig.flying != round.airborne { rig.flying = round.airborne; rig.skier.settle() }
         // À la réception, les deux skis soulèvent une gerbe.
@@ -253,7 +255,7 @@ struct SkiScene: UIViewRepresentable {
         if round.airborne { rig.tracks.lift() }
         else if let tumble, delta > 0 && !reset {
             // Le corps laisse un sillon large et irrégulier, interrompu par les rebonds.
-            if tumble.lying > 0.5, tumble.progress > 0.24 { rig.tracks.slide(center: spot.position+normal*(0.014-SkiPose.clearance),across: right) }
+            if tumble.lying > 0.5, tumble.progress > 0.24 { rig.tracks.slide(center: spot.position+bed+normal*(0.014-SkiPose.clearance),across: right) }
             else { rig.tracks.lift() }
         }
         else if delta > 0 && !reset {
@@ -302,7 +304,7 @@ struct SkiScene: UIViewRepresentable {
         var eye = f.lane(rig.side*0.88)-rig.heading*back+MountainPoint(0,2.25,0)
         eye.y = max(eye.y,world.frame(round.distance-Double(back)).lane(rig.side*0.88).y+1.3)
         // Suivre une partie du vol : le skieur monte dans l’image et son ombre reste au sol.
-        eye.y += Float(round.lift)*0.5
+        eye.y += Float(round.hover)*0.5
         var focus = eye+flat*10-MountainPoint(0,10*tan(viewPitch+0.16*rig.near),0)-right*Float(rig.side*1.1)
         var up = simd_normalize(MountainPoint(0,1,0)+right*rig.lean)
         if showcase {

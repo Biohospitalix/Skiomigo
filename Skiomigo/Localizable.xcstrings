@@ -2045,6 +2045,34 @@
         }
       }
     },
+    "Bosses": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buckel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moguls"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gobbe"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buckels"
+          }
+        }
+      }
+    },
     "Bravo, à vous de jouer !": {
       "localizations": {
         "de": {
@@ -2909,6 +2937,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maak een herinneringskaart"
+          }
+        }
+      }
+    },
+    "Damée": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Präpariert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groomed"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battuta"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geprepareerd"
           }
         }
       }
@@ -5713,6 +5769,34 @@
         }
       }
     },
+    "La neige profonde freine et les skis tournent moins court. Gardez de l’élan.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiefschnee bremst und die Ski drehen weiter. Behalte den Schwung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep snow slows you down and your skis turn wider. Keep your momentum."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La neve profonda frena e gli sci girano più larghi. Mantieni lo slancio."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diepe sneeuw remt af en je ski’s draaien ruimer. Houd vaart."
+          }
+        }
+      }
+    },
     "La vidéo n'a pas pu être créée. Vérifiez le réseau (fond de carte) et réessayez.": {
       "localizations": {
         "de": {
@@ -7165,6 +7249,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ga tussen de vlaggen door. Aanraken is vallen, ernaast kost 3 s."
+          }
+        }
+      }
+    },
+    "Passez par les creux et tournez sur les crêtes. Trop vite tout droit, les bosses vous renvoient en l’air.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahr durch die Mulden und dreh auf den Kuppen. Zu schnell geradeaus werfen dich die Buckel in die Luft."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ski the troughs and turn on the crests. Too fast straight down, the moguls throw you into the air."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passa negli avvallamenti e gira sulle creste. Troppo veloce in linea retta, le gobbe ti lanciano in aria."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ski door de geulen en draai op de toppen. Te snel rechtdoor lanceren de buckels je de lucht in."
           }
         }
       }

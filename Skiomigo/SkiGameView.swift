@@ -125,6 +125,7 @@ struct SkiGameView: View {
     @AppStorage("game.avatar") private var avatar = SkiStyle.alpine
     @AppStorage("game.goal") private var goal = SkiGoal.time
     @AppStorage("game.event") private var event = SkiEvent.giant
+    @AppStorage("game.snow") private var snow = SkiSnow.groomed
     // Nouvelle clé : les commandes ont changé, repartir du mode conseillé.
     @AppStorage("game.controls") private var mode = SkiControls.Mode.arrows
     @AppStorage("game.training") private var training = false
@@ -145,14 +146,20 @@ struct SkiGameView: View {
     @State private var motion = SkiMotion()
     @State private var arcade = false
 
-    private struct Load: Equatable { let index: Int, event: SkiEvent }
+    private struct Load: Equatable { let index: Int, event: SkiEvent, snow: SkiSnow }
     private var course: SkiCourse { staged ?? day.runs[index] }
-    private var chosen: SkiEvent { day.runs.isEmpty ? .free : day.runs[index].best(event) }
+    /// Neige demandée si la piste s'y prête.
+    private var surface: SkiSnow {
+        guard !day.runs.isEmpty else { return .groomed }
+        let list = day.runs[index].snows
+        return list.contains(snow) ? snow : list[0]
+    }
+    private var chosen: SkiEvent { day.runs.isEmpty || surface != .groomed ? .free : day.runs[index].best(event) }
     @State private var countdown: Int?
     @State private var sound = SkiSound()
 
     private struct Setup: Equatable {
-        let index: Int, event: SkiEvent, avatar: SkiStyle, goal: SkiGoal, ready: Bool, training: Bool, arcade: Bool
+        let index: Int, event: SkiEvent, snow: SkiSnow, avatar: SkiStyle, goal: SkiGoal, ready: Bool, training: Bool, arcade: Bool
     }
 
     // Sans tremplin, seule la course au temps est proposée.
@@ -207,13 +214,13 @@ struct SkiGameView: View {
                     .toolbar { Button("Fermer") { overview = false } }
             }
         }
-        .task(id: Load(index:index,event:chosen)) {
+        .task(id: Load(index:index,event:chosen,snow:surface)) {
             guard !day.runs.isEmpty else { return }
             ready = false
             world = nil
             countdown = nil
             round = fresh()
-            let course = day.runs[index].staged(chosen)
+            let course = day.runs[index].staged(chosen,snow: surface)
             staged = course
             inset = nil
             let p = course.middle
@@ -259,7 +266,7 @@ struct SkiGameView: View {
                 #endif
             }
         }
-        .task(id: Setup(index:index,event:course.event,avatar:avatar,goal:goal,ready:ready,training:training,arcade:steeringMode == .lanes)) {
+        .task(id: Setup(index:index,event:course.event,snow:course.snow,avatar:avatar,goal:goal,ready:ready,training:training,arcade:steeringMode == .lanes)) {
             guard !day.runs.isEmpty, ready else { return }
             if !round.playing {
                 if round.distance == 0 { round = fresh() }
@@ -492,7 +499,7 @@ struct SkiGameView: View {
             Group {
                 if let world {
                     SkiScene(world:world,round:round,sky:sky,ghost:ghost,
-                             showcase:round.distance == 0 && !round.playing && countdown == nil).id("\(index) \(course.event)")
+                             showcase:round.distance == 0 && !round.playing && countdown == nil).id("\(index) \(course.event) \(course.snow)")
                 } else if ready {
                     SkiSlope(course:course,round:round,difficulty:difficulty,title:title)
                 } else { ProgressView() }
@@ -597,13 +604,26 @@ struct SkiGameView: View {
     private func controls(_ course: SkiCourse) -> some View {
         let finished = round.distance >= course.length
         return ViewThatFits(in:.vertical) {
-            VStack(spacing:10) {
+            setup(course,finished,hints:true)
+            // Petit écran : garder tous les choix, laisser les explications aux gestes.
+            setup(course,finished,hints:false)
+            actions(course,finished)
+        }.multilineTextAlignment(.center).padding(14)
+    }
+
+    private func setup(_ course: SkiCourse, _ finished: Bool, hints: Bool) -> some View {
+            VStack(spacing:hints ? 10 : 8) {
                 if finished {
                     FinishPanel(course:course,round:round,reference:reference,jumping:jumping,
                                 personalBest:personalBest,previous:ghost?.time)
                 } else if round.distance == 0 {
                     AvatarPicker(avatar:$avatar)
-                    EventPicker(events:day.runs[index].events,chosen:chosen) { event = $0 }
+                    if day.runs[index].snows.count > 1 {
+                        SnowPicker(snows:day.runs[index].snows,chosen:surface) { snow = $0 }
+                    }
+                    if surface == .groomed {
+                        EventPicker(events:day.runs[index].events,chosen:chosen) { event = $0 }
+                    }
                     if course.jumps > 0 {
                         Picker("Objectif",selection:$goal) {
                             Text("Chrono").tag(SkiGoal.time)
@@ -611,19 +631,19 @@ struct SkiGameView: View {
                         }.pickerStyle(.segmented).colorScheme(.dark)
                     }
                     ModePicker(mode:$mode)
-                    Label { steeringMode.faster } icon: { Image(systemName:"gauge.with.dots.needle.67percent") }
-                        .font(.footnote.bold()).foregroundStyle(Alpine.lime)
+                    if hints { Label { steeringMode.faster } icon: { Image(systemName:"gauge.with.dots.needle.67percent") }
+                        .font(.footnote.bold()).foregroundStyle(Alpine.lime) }
                     if training { Text("Entraînement : vitesse limitée, piquets sans chute, hors Top 10.").font(.footnote).foregroundStyle(Alpine.lime) }
-                    Text(jumping ? String(localized:"Arrivez en schuss et faites le geste de frein sur la bosse ou le tremplin. Jouez à l’arrêt.") :
+                    if hints || course.snow == .moguls { Text(jumping ? String(localized:"Arrivez en schuss et faites le geste de frein sur la bosse ou le tremplin. Jouez à l’arrêt.") :
+                            course.snow == .moguls ? String(localized:"Passez par les creux et tournez sur les crêtes. Trop vite tout droit, les bosses vous renvoient en l’air.") :
+                            course.snow == .powder ? String(localized:"La neige profonde freine et les skis tournent moins court. Gardez de l’élan.") :
                             course.event == .free ? String(localized:"Aucune porte, choisissez votre ligne. Jouez à l’arrêt.") :
-                            String(localized:"Porte manquée : 3 s. Piquet ou fanion touché : chute ! Jouez à l’arrêt.")).font(.footnote)
+                            String(localized:"Porte manquée : 3 s. Piquet ou fanion touché : chute ! Jouez à l’arrêt.")).font(.footnote) }
                     MedalTargets(reference:reference,jumping:jumping)
                 }
                 record
                 actions(course,finished)
             }.fixedSize(horizontal:false,vertical:true)
-            actions(course,finished)
-        }.multilineTextAlignment(.center).padding(14)
     }
 
     private func actions(_ course: SkiCourse, _ finished: Bool) -> some View {
