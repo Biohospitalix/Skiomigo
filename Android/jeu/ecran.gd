@@ -68,6 +68,11 @@ static func event_title(event: String) -> String:
 		"superg": return T("Super-G")
 		"downhill": return T("Course de descente")
 	return T("Géant")
+static func snow_title(snow: String) -> String:
+	match snow:
+		"powder": return T("Poudreuse")
+		"moguls": return T("Bosses")
+	return T("Damée")
 static func avatar_title(style: String) -> String:
 	match style:
 		"telemark": return T("Télémark")
@@ -376,9 +381,26 @@ func controls() -> void:
 				b.draw_string(bold(),Vector2(0,55),avatar_title(style),HORIZONTAL_ALIGNMENT_CENTER,b.size.x,12,ink))
 			row.add_child(b)
 		content.add_child(row)
-		var events := flow()
-		for event in course.events: events.add_child(button(event_title(event),game.choose.bind("event",event),event == course.event))
-		content.add_child(events)
+		if course.snows.size() > 1:
+			var covers := HBoxContainer.new()
+			covers.add_theme_constant_override("separation",6)
+			for snow in course.snows:
+				var chosen: bool = snow == course.snow
+				var b := button("",game.choose.bind("snow",snow),chosen,44)
+				b.size_flags_horizontal = SIZE_EXPAND_FILL
+				b.accessibility_name = snow_title(snow)
+				var ink := INK if chosen else Color.WHITE
+				b.draw.connect(func():
+					var wide := bold().get_string_size(snow_title(snow),HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
+					var x := (b.size.x-wide-23)/2
+					Icone.draw(b,snow,Vector2(x,13),18,ink)
+					b.draw_string(bold(),Vector2(x+23,27),snow_title(snow),HORIZONTAL_ALIGNMENT_LEFT,-1,14,ink))
+				covers.add_child(b)
+			content.add_child(covers)
+		if course.snow == "groomed":
+			var events := flow()
+			for event in course.events: events.add_child(button(event_title(event),game.choose.bind("event",event),event == course.event))
+			content.add_child(events)
 		if course.jumps > 0:
 			var goals := HBoxContainer.new()
 			goals.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -392,6 +414,8 @@ func controls() -> void:
 		content.add_child(tip)
 		if game.option("training",false): content.add_child(label(T("Entraînement : vitesse limitée, piquets sans chute, hors Top 10."),13,LIME,true))
 		content.add_child(label(T("Arrivez en schuss et faites le geste de frein sur la bosse ou le tremplin. Jouez à l’arrêt.") if game.jumping() else
+			T("Passez par les creux et tournez sur les crêtes. Trop vite tout droit, les bosses vous renvoient en l’air.") if course.snow == "moguls" else
+			T("La neige profonde freine et les skis tournent moins court. Gardez de l’élan.") if course.snow == "powder" else
 			T("Aucune porte, choisissez votre ligne. Jouez à l’arrêt.") if course.event == "free" else
 			T("Porte manquée : 3 s. Piquet ou fanion touché : chute ! Jouez à l’arrêt."),13,Color.WHITE,true))
 		content.add_child(medals())

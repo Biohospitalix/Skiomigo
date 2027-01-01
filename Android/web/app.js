@@ -293,9 +293,10 @@ function showTrack(id,all){
  main.scrollTop=0;played=tracks;
  main.innerHTML=`<div class="row">${button('back','Journal',icon('back'))}<b>${date(id)}</b></div><h2>${esc(all?tr('Revivre ma journée'):station(s)?.name||'Skiomigo')}</h2>
  <div class="replay">${mapPanel()}</div>
- <div class="row"><button id="play">▶</button><b id="meter"></b><select id="rate">${[1,2,4,8,15].map(n=>`<option value="${n}" ${n===4?'selected':''}>×${n}</option>`).join('')}</select></div>
+ <div class="row"><button id="play">▶</button><b id="meter"></b>${button('reliveHere','Revivre en 3D',icon('play'))}<select id="rate">${[1,2,4,8,15].map(n=>`<option value="${n}" ${n===4?'selected':''}>×${n}</option>`).join('')}</select></div>
  <input aria-label="Replay" id="seek" type="range" min="0" max="${points.length-1}" value="0">
  ${button('story','Partager une vidéo',undefined,'primary')}
+ ${button('relive','Revivre une descente en 3D',undefined,'primary')}
  ${button('mine','Jouer mes descentes',undefined,'primary lime')}
  ${all?'':`<div class="card">${grid([...basic(s),['Remontées',s.lifts],['Vitesse max',speed(s.max)],['Moyenne',speed(s.average)],['Durée',clock(s.duration)],['Altitude max',round(s.top)+' m'],['Calories',round(s.cal)+' kcal']])}
  ${line('export','Exporter en GPX')}${button('delete','Supprimer',undefined,'danger')}</div>
@@ -306,6 +307,7 @@ function showTrack(id,all){
  function render(){
   const p=points[i];map.mark(p);seek.value=i;
   $('#meter').textContent=speed(p[3])+' · '+round(p[2])+' m · '+new Date(p[4]).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  $('[data-key=reliveHere]').style.visibility=downhill[i]?'':'hidden';
  }
  function step(now){
   let before=i;
@@ -324,6 +326,7 @@ function showTrack(id,all){
  seek.oninput=()=>{i=+seek.value;elapsed=0;render()};
  render();if(all)play.click();
 }
+const stopReplay=()=>{if($('#play')?.textContent==='Ⅱ')$('#play').click()};
 const fields=[['weight','Poids (kg)',75,20,300],['pause','Pause automatique (min)',5,0,180],['stop','Arrêt automatique (min)',90,0,360],['late','Arrêt en fin de journée (min)',15,0,180]];
 function settings(){
  const late=+(localStorage.lateTime??990);
@@ -356,6 +359,8 @@ document.onclick=e=>{
  if(k.startsWith('cabins')){showLifts(byId(k.slice(6)));return}
  if(k.startsWith('select')){resort=resorts.find(r=>r.id===k.slice(6));localStorage.station=resort.id;chosen=null;go(1);return}
  if(k.startsWith('area')&&k!=='areas'){game=resorts.find(r=>r.id===k.slice(4));level='';go(4);return}
+ if(/^relive\d/.test(k)){Device.play(reliveOrder([revived[+k.slice(6)]],false));return}
+ if(k.startsWith('groom')){groomResort(game,k.slice(5));return}
  if(k.startsWith('course')){playCourse(game,entries[+k.slice(6)]);return}
  if(/^feature\d/.test(k)){closeSheet();showFeature(planRows[+k.slice(7)]);frameFeature();return}
  if(k.startsWith('plan-')){planFilter=+k.slice(5);showPlan();return}
@@ -387,6 +392,11 @@ document.onclick=e=>{
  case 'lifts':showLifts(resort);break;
  case 'explore':explore();break;
  case 'exploredMap':closeSheet();go(1);break;
+ case 'relive':stopReplay();relivePicker(played);break;
+ case 'reliveHere':{
+  const at=played.flatMap(t=>t.points)[+$('#seek').value][4],d=descents(played).find(d=>d.points[0][4]<=at&&at<=d.points[d.points.length-1][4]);
+  if(d){stopReplay();Device.play(reliveOrder([d],false))}break;
+ }
  case 'mine':playTracks(played);break;
  case 'opinion':Device.open('mailto:contact@kilomigo.com?subject=Skiomigo%20Android');break;
  case 'privacy':privacy();break;
@@ -394,7 +404,7 @@ document.onclick=e=>{
  case 'ideas':Device.open('https://github.com/Biohospitalix/Skiomigo/discussions/categories/ideas');break;
  case 'settings':settings();break;
  case 'back':back();break;
- case 'story':if($('#play').textContent!=='▶')$('#play').click();storySheet(detail);break;
+ case 'story':stopReplay();storySheet(detail);break;
  case 'lastMovie':lastMovie();break;
  case 'saveMovie':Device.save();break;
  case 'removeMovie':sheet('Supprimer cette vidéo ?',button('deleteMovie','Supprimer',undefined,'danger'));break;

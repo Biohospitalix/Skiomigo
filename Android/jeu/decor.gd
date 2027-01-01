@@ -160,16 +160,39 @@ static func net() -> ImageTexture:
 static var velvet: ImageTexture
 static var fence: ImageTexture
 
+## Maillage préparé par Java. `part` : 0 points, 1 normales, 2 texture, 3 faces, 4 nature du sol.
+static func read(part: Callable) -> ArrayMesh:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	var points: PackedVector3Array = part.call(0).to_vector3_array()
+	if points.is_empty(): return null
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = part.call(1).to_vector3_array()
+	var uv: PackedVector2Array = part.call(2).to_vector2_array()
+	if uv.size() == points.size(): arrays[Mesh.ARRAY_TEX_UV] = uv
+	var faces: PackedInt32Array = part.call(3).to_int32_array()
+	if not faces.is_empty(): arrays[Mesh.ARRAY_INDEX] = faces
+	var flags := 0
+	var soil: PackedByteArray = part.call(4)
+	if soil.size() == 4*points.size():
+		arrays[Mesh.ARRAY_CUSTOM0] = soil
+		flags = Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[],{},flags)
+	return mesh
+
 func build(ski: Object, course: Dictionary, title: String, difficulty: String) -> void:
-	holder.queue_free()
+	var old := holder
 	holder = Node3D.new()
 	add_child(holder)
+	# Retiré à la fin : la dameuse change de secteur sans image vide.
+	old.queue_free()
 	length = course.length
 	centers = ski.axis(false).to_vector3_array()
 	rights = ski.axis(true).to_vector3_array()
 	exposure = ski.exposure()
 	if not velvet: velvet = corduroy(); fence = net()
-	var ground := shader("neige")
+	var ground: ShaderMaterial = course.get("ground",null) if course.has("ground") else shader("neige")
 	ground.set_shader_parameter("cliff",Vector3(course.rock[0],course.rock[1],course.rock[2]))
 	var groomed := shader("damage")
 	groomed.set_shader_parameter("velours",velvet)
@@ -177,6 +200,7 @@ func build(ski: Object, course: Dictionary, title: String, difficulty: String) -
 		groomed.set_shader_parameter("texture_velours",false)
 		groomed.set_shader_parameter("profonde",true)
 		groomed.set_shader_parameter("teinte",Color(0.93,0.965,1))
+	if course.get("snow","") == "moguls": groomed = shader("bosses")
 	var kicker := shader("damage")
 	kicker.set_shader_parameter("texture_velours",false)
 	kicker.set_shader_parameter("teinte",Color(0.9,0.95,1))
@@ -185,39 +209,23 @@ func build(ski: Object, course: Dictionary, title: String, difficulty: String) -
 	mesh_net.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mesh_net.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	var ink: Color = GRADES.get(difficulty,GRADES.other)
-	var looks := {groomed = groomed, ramps = kicker, shoulder = ground, nets = mesh_net, dye = plain(Color(0,0.3,1,0.62),true),
+	var looks := {ramps = kicker, shoulder = ground, nets = mesh_net, dye = plain(Color(0,0.3,1,0.62),true),
 		edge = plain(Color(0.79,0.87,0.97)), bank = plain(Color(0.94,0.975,1)), orange = plain(Color(1,0.34,0)),
 		red = plain(Color(0.95,0.035,0.14)), blue = plain(Color(0,0.48,1)), white = plain(Color.WHITE), dark = plain(Color(0.03,0.07,0.14)),
 		markers = plain(ink), steel = plain(Color(0.333,0.333,0.333)), light = plain(Color(0.66,0.7,0.74)), cabins = plain(Color(1,0.23,0.19)),
 		timber = plain(Color(0.39,0.24,0.17)), roofs = plain(Color.WHITE), windows = plain(Color(0.98,0.73,0.36)), eaves = plain(Color(0.23,0.12,0.095))}
 	for name in ski.meshes():
-		var arrays := []
-		arrays.resize(Mesh.ARRAY_MAX)
-		var points: PackedVector3Array = ski.mesh(name,0).to_vector3_array()
-		if points.is_empty(): continue
-		arrays[Mesh.ARRAY_VERTEX] = points
-		arrays[Mesh.ARRAY_NORMAL] = ski.mesh(name,1).to_vector3_array()
-		var uv: PackedVector2Array = ski.mesh(name,2).to_vector2_array()
-		if uv.size() == points.size(): arrays[Mesh.ARRAY_TEX_UV] = uv
-		var faces: PackedInt32Array = ski.mesh(name,3).to_int32_array()
-		if not faces.is_empty(): arrays[Mesh.ARRAY_INDEX] = faces
-		var flags := 0
-		var soil: PackedByteArray = ski.mesh(name,4)
-		if soil.size() == 4*points.size():
-			arrays[Mesh.ARRAY_CUSTOM0] = soil
-			flags = Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
-		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[],{},flags)
+		var mesh := read(func(part): return ski.mesh(name,part))
+		if not mesh: continue
 		var land: bool = name.begins_with("terrain") or name == "shoulder"
-		mesh.surface_set_material(0,ground if land else looks[name])
+		mesh.surface_set_material(0,ground if land else groomed if name.begins_with("groomed") else looks[name])
 		var node := MeshInstance3D.new()
 		node.mesh = mesh
 		if land: node.layers = 2
-		if land or name in ["dye","nets","groomed"]: node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if land or name in ["dye","nets"] or name.begins_with("groomed"): node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(node)
 	plant(ski)
-	discs(title,ink)
-	apply(sky)
+	if not course.has("ground"): discs(title,ink); apply(sky)
 
 ## Sapins en instances, un MultiMesh par carré de 250 m.
 func plant(ski: Object) -> void:

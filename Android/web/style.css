@@ -76,3 +76,6 @@ progress{width:100%;height:8px}details{padding:10px 0;border-bottom:1px solid #8
 .tag{width:42px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff}.map:has(#feature:not(:empty)) .controls{bottom:214px}.map:has(#feature:not(:empty)) .credit{bottom:208px}.replay #feature{display:none}
 
 .row.cam{gap:6px}.row.cam>:first-child{flex:1;min-width:0}.row.cam>:last-child{flex:0 0 48px;width:48px;min-height:48px;padding:0;text-align:center}
+.mark{font-style:normal;font-size:24px;width:34px;text-align:center}
+#picks p{display:flex;gap:8px;overflow-x:auto;margin:10px 0}#picks button{flex:0 0 auto;background:var(--paper);font-size:14px}#picks [aria-pressed=true]{background:var(--lime)}
+[data-key=reliveHere]{padding:8px 12px;font-size:13px}[data-key=reliveHere] svg{width:20px}

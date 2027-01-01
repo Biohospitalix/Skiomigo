@@ -12,27 +12,36 @@ const big={maxBuffer:1<<28};
 const r=json('europe-index.json').find(r=>r.name.includes('Zermatt'))||json('europe-index.json')[0];
 const europe=zlib.inflateRawSync(fs.readFileSync(app+'europe.bin').subarray(r.offset,r.offset+r.size)).toString();
 fs.writeFileSync(work+'/europe.json',europe);
-const sources=['Shared/OutingTrack','Shared/OutingReplay','Shared/Models','Shared/SkiEngine','Skiomigo/PisteStore','Skiomigo/SkiGame','Skiomigo/SkiControls','Skiomigo/SkiLesson','Skiomigo/SkiPose','Skiomigo/SkiSynth','Skiomigo/SkiCatalogue','Skiomigo/SkiTerrain','Android/tests/reference/main'].map(f=>f+'.swift');
+const sources=['Shared/OutingTrack','Shared/OutingReplay','Shared/Models','Shared/SkiEngine','Skiomigo/PisteStore','Skiomigo/SkiGame','Skiomigo/SkiControls','Skiomigo/SkiLesson','Skiomigo/SkiPose','Skiomigo/SkiSynth','Skiomigo/SkiCatalogue','Skiomigo/SkiTerrain','Skiomigo/Groomer','Skiomigo/SkiRelive','Android/tests/reference/main'].map(f=>f+'.swift');
 if(!process.argv.includes('--garder')){
  execFileSync('swiftc',['-O',...sources,'-o','Android/'+work+'/reference'],{cwd:'..',stdio:'inherit'});
  fs.writeFileSync(work+'/swift.json',execFileSync('Android/'+work+'/reference',['Android/'+work+'/europe.json'],{cwd:'..',...big}));
 }
 const swift=JSON.parse(fs.readFileSync(work+'/swift.json'));
 fs.writeFileSync(work+'/runs.tsv',swift.runs.map(r=>[r.difficulty,r.profiled,r.powder,r.points.flat().join(',')].join('\t')).join('\n'));
+// Domaine entier pour la dameuse, et traces GPS des descentes à revivre.
+fs.writeFileSync(work+'/domaine.tsv',json('Pistes/resort-775634f8f5f5b072.json').runs.map(l=>[l.n,l.d||'',l.c.join(',')].join('\t')).join('\n'));
+fs.writeFileSync(work+'/descentes.tsv',swift.relived.map(r=>r.points.flat().join(',')).join('\n'));
 const jdk=process.env.JAVA_HOME+'/bin/';
-execFileSync(jdk+'javac',['-d',work+'/classes','src/Slope.java','src/Descent.java','src/Controls.java','src/Relief.java','src/Sound.java','tests/Parity.java'],{stdio:'inherit'});
+execFileSync(jdk+'javac',['-d',work+'/classes','src/Slope.java','src/Moguls.java','src/Descent.java','src/Controls.java','src/Relief.java','src/Sound.java','src/Groom.java','src/Relive.java','tests/Parity.java'],{stdio:'inherit'});
 const java=JSON.parse(execFileSync(jdk+'java',['-cp',work+'/classes','fr.jgrosjean.skiomigo.Parity',work+'/runs.tsv'],{...big,stdio:['ignore','pipe','inherit']}));
 const worst={};
 const near=(what,a,b,limit)=>{const d=Math.abs(a-b);worst[what]=Math.max(worst[what]||0,d);assert(d<=limit,`${what} : iPhone ${a}, Android ${b}`)};
 const all=(what,a,b,limit)=>{assert.equal(a.length,b.length,what);a.forEach((v,i)=>near(what,v,b[i],limit))};
-swift.runs.forEach((s,i)=>{assert.equal(s.key,java.runs[i].key);assert.deepEqual(s.events,java.runs[i].events);all('bosses',s.bumps,java.runs[i].bumps,1e-9);near('longueur (m)',s.length,java.runs[i].length,1e-6)});
+swift.runs.forEach((s,i)=>{assert.equal(s.key,java.runs[i].key);assert.deepEqual(s.events,java.runs[i].events);all('bosses',s.bumps,java.runs[i].bumps,1e-9);near('longueur (m)',s.length,java.runs[i].length,1e-6);assert.deepEqual([s.snows,s.keys],[java.runs[i].snows,java.runs[i].keys]);all('champ de bosses',s.field,java.runs[i].field,1e-9)});
 assert.equal(swift.times.length,java.times.length);
 const turned=new Set();
 swift.times.forEach((s,i)=>{
- const j=java.times[i],name=swift.runs[s.run].name+' '+s.event+' '+s.style;
+ const j=java.times[i],name=swift.runs[s.run].name+' '+s.snow+' '+s.event+' '+s.style;
  // Départ parfaitement droit : le dernier bit de cos() décide du côté de la première porte.
  if(s.gates.length&&Math.sign(s.gates[1])!==Math.sign(j.gates[1]))turned.add(s.run+s.event);
  if(turned.has(s.run+s.event))return;
+ // Dans les bosses, le pilote automatique choisit sans cesse entre deux creux : le dernier bit de sin() finit
+ // par changer un choix. Même physique pendant 30 s, puis un temps voisin. Les commandes du joueur restent exactes.
+ if(s.snow==='moguls'&&(s.limit||s.style==='reference')){
+  all('bosses, 30 s de pilote',s.lane.slice(0,120),j.lane.slice(0,120),1e-6);
+  near('bosses, pilote (% du temps)',0,(j.time/s.time-1)*100,4);near('bosses, pilote (chutes)',s.falls,j.falls,3);return;
+ }
  near('temps (s)',s.time,j.time,.0005);near('vitesse (m/s)',s.top,j.top,.001);
  assert.deepEqual([s.points,s.falls,s.jumps],[j.points,j.falls,j.jumps],name);
  all('portes',s.gates,j.gates,1e-6);all('trajectoire',s.lane,j.lane,1e-4);
@@ -46,6 +55,19 @@ swift.grounds.forEach((s,i)=>{
  all('axe (m)',s.centers,j.centers,.002);all('ombre',s.sun,j.sun,1e-4);all('bâtiments (m)',s.houses,j.houses,.01);
 });
 all('musique',swift.music,java.music,1e-5);all('neige',swift.snow,java.snow,1e-3);
+swift.groomed.forEach((s,i)=>{
+ const j=java.groomed[i];
+ assert.equal(s.runs,j.runs);all('dameuse, piste voisine (m)',s.near,j.near,.02);all('dameuse, sol et neige (m)',s.ground,j.ground,.02);
+ all('dameuse, conduite',s.drive,j.drive,.05);near('dameuse, repères',s.marks,j.marks,1);near('dameuse, cases',s.cells,j.cells,2);near('dameuse, surface (m²)',s.swept,j.swept,3);
+ const sum=t=>t.reduce((v,x,k)=>v+(k%3===2?x:0),0);near('dameuse, neige travaillée (%)',0,(sum(j.tiles)/sum(s.tiles)-1)*100,.5);
+ near('dameuse, neige relue',Math.min(...s.back.slice(0,-2)),Math.min(...j.back.slice(0,-2)),.02);
+});
+swift.relived.forEach((s,i)=>{
+ const j=java.relived[i];
+ assert.deepEqual([s.title,s.stretches],[j.title,j.stretches]);near('revivre, longueur (m)',s.length,j.length,1e-6);
+ all('revivre, trajectoire',s.states,j.states,1e-5);near('revivre, extrait (s)',s.highlight,j.highlight,0);
+});
+console.log('Revivre :',swift.relived.map(r=>r.title+' '+Math.round(r.length)+' m').join(', '),'· dameuse :',swift.groomed.map(g=>g.cells*8+' m²').join(', '));
 // Catalogue JavaScript : mêmes pistes, mêmes tronçons, mêmes identifiants, même sélection.
 const box=vm.createContext({asset:n=>json(n+'.json'),tr:s=>s,norm:s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),planOf:()=>({}),console,atob});
 vm.runInContext(fs.readFileSync('web/courses.js','utf8')+';this.courseEntries=courseEntries;this.mainCourses=mainCourses;this.detailIndex=detailIndex;this.fineProfile=fineProfile',box);

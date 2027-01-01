@@ -3,11 +3,32 @@ let rendering=false,cancelStory=()=>{};
 function lastMovie(){
  sheet('Dernière vidéo',button('saveMovie','Enregistrer la vidéo',undefined,'primary')+button('removeMovie','Supprimer',undefined,'danger'));
 }
-function storySheet(id){
- sheet('Résumé de la journée','<p>Film vertical de 30 à 60 secondes avec tracé, statistiques et jusqu’à 16 photos.</p><input id="photos" type="file" accept="image/*" multiple><p>Gardez cet écran ouvert. La création remplacera la vidéo précédente sur ce téléphone.</p><button class="primary" id="create">'+tr('Créer la vidéo')+'</button>');
- $('#create').onclick=()=>createMovie(id,Array.from($('#photos').files).slice(0,16));
+// Retour du jeu : un extrait demandé par le résumé, ou le film d'une seule descente.
+let filming=null;
+function filmed(){
+ const made=JSON.parse(Device.films());
+ if(filming){const done=filming;filming=null;done(made?.films||null);return}
+ if(made?.movie&&Device.keepFilm()){go(2);lastMovie()}
 }
-function painter(canvas,tracks,images,id){
+function storySheet(id){
+ const runs=descents(played),top=runs.reduce((a,d)=>!a||fastest(d)>fastest(a)?d:a,null),deep=runs.filter(d=>d!==top).reduce((a,d)=>!a||vertical(d)>vertical(a)?d:a,null);
+ // La plus rapide, puis celle au plus grand dénivelé.
+ const picks=new Set(runs.map((d,i)=>d===top||d===deep?i:-1).filter(i=>i>=0));
+ sheet('Résumé de la journée','<p>Film vertical de 30 à 60 secondes avec tracé, statistiques et jusqu’à 16 photos.</p>'+(runs.length?`<label class="line">${esc(tr('Descentes en 3D'))}<input type="checkbox" id="relives" ${localStorage.relives==='0'?'':'checked'}></label><div id="picks"><small>${esc(tr('Le meilleur moment de chaque descente choisie, rejoué dans le décor du jeu. Trois au maximum. Gardez Skiomigo ouvert pendant leur création.'))}</small><p class="chips">${runs.map((d,i)=>`<button data-pick="${i}" aria-pressed="${picks.has(i)}">${esc(format('Descente %lld',i+1))} · ${speed(fastest(d))}</button>`).join('')}</p></div>`:'')+'<input id="photos" type="file" accept="image/*" multiple><p>Gardez cet écran ouvert. La création remplacera la vidéo précédente sur ce téléphone.</p><button class="primary" id="create">'+tr('Créer la vidéo')+'</button>');
+ const wanted=$('#relives'),box=$('#picks');
+ if(wanted){
+  const show=()=>{box.hidden=!wanted.checked;localStorage.relives=wanted.checked?'1':'0'};
+  wanted.onchange=show;show();
+  box.onclick=e=>{
+   const b=e.target.closest('[data-pick]');if(!b)return;
+   const i=+b.dataset.pick;
+   if(!picks.delete(i)&&picks.size<3)picks.add(i);
+   b.setAttribute('aria-pressed',picks.has(i));
+  };
+ }
+ $('#create').onclick=()=>createMovie(id,Array.from($('#photos').files).slice(0,16),wanted?.checked?[...picks].sort((a,b)=>a-b).map(i=>({...runs[i],seconds:picks.size>1?6:8})):[]);
+}
+function painter(canvas,tracks,images,id,clips=[]){
  const pts=tracks.flatMap(s=>s.points),title=station(tracks[0])?.name||'Skiomigo';
  const total=k=>tracks.reduce((v,s)=>v+s[k],0),peak=Math.max(...tracks.map(s=>s.max));
  const g=canvas.getContext('2d',{alpha:false}),lime='#e6ff29',green='#003723';
@@ -27,7 +48,10 @@ function painter(canvas,tracks,images,id){
   }
   g.stroke();
  }
- const photoTime=Math.min(36,images.length*3),duration=Math.max(30,photoTime+24);
+ const filmed=clips.reduce((n,c)=>n+c.seconds,0),photoTime=Math.min(36,images.length*3,60-18-filmed),duration=Math.max(30,photoTime+24)+(filmed?Math.max(0,filmed-6):0);
+ const drawn=duration-6-photoTime-filmed;
+ for(const c of clips){const i=pts.findIndex(p=>p[4]>=c.start);c.at=photoTime+(i<0?1:i/pts.length)*drawn}
+ clips.sort((a,b)=>a.at-b.at).forEach((c,i)=>{c.at+=clips.slice(0,i).reduce((n,x)=>n+x.seconds,0)});
  function paint(t){
   g.fillStyle=green;g.fillRect(0,0,1080,1920);
   if(t<photoTime){
@@ -35,7 +59,14 @@ function painter(canvas,tracks,images,id){
    const shade=g.createLinearGradient(0,1100,0,1920);shade.addColorStop(0,'transparent');shade.addColorStop(1,green);
    g.fillStyle=shade;g.fillRect(0,1100,1080,820);label(title,1590,92);
   }else if(t<duration-6){
-   const i=Math.min(pts.length-1,Math.floor((t-photoTime)/(duration-6-photoTime)*pts.length));
+   // Le tracé s'arrête au départ de l'extrait en 3D, puis reprend.
+   const clip=clips.find(c=>t>=c.at&&t<c.at+c.seconds);
+   for(const c of clips)if(c!==clip&&!c.video.paused)c.video.pause();
+   if(clip){
+    if(clip.video.paused&&!clip.video.ended)clip.video.play().catch(()=>{});
+    g.drawImage(clip.video,0,0,1080,1920);return;
+   }
+   const past=clips.reduce((n,c)=>n+(t>=c.at?c.seconds:0),0),i=Math.min(pts.length-1,Math.floor((t-photoTime-past)/drawn*pts.length));
    label(title,220,90);label(date(id),315,45,lime);
    path(pts.length-1,'#589278');path(i,lime);
    const p=pts[i];g.beginPath();g.arc(...xy(p),23,0,2*Math.PI);g.fillStyle='white';g.fill();
@@ -50,9 +81,9 @@ function painter(canvas,tracks,images,id){
  }
  return {duration,paint};
 }
-async function createMovie(id,files){
+async function createMovie(id,files,relives=[]){
  let stream,recorder,aborted=false,failed=false,writing=Promise.resolve(),first=true;
- const images=[];
+ const images=[],clips=[];
  rendering=true;
  cancelStory=()=>{aborted=true};
  overlay.innerHTML='<div class="sheet"><h2>Skiomigo</h2><p id="progress">…</p><button id="cancel">'+tr('Annuler')+'</button></div>';
@@ -63,8 +94,23 @@ async function createMovie(id,files){
    if(aborted)throw Error();
    images.push(await outingBitmap(file));
   }
+  if(relives.length){
+   // Les images en 3D d'abord : le jeu s'ouvre, tourne les extraits, puis rend la main.
+   const back=new Promise(resolve=>{filming=resolve});
+   Device.play(reliveOrder(relives,true));
+   const films=await back;
+   if(!films){aborted=true;throw Error()}
+   for(const f of films){
+    const video=document.createElement('video');
+    video.muted=true;video.playsInline=true;video.preload='auto';
+    video.src=URL.createObjectURL(await (await fetch('film'+f.file+'.mp4')).blob());
+    clips.push({video,start:f.start,seconds:f.seconds});
+    await new Promise((resolve,reject)=>{video.oncanplaythrough=resolve;video.onerror=reject;setTimeout(reject,15000)});
+   }
+   while(document.hidden)await new Promise(resolve=>setTimeout(resolve,100));
+  }
   const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;
-  const {paint,duration}=painter(canvas,tracks,images,id);
+  const {paint,duration}=painter(canvas,tracks,images,id,clips);
   paint(0);
   const mimeType=['video/mp4;codecs=avc1.42E028','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
   if(!mimeType)throw Error();
@@ -103,6 +149,6 @@ async function createMovie(id,files){
   aborted=true;
   if(recorder?.state==='recording')recorder.stop();
   stream?.getTracks().forEach(t=>t.stop());
-  images.forEach(i=>i.close());Device.cancelMovie();rendering=false;
+  images.forEach(i=>i.close());clips.forEach(c=>{c.video.pause();URL.revokeObjectURL(c.video.src)});filming=null;Device.cancelMovie();rendering=false;
  }
 }

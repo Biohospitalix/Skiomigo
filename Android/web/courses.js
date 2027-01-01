@@ -252,6 +252,11 @@ function courseAround(r,at){
 function playCourse(r,entry){
  Device.play(JSON.stringify({lang,runs:[{name:entry.name,difficulty:entry.d,profiled:entry.profiled,powder:entry.powder,named:true,points:entry.points}],lifts:courseLifts(r),around:courseAround(r,entry.points[entry.points.length>>1])}));
 }
+// Mode dameuse : toutes les pistes du domaine, et l'état de la neige au début du travail.
+const groomScenes=[['powder','Après la chute de neige','55 cm de neige fraîche sur tout le domaine.','❄'],['bumps','Fin de journée','Les skieurs ont creusé des bosses partout.','☀']];
+function groomResort(r,scene){
+ Device.play(JSON.stringify({lang,groom:{scene,id:r.id,name:r.name},runs:planOf(r).runs.map(l=>({n:l.n,d:l.d,c:l.c})),lifts:courseLifts(r)}));
+}
 // Ses propres descentes. Sans nom, donc jamais proposées au Top 10.
 function playTracks(tracks){
  const runs=[];
@@ -262,6 +267,33 @@ function playTracks(tracks){
  if(!runs.length){sheet('Jouer','<p>'+esc(tr('Tracé GPS insuffisant'))+'</p>');return}
  const start=runs[0].points[0],r=locate(start);
  Device.play(JSON.stringify({lang,runs,lifts:courseLifts(r),around:courseAround(r,start)}));
+}
+// Descentes enregistrées, rejouées dans le décor du jeu. La trace GPS donne la vitesse et la trajectoire.
+const descents=tracks=>tracks.flatMap(t=>t.segments.filter(([,,k])=>k<0).map(([a,b])=>({points:t.points.slice(a,b+1)}))).filter(d=>d.points.length>1);
+const fastest=d=>Math.max(...d.points.map(p=>p[3]));
+const vertical=d=>Math.max(0,d.points[0][2]-d.points[d.points.length-1][2]);
+// Piste la plus souvent proche de la trace.
+function descentRun(d){
+ const votes=new Map(),step=Math.max(1,Math.floor(d.points.length/15));
+ for(let i=0;i<d.points.length;i+=step){const run=runNear(d.points[i]);if(run)votes.set(run.n,{run,count:(votes.get(run.n)?.count||0)+1})}
+ return [...votes.values()].sort((a,b)=>b.count-a.count)[0]?.run;
+}
+function reliveOrder(list,film){
+ const middle=list[0].points[list[0].points.length>>1],r=locate(middle);
+ return JSON.stringify({lang,relive:{name:r?.name||'Skiomigo',film,clips:list},runs:r?planOf(r).runs.map(l=>({n:l.n,d:l.d,c:l.c})):[],lifts:courseLifts(r),around:courseAround(r,middle)});
+}
+let revived=[];
+async function relivePicker(tracks){
+ revived=descents(tracks);
+ const list=revived;
+ sheet('Revivre une descente',(list.map((d,i)=>button('relive'+i,'Revivre une descente',`<span><b id="run${i}">${esc(format('Descente %lld',i+1))}</b><small>${new Date(d.points[0][4]).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · ↓ ${round(vertical(d))} m · ${speed(fastest(d))}</small></span>${icon('play')}`,'line')).join('')||`<p>${esc(tr('Aucune descente'))}</p>`)+`<small>${esc(tr('Votre vitesse et votre trajectoire viennent du GPS. Le décor est celui du jeu.'))}</small>`);
+ // Chercher la piste de chaque descente sans bloquer la liste.
+ for(let i=0;i<list.length;i++){
+  await new Promise(resolve=>setTimeout(resolve,0));
+  if(revived!==list||overlay.hidden)return;
+  const run=descentRun(list[i]),name=$('#run'+i);
+  if(run&&name)name.innerHTML=`<i class="dot" style="display:inline-block;background:${gradeColor[grade(run.d)]}"></i> ${esc(run.n)}`;
+ }
 }
 // Affiche du jeu : la scène de départ à droite, le texte à gauche.
 const banner=(key,name,switching)=>button(key,name,`<b>${esc(name)}</b><span class="go">${icon('play')}${esc(tr(switching?'Changer de station':'Jouer en 3D'))}</span>`,'banner');
@@ -293,7 +325,8 @@ function showGames(){
    const first=!words.length&&!level?own:null,rows=shown.filter(e=>e!==first);
    $('#top').hidden=!!input.value;
    const grades=Object.keys(gradeName).filter(d=>d===level||pool.some(e=>e.d===d));
-   $('#rows').innerHTML=`<div class="strip">${button('level-','Tout',undefined,level?'':'on')}${grades.map(d=>button('level-'+d,gradeName[d],`<i class="dot" style="background:${gradeColor[d]}"></i>${esc(tr(gradeName[d]))}`,d===level?'on':'')).join('')}</div>`+
+   const groom=words.length||level?'':`<div class="row head"><b>${tr('Conduire la dameuse')}</b></div><div class="card">${groomScenes.map(s=>button('groom'+s[0],s[1],`<i class="mark">${s[3]}</i><span><b>${esc(tr(s[1]))}</b><small>${esc(tr(s[2]))}</small></span><em>▶</em>`,'line')).join('')}</div>`;
+   $('#rows').innerHTML=groom+`<div class="strip">${button('level-','Tout',undefined,level?'':'on')}${grades.map(d=>button('level-'+d,gradeName[d],`<i class="dot" style="background:${gradeColor[d]}"></i>${esc(tr(gradeName[d]))}`,d===level?'on':'')).join('')}</div>`+
     (first?`<small>${tr('Carte')}</small><div class="card">${row(first)}</div>`:tapped>=0&&!words.length&&!level?`<p class="muted">${tr('Cette piste ne peut pas être jouée.')}</p>`:'')+
     `<div class="row head"><b>${tr(words.length?'Pistes':'Sélection')}</b>${rows.length}</div><div class="card">${rows.map(row).join('')||(shown.length?'':words.length||level?nothing(input.value):`<p class="muted">${tr('Pas de piste assez longue et pentue pour une course ici.')}</p>`)}</div>`;
   })();

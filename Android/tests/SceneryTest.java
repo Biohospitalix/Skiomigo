@@ -20,11 +20,13 @@ public class SceneryTest {
     }
     public static void main(String[] args)throws Exception{
         Relief.Atlas atlas=Parity.atlas();
+        int number=0;
         for(String line:Files.readAllLines(Paths.get(args[0]))){
             String[] f=line.split("\t");
             double[] track=Arrays.stream(f[3].split(",")).mapToDouble(Double::parseDouble).toArray();
             Slope c=Slope.of(track,true,f[0],f[1].equals("true"),Slope.Event.GIANT,f[2].equals("true"));
-            c=c.staged(c.best(Slope.Event.SUPERG));
+            // Une piste sur deux en bosses, si elle est assez raide.
+            c=number++%2==1 && c.snows().contains(Slope.Snow.MOGULS)?c.staged(Slope.Event.FREE,Slope.Snow.MOGULS):c.staged(c.best(Slope.Event.SUPERG));
             long began=System.nanoTime();
             Scenery s=new Scenery(c,new Relief(atlas,track[0],track[1]),lifts(track));
             int vertices=0,faces=0,trees=0;
@@ -37,7 +39,7 @@ public class SceneryTest {
                 assert m.flat==0 || m.flat==m.count:e.getKey();
                 java.nio.IntBuffer i=java.nio.ByteBuffer.wrap(m.faces()).order(java.nio.ByteOrder.LITTLE_ENDIAN).asIntBuffer();
                 // Face horaire vue du dessus pour le sol.
-                if(e.getKey().matches("terrain.*|groomed|shoulder")){
+                if(e.getKey().matches("terrain.*|groomed.*|shoulder")){
                     java.nio.IntBuffer k=i.duplicate();
                     int wrong=0,total=0;
                     while(k.hasRemaining()){
@@ -51,7 +53,7 @@ public class SceneryTest {
                 while(i.hasRemaining()){int v=i.get();assert v>=0 && v<m.count;}
             }
             for(List<float[]> l:Arrays.asList(s.near,s.far))for(float[] t:l)trees+=t.length/12;
-            System.out.println(Math.round(c.length)+" m, "+c.event+", "+(System.nanoTime()-began)/1000000+" ms, sommets "+vertices+", faces "+faces+", sapins "+trees+", arrivée "+s.place+", relief seul "+(s.exposure[0]));
+            System.out.println(Math.round(c.length)+" m, "+c.event+" "+c.snow+", "+(System.nanoTime()-began)/1000000+" ms, sommets "+vertices+", faces "+faces+", sapins "+trees+", arrivée "+s.place+", relief seul "+(s.exposure[0]));
         }
     }
 }

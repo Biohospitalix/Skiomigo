@@ -285,6 +285,7 @@ final class Resort {
     }
     /** `e` au sommet, `foot` : hauteur du pied, négative. */
     private void pylon(Spot e,float foot,Kind kind,float gauge){
+        s.pylons.add(e.at(0,0,foot));
         double arm=gauge+.5;
         if(kind==Kind.ROPE)beam("steel",e.at(0,0,foot),e.at(0,0,.1),.06);
         else if(kind==Kind.DRAG){

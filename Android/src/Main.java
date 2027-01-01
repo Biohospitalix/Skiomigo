@@ -17,6 +17,7 @@ public final class Main extends Activity implements LocationListener {
     ValueCallback<Uri[]> picker;
     File movie(){return new File(getFilesDir(),"story");}
     File draft(){return new File(getCacheDir(),"render");}
+    File films(){return new File(getFilesDir(),"film");}
     void saveVideo(){
         String ext=prefs.getString("video","webm");
         startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -47,6 +48,9 @@ public final class Main extends Activity implements LocationListener {
                 String url=req.getUrl().toString();
                 if(url.startsWith(ROOT)){
                     String name=url.substring(ROOT.length());
+                    if(name.matches("film[0-9]\\.mp4"))try{
+                        return new WebResourceResponse("video/mp4",null,new FileInputStream(new File(films(),name)));
+                    }catch(IOException ignored){}
                     String type=name.endsWith(".js")?"application/javascript":name.endsWith(".css")?"text/css":
                         name.endsWith(".png")?"image/png":name.endsWith(".json")?"application/json":"text/html";
                     if(name.matches("[a-zA-Z0-9._-]+"))try{
@@ -108,7 +112,7 @@ public final class Main extends Activity implements LocationListener {
     public void onProviderDisabled(String provider){}
     public void onProviderEnabled(String provider){}
     public void onStatusChanged(String provider,int status,Bundle extras){}
-    protected void onResume(){super.onResume();visible=true;web.onResume();locate();}
+    protected void onResume(){super.onResume();visible=true;web.onResume();locate();web.evaluateJavascript("window.filmed && filmed()",null);}
     protected void onPause(){visible=false;getSystemService(LocationManager.class).removeUpdates(this);web.onPause();super.onPause();}
     protected void onDestroy(){web.destroy();super.onDestroy();}
     public void onBackPressed(){web.evaluateJavascript("window.back && back()",r->{if(!"true".equals(r))moveTaskToBack(true);});}
@@ -231,7 +235,22 @@ public final class Main extends Activity implements LocationListener {
             folder.mkdirs();
             try(FileOutputStream out=new FileOutputStream(new File(folder,"pistes.json"))){out.write(request.getBytes("UTF-8"));}
             catch(IOException e){message("Impossible de préparer la piste");return;}
+            // Les films du montage précédent ne servent plus.
+            File[] old=Main.this.films().listFiles();
+            if(old!=null)for(File f:old)f.delete();
             runOnUiThread(()->startActivity(new Intent(Main.this,Game.class)));
+        }
+        /** Films rendus par le jeu : début et durée de chacun. « null » si rien n'a été fait. */
+        @JavascriptInterface public String films(){
+            try(InputStream in=new FileInputStream(new File(Main.this.films(),"fini.json"))){byte[] b=new byte[in.available()];new DataInputStream(in).readFully(b);return new String(b,"UTF-8");}
+            catch(IOException e){return "null";}
+        }
+        /** Le film d'une seule descente devient la dernière vidéo. */
+        @JavascriptInterface public boolean keepFilm(){
+            File made=new File(Main.this.films(),"film0.mp4");
+            new File(Main.this.films(),"fini.json").delete();
+            if(made.length()<1024 || !made.renameTo(movie()))return false;
+            prefs.edit().putString("video","mp4").apply();return true;
         }
         @JavascriptInterface public void start(boolean record){runOnUiThread(()->request(record));}
         @JavascriptInterface public void stop(){runOnUiThread(()->stopService(new Intent(Main.this,Tracker.class)));}

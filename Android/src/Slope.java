@@ -14,6 +14,13 @@ final class Slope {
         }
         static Event of(String id){for(Event e:values())if(e.id.equals(id))return e;return GIANT;}
     }
+    /** État de la neige sur toute la descente. */
+    enum Snow {
+        GROOMED("groomed"), POWDER("powder"), MOGULS("moguls");
+        final String id;
+        Snow(String id){this.id=id;}
+        static Snow of(String id){for(Snow s:values())if(s.id.equals(id))return s;return null;}
+    }
     static final class Gate {
         final double distance,offset,half,jump;
         final boolean flagged,open;
@@ -41,7 +48,10 @@ final class Slope {
     static double rampSlope(double s){return 2*RAMP_HEIGHT*s/(RAMP*RAMP);}
 
     final double[] track;          // latitude, longitude, altitude
-    final boolean named,profiled,powder;
+    /** `wild` : piste jamais damée, ni portes ni filets. `powder` : neige profonde choisie ou d'origine. */
+    final boolean named,profiled,wild,powder;
+    final Snow snow;
+    final Moguls moguls;
     final String difficulty;
     final Event event;
     final double[] east,north,altitude,distance;
@@ -50,10 +60,15 @@ final class Slope {
     final Bump[] bumps;
     final String key;
 
-    private Slope(double[] track,boolean named,String difficulty,boolean profiled,Event event,boolean powder,double[][] path,int n,double total){
-        this.track=track;this.named=named;this.difficulty=difficulty;this.profiled=profiled;this.powder=powder;this.event=event;
+    private Slope(double[] track,boolean named,String difficulty,boolean profiled,Event event,boolean wild,Snow snow,boolean kickers,double[][] path,int n,double total){
+        this.track=track;this.named=named;this.difficulty=difficulty;this.profiled=profiled;this.wild=wild;this.snow=snow;this.event=event;
+        powder=snow==Snow.POWDER;
         east=Arrays.copyOf(path[0],n);north=Arrays.copyOf(path[1],n);altitude=Arrays.copyOf(path[2],n);distance=Arrays.copyOf(path[3],n);
         length=total;
+        moguls=snow!=Snow.MOGULS?null:new Moguls(total,d->{
+            double[] a=interpolate(Math.max(0,d-12)),b=interpolate(Math.min(total,d+12));
+            return (a[2]-b[2])/Math.max(1,b[3]-a[3]);
+        });
         List<Bump> found=new ArrayList<>();
         for(int i=0;60+i*2.5<total-90;i++){
             double x=60+i*2.5;
@@ -112,7 +127,8 @@ final class Slope {
             double drive=event==Event.FREE?1:Math.min(1,Math.max(.2,(t[0]-.04)/.10));
             double amplitude=(event.amplitude+.12*t[0])*(1-.31*Math.abs(t[1]))*drive;
             double offset=Math.max(half-.95,Math.min(.95-half,side*amplitude+.14*t[1]*drive));
-            if(event==Event.FREE && !ramps.contains(i))continue;
+            // Pas de tremplin taillé dans un champ de bosses.
+            if(event==Event.FREE && (!ramps.contains(i) || snow==Snow.MOGULS || !kickers))continue;
             double before=event==Event.FREE?Math.max(0,position-60):list.isEmpty()?0:list.get(list.size()-1).distance;
             shortest=Math.min(shortest,position-before);
             list.add(new Gate(position,offset,half,ramps.contains(i)?before+(position-before)*.42:Double.NaN,event!=Event.SLALOM,event==Event.FREE));
@@ -124,11 +140,15 @@ final class Slope {
         for(double v:track)key=(key^Double.doubleToRawLongBits(v))*1099511628211L;
         // La même piste damée ou non ne donne pas des temps comparables.
         if(powder)key=(key^0x706f7564L)*1099511628211L;
+        if(snow==Snow.MOGULS)key=(key^0x6d6f6775L)*1099511628211L;
         this.key=event.id+".v5."+Long.toUnsignedString(key,16);
     }
 
-    static Slope of(double[] track,boolean named,String difficulty,boolean profiled,Event wanted,boolean powder){
-        Event event=powder?Event.FREE:wanted;
+    static Slope of(double[] track,boolean named,String difficulty,boolean profiled,Event wanted,boolean wild){return of(track,named,difficulty,profiled,wanted,wild,null,true);}
+    /** `chosen` nul : neige d'origine de la piste. Sans `kickers`, le ski libre n'a aucun tremplin. */
+    static Slope of(double[] track,boolean named,String difficulty,boolean profiled,Event wanted,boolean wild,Snow chosen,boolean kickers){
+        Snow snow=chosen!=null?chosen:wild?Snow.POWDER:Snow.GROOMED;
+        Event event=wild || snow!=Snow.GROOMED?Event.FREE:wanted;
         int count=track.length/3;
         if(count<2)return null;
         double[][] path=new double[4][count];
@@ -144,9 +164,22 @@ final class Slope {
             path[0][n]=x;path[1][n]=y;path[2][n]=alt;path[3][n++]=total;
         }
         if(total<(named?.5:45) || !Double.isFinite(track[2]))return null;
-        return new Slope(track,named,difficulty,profiled,event,powder,path,n,total);
+        return new Slope(track,named,difficulty,profiled,event,wild,snow,kickers,path,n,total);
     }
-    Slope staged(Event event){return event==this.event?this:of(track,named,difficulty,profiled,event,powder);}
+    Slope staged(Event event){return staged(event,null);}
+    Slope staged(Event event,Snow wanted){
+        List<Snow> list=snows();
+        Snow next=wanted==null?snow:list.contains(wanted)?wanted:list.get(0);
+        return event==this.event && next==snow?this:of(track,named,difficulty,profiled,event,wild,next,true);
+    }
+    /** Neiges proposées. Les bosses demandent une rouge, une noire, ou une trace GPS aussi raide. */
+    List<Snow> snows(){
+        List<Snow> list=new ArrayList<>();
+        if(!wild)list.add(Snow.GROOMED);
+        list.add(Snow.POWDER);
+        if(difficulty.equals("intermediate") || difficulty.equals("advanced") || difficulty.equals("other") && drop()/Math.max(1,length)>=.25)list.add(Snow.MOGULS);
+        return list;
+    }
 
     private static boolean smooth(double[] t){return t[0]>=.1 && t[0]<=.48 && Math.abs(t[1])<.4;}
     private double fall(double a,double b){return (interpolate(a)[2]-interpolate(b)[2])/(b-a);}
@@ -184,7 +217,7 @@ final class Slope {
         boolean hard=difficulty.equals("intermediate") || difficulty.equals("advanced") || difficulty.equals("other");
         List<Event> list=new ArrayList<>();
         list.add(Event.FREE);
-        if(powder)return list;
+        if(wild || snow!=Snow.GROOMED)return list;
         if(length>=120 && grade>=.18 && !difficulty.equals("novice"))list.add(Event.SLALOM);
         if(length>=150 && grade>=.10)list.add(Event.GIANT);
         if(hard && length>=900 && drop()>=230 && grade>=.19)list.add(Event.SUPERG);

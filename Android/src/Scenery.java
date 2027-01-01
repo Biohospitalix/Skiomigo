@@ -29,6 +29,18 @@ final class Scenery {
             if(i+4>soil.length)soil=Arrays.copyOf(soil,Math.max(4096,Math.max(i+4,soil.length*2)));
             soil[i]=unit8(land[0]);soil[i+1]=unit8(bare);soil[i+2]=unit8(land[1]);soil[i+3]=(byte)Math.round(128+127*Math.max(-1,Math.min(1,land[2]-land[3])));
         }
+        /** Neige à travailler : part damée, hauteur de la neige, creux ou crête. */
+        void tint(int vertex,float a,float b,float c){
+            int i=4*vertex;
+            if(i+4>soil.length)soil=Arrays.copyOf(soil,Math.max(4096,Math.max(i+4,soil.length*2)));
+            soil[i]=unit8(a);soil[i+1]=unit8(b);soil[i+2]=unit8(c);soil[i+3]=-1;
+        }
+        /** Même sommet, plus haut ou plus bas. */
+        void copy(int from,float lift){
+            int to=add(points[3*from],points[3*from+1]+lift,points[3*from+2],normals[3*from],normals[3*from+1],normals[3*from+2]);
+            if(4*to+4>soil.length)soil=Arrays.copyOf(soil,Math.max(4*to+4,soil.length*2));
+            System.arraycopy(soil,4*from,soil,4*to,4);
+        }
         private static byte unit8(float v){return (byte)Math.round(255*Math.max(0,Math.min(1,v)));}
         void face(int a,int b,int c){
             if(corners+3>faces.length)faces=Arrays.copyOf(faces,Math.max(3072,faces.length*2));
@@ -167,11 +179,17 @@ final class Scenery {
         }
         return new float[]{distance,height,index};
     }
+    /** Hauteur de neige du mode dameuse, nul dans une descente. */
+    private final Groom.Ground ground;
+    private final float snow;
+    private float rise(Groom.Near near,float x,float z){return ground.bench(x,z,near)-(float)base+snow;}
+    /** Pieds des pylônes dessinés : des obstacles pour la dameuse. */
+    final List<float[]> pylons=new ArrayList<>();
     float clear(float[] p){float[] near=axis(p[0],p[2]);return near==null?100:near[0];}
     /** Sol affiché, NaN hors couverture. */
-    float soil(float x,float z){return Double.isNaN(dem.height(x,z))?Float.NaN:surface(x,z,axis(x,z));}
+    float soil(float x,float z){return Double.isNaN(dem.height(x,z))?Float.NaN:ground!=null?rise(ground.plan.nearest(x,z),x,z):surface(x,z,axis(x,z));}
     /** Latitude et longitude vers mètres, altitude nulle. */
-    float[] local(double lat,double lon){return v((lon-course.track[1])*dem.scale,0,(course.track[0]-lat)*110540);}
+    float[] local(double lat,double lon){return v((lon-dem.longitude)*dem.scale,0,(dem.latitude-lat)*110540);}
     private float surface(float x,float z,float[] near){
         float natural=ground(x,z,-650);
         if(near==null || near[0]>=34)return natural;
@@ -191,7 +209,7 @@ final class Scenery {
     }
 
     Scenery(Slope course,Relief dem,List<Resort.Lift> lifts)throws InterruptedException{
-        this.course=course;this.dem=dem;length=course.length;
+        this.course=course;this.dem=dem;length=course.length;ground=null;snow=0;
         double first=dem.height(course.east[0],-course.north[0]);
         // Relief absent, trop éloigné du profil ou piste minuscule : décor déduit du profil seul.
         if(course.length<=35 || Double.isNaN(first) || Math.abs(first-course.altitude[0])>=180){dem.alone=course;first=course.altitude[0];}
@@ -260,6 +278,130 @@ final class Scenery {
         if(full.length>frames.length){runout.add(end);runout.addAll(Arrays.asList(full).subList(full.length-12,full.length));}
         approach.addAll(Arrays.asList(frames).subList(frames.length-Math.min(frames.length,10),frames.length-1));
         resort.finish(place,end,runout,approach,starts,built || dem.surveyed(end.center[0],end.center[2]));
+    }
+
+    private static float chance(int x,int z,int salt){
+        int h=x*73856093^z*19349663^salt*83492791;
+        h=(h^(h>>>13))*1274126177;
+        return ((h^(h>>>16))&65535)/65536f;
+    }
+    /** Demi-côté de la grille moyenne d'un secteur, avant le panorama. */
+    static final float REACH=700;
+    /** Secteur du mode dameuse : aucun tracé de course, toutes les pistes à leur place.
+     *  `obstacles` reçoit la position et le rayon des arbres, des pylônes et des bâtiments. */
+    Scenery(Groom.Ground ground,float cx,float cz,float base,List<Resort.Lift> lifts,List<float[]> obstacles)throws InterruptedException{
+        this.ground=ground;this.base=base;course=null;dem=ground.dem;length=1;
+        boolean powder=ground.scene==Groom.Scene.POWDER;
+        snow=powder?.5f:.38f;
+        rock=rock(dem.latitude,dem.longitude);
+        frames=full=new Frame[0];
+        centers=new float[]{cx,0,cz,cx,0,cz-1};rights=new float[]{1,0,0,1,0,0};
+        Groom.Plan plan=ground.plan;
+        float eye=rise(plan.nearest(cx,cz),cx,cz),morning=dem.visibility(Relief.MORNING,cx,eye,cz,base),evening=dem.visibility(Relief.EVENING,cx,eye,cz,base);
+        exposure=new float[]{morning,evening,morning,evening};
+        lowland=(float)(Math.min(900,eye+base-500)*Math.max(0,Math.min(1,(58-dem.latitude)/8))-base);
+
+        // Grille de 10 m, calée sur le monde pour que les secteurs se superposent.
+        float step=10;
+        int n=(int)(REACH/step),count=2*n+1,i0=Math.round(cx/step)-n,j0=Math.round(cz/step)-n;
+        float[][] y=new float[count][count];
+        float[][][] soil=new float[count][count][],normals=new float[count][count][3];
+        for(int j=0;j<count;j++){
+            check();
+            for(int i=0;i<count;i++){
+                float x=(i0+i)*step,z=(j0+j)*step;
+                Groom.Near near=plan.nearest(x,z);
+                y[j][i]=rise(near,x,z);
+                float[] land=dem.land(x,z);
+                if(land==null)land=new float[4];
+                int known=dem.cover(x,z);
+                if(known>=0)land[0]=known;
+                if(near!=null){float half=plan.runs[near.run].half,k=smooth(half+2,half+18,near.distance);for(int c=0;c<4;c++)land[c]*=k;}
+                soil[j][i]=land;
+            }
+        }
+        for(int j=1;j<count;j++)for(int i=1;i<count;i++){
+            float a=y[j-1][i-1],b=y[j-1][i],e=y[j][i-1],p=y[j][i];
+            float[] f=unit(new float[]{-(p-e)/step,1,-(e-a)/step}),m=unit(new float[]{-(b-a)/step,1,-(p-b)/step});
+            for(int k=0;k<3;k++){normals[j-1][i-1][k]+=f[k]+m[k];normals[j][i][k]+=f[k]+m[k];normals[j][i-1][k]+=f[k];normals[j-1][i][k]+=m[k];}
+        }
+        int block=47;
+        for(int a=0;a<count-1;a+=block)for(int b=0;b<count-1;b+=block){
+            Mesh m=mesh("terrain"+a/block+"_"+b/block);
+            int j1=Math.min(count-1,a+block),i1=Math.min(count-1,b+block),w=i1-b+1;
+            for(int j=a;j<=j1;j++)for(int i=b;i<=i1;i++){
+                float[] f=unit(normals[j][i]);
+                int k=m.add((i0+i)*step,y[j][i],(j0+j)*step,f[0],f[1],f[2]);
+                m.soil(k,soil[j][i],bare(y[j][i]));
+                if(i>b && j>a){m.face(k-w-1,k,k-1);m.face(k-w-1,k-w,k);}
+            }
+        }
+        float x0=i0*step,z0=j0*step,x1=(i0+count-1)*step,z1=(j0+count-1)*step;
+        panorama(x0,x1,z0,z1);
+        check();
+
+        // Vrais sapins, serrés près de l'engin et clairsemés plus loin.
+        for(int ring=0;ring<2;ring++){
+            float cell=ring==0?11:26,inside=ring==0?0:390,outside=ring==0?390:690;
+            Map<Long,List<float[]>> squares=new TreeMap<>();
+            for(int k=Math.round((cx-outside)/cell);k<=Math.round((cx+outside)/cell);k++)for(int l=Math.round((cz-outside)/cell);l<=Math.round((cz+outside)/cell);l++){
+                float x=(k+chance(k,l,1)*.8f)*cell,z=(l+chance(k,l,2)*.8f)*cell,away=Math.max(Math.abs(x-cx),Math.abs(z-cz));
+                if(!(away>=inside && away<outside))continue;
+                int known=dem.cover(x,z);
+                float[] land=known<0?dem.land(x,z):null;
+                if(known==0 || known<0 && (land==null || land[0]<=.5f))continue;
+                Groom.Near near=plan.nearest(x,z);
+                if(near!=null && near.distance<plan.runs[near.run].half+3.5f)continue;
+                float h=rise(near,x,z),height=(6+chance(k,l,3)*11)*(.35f+.65f*Math.min(1,Math.max(0,(2150-h-base)/350))),turn=chance(k,l,4)*6;
+                if(ring==0)obstacles.add(new float[]{x,z,.5f});
+                float cos=(float)Math.cos(turn)*height,sin=(float)Math.sin(turn)*height;
+                squares.computeIfAbsent((long)Math.floor(x/250)*100000+(long)Math.floor(z/250),q->new ArrayList<>()).add(new float[]{cos,0,sin,x, 0,height,0,h-.8f, -sin,0,cos,z});
+            }
+            for(List<float[]> group:squares.values()){
+                float[] flat=new float[12*group.size()];
+                for(int i=0;i<group.size();i++)System.arraycopy(group.get(i),0,flat,12*i,12);
+                (ring==0?near:far).add(flat);
+            }
+        }
+        check();
+
+        // Remontées à leur vraie place. Leurs pylônes se contournent.
+        List<float[]> starts=new Resort(this).install(lifts,v(x0,0,z0),v(x1,0,z1));
+        for(float[] p:pylons)obstacles.add(new float[]{p[0],p[2],.7f});
+        for(float[] p:starts)obstacles.add(new float[]{p[0],p[2],4});
+        int built=0;
+        next:for(float[] b:dem.buildings(x0,z0,x1,z1)){
+            if(++built>900)break;
+            float size=Math.max(b[2],b[3])/2;
+            for(float[] p:starts)if(Math.hypot(p[0]-b[0],p[2]-b[1])<16)continue next;
+            Groom.Near near=plan.nearest(b[0],b[1]);
+            if(near!=null && near.distance<plan.runs[near.run].half+Math.min(8,size))continue;
+            chalet(v(b[0],rise(near,b[0],b[1]),b[1]),b[2],b[3],b[4],b[5]>0?b[5]:Math.min(8,4+b[3]*.25f),false);
+            obstacles.add(new float[]{b[0],b[1],size*.8f});
+        }
+
+        // Jalons tous les 40 m, à la couleur de la piste.
+        Mesh white=mesh("white");
+        for(int r=0;r<plan.runs.length;r++){
+            Groom.Run run=plan.runs[r];
+            boolean close=false;
+            for(int i=0;i<run.x.length && !close;i++)close=Math.max(Math.abs(run.x[i]-cx),Math.abs(run.z[i]-cz))<REACH+400;
+            if(!close)continue;
+            Mesh color=mesh(run.difficulty.equals("novice")?"markers":run.difficulty.equals("easy")?"blue":run.difficulty.equals("intermediate")?"red":run.difficulty.equals("advanced")?"dark":"orange");
+            for(float d=8;d<run.length();d+=40){
+                float[] at=run.at(d);
+                if(Math.max(Math.abs(at[0]-cx),Math.abs(at[1]-cz))>=600)continue;
+                for(int side=-1;side<=1;side+=2){
+                    float x=at[0]-at[3]*side*(run.half+1.2f),z=at[1]+at[2]*side*(run.half+1.2f);
+                    // Pas de jalon au milieu de la piste voisine.
+                    Groom.Near near=plan.nearest(x,z);
+                    if(near!=null && (near.distance<plan.runs[near.run].half+.4f || near.run!=r && near.distance<8))continue;
+                    float[] foot=v(x,rise(near,x,z)-.5f,z);
+                    color.beam(foot,up(foot,2.1),.045f);
+                    white.beam(up(foot,2.1),up(foot,2.3),.05f);
+                }
+            }
+        }
     }
 
     /** Vrais bâtiments, les plus proches de la piste d'abord. La gare est déjà dessinée avec sa remontée. */
@@ -472,15 +614,53 @@ final class Scenery {
         }
     }
 
-    private void strip(Mesh m,float[][] before,float[][] now,boolean flip){
+    private void strip(Mesh m,int w,boolean flip){
         // Les deux rangées sont déjà ajoutées : relier les sommets voisins.
-        int w=now.length,k=m.count-w,a=k-w;
+        int k=m.count-w,a=k-w;
         for(int i=1;i<w;i++){
             int p=a+i-1,q=a+i,r=k+i,s=k+i-1;
             if(flip){m.face(p,q,r);m.face(p,r,s);}else{m.face(p,r,q);m.face(p,s,r);}
         }
     }
-    private void piste(){
+    /** Champ de bosses : un point tous les 90 cm environ, pour que chaque bosse ait son volume et son ombre. */
+    private void bumpy(Moguls moguls)throws InterruptedException{
+        int lead=(full.length-frames.length)/2,strips=24,w=strips+1;
+        double spacing=course.length/(frames.length-1);
+        int steps=Math.max(1,(int)Math.ceil(spacing/.9)),rows=(full.length-1)*steps+1;
+        Mesh whole=new Mesh();
+        double[] h=new double[2];
+        for(int i=0;i<rows;i++){
+            if(i%256==0)check();
+            int k=Math.min(full.length-2,i/steps);
+            double t=(double)(i-k*steps)/steps,d=(k+t-lead)*spacing,size=Math.min(1,moguls.size(d)*3);
+            Frame a=full[k],b=full[k+1];
+            Frame f=new Frame(add3(a.center,mul(sub(b.center,a.center),(float)t)),add3(a.right,mul(sub(b.right,a.right),(float)t)));
+            for(int s=0;s<w;s++){
+                double lane=((double)s/strips*2-1)*1.22;
+                moguls.height(d,lane,h);
+                float[] p=f.lane(lane);
+                whole.add(p[0],p[1]+(float)h[0],p[2],0,1,0);
+                whole.uv(h[1],size*(1-Moguls.smooth(7.4,10,Math.abs(lane*9))));
+            }
+            if(i>0)strip(whole,w,false);
+        }
+        whole.soften();
+        // Découpé en tronçons : seuls ceux du champ de vision sont dessinés.
+        int block=200;
+        for(int from=0;from<rows-1;from+=block){
+            int last=Math.min(rows-1,from+block);
+            Mesh m=mesh("groomed"+from/block);
+            for(int v=from*w;v<(last+1)*w;v++){
+                m.add(whole.points[3*v],whole.points[3*v+1],whole.points[3*v+2],whole.normals[3*v],whole.normals[3*v+1],whole.normals[3*v+2]);
+                m.uv(whole.uv[2*v],whole.uv[2*v+1]);
+            }
+            for(int i=from+1;i<=last;i++)for(int s=1;s<w;s++){
+                int r=(i-from)*w+s,q=r-w;
+                m.face(q-1,r,q);m.face(q-1,r-1,r);
+            }
+        }
+    }
+    private void piste()throws InterruptedException{
         double[] lanes={1.22,1.5,1.85,2.3,2.8,3.3,3.9};
         Mesh shoulder=mesh("shoulder");
         for(int side=-1;side<=1;side+=2){
@@ -498,22 +678,23 @@ final class Scenery {
                     now[i]=p;
                     shoulder.soil(shoulder.add(p[0],p[1],p[2],0,1,0),BARE,0);
                 }
-                if(before!=null)strip(shoulder,before,now,side<0);
+                if(before!=null)strip(shoulder,now.length,side<0);
                 before=now;
             }
         }
         shoulder.soften();
-        Mesh groomed=mesh("groomed"),edge=mesh("edge"),bank=mesh("bank");
+        if(course.moguls!=null)bumpy(course.moguls);
+        Mesh groomed=course.moguls==null?mesh("groomed"):null,edge=mesh("edge"),bank=mesh("bank");
         double v=course.length/(frames.length-1)/5;
         float[][] before=null;
         for(int i=0;i<full.length;i++){
             float[][] now=new float[13][];
-            for(int k=-6;k<=6;k++){
+            if(groomed!=null)for(int k=-6;k<=6;k++){
                 now[k+6]=full[i].lane(k*1.22/6);
                 groomed.add(now[k+6][0],now[k+6][1],now[k+6][2],0,1,0);
                 groomed.uv(k*1.22/6*9/4,i*v);
             }
-            if(before!=null)strip(groomed,before,now,false);
+            if(groomed!=null && before!=null)strip(groomed,13,false);
             before=now;
             if(i==0)continue;
             Frame a=full[i-1],b=full[i];
@@ -525,7 +706,7 @@ final class Scenery {
                 else{edge.quad(next,cb,ca,inner);bank.quad(cb,ob,oa,ca);}
             }
         }
-        groomed.soften();
+        if(groomed!=null)groomed.soften();
     }
     private float[] spot(double d,double lane,double lift){return up(frame(d).lane(lane),lift);}
 
@@ -571,7 +752,7 @@ final class Scenery {
             }
         }
         // Cassures naturelles, soulignées en travers comme le font les traceurs.
-        if(!course.powder)for(Slope.Bump bump:course.bumps){
+        if(course.snow==Slope.Snow.GROOMED)for(Slope.Bump bump:course.bumps){
             for(double back:new double[]{.4,1.3})for(int k=-6;k<6;k++){
                 double x=k*.14,d=bump.distance-back;
                 dye.quad(spot(d,x,.03),spot(d,x+.14,.03),spot(d+.35,x+.14,.03),spot(d+.35,x,.03));

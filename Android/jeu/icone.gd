@@ -23,6 +23,9 @@ static func draw(c: CanvasItem, kind: String, at: Vector2, size: float, color: C
 		"close": line(c,at,s,[6,6,18,18],color); line(c,at,s,[18,6,6,18],color)
 		"pause":
 			for x in [7.0,13.5]: fill(c,at,s,[x,5,x+3.5,5,x+3.5,19,x,19],color)
+		"play": fill(c,at,s,[7,4,20,12,7,20],color)
+		"film":
+			line(c,at,s,[3,6,21,6,21,18,3,18,3,6],color); line(c,at,s,[7.5,6,7.5,18],color,1.6); line(c,at,s,[16.5,6,16.5,18],color,1.6); line(c,at,s,[3,12,7.5,12],color,1.6); line(c,at,s,[16.5,12,21,12],color,1.6)
 		"settings":
 			for r in [[6,15],[12,8],[18,13]]:
 				line(c,at,s,[3.5,r[0],20.5,r[0]],color,1.8)
@@ -68,6 +71,25 @@ static func draw(c: CanvasItem, kind: String, at: Vector2, size: float, color: C
 		"spin":
 			c.draw_arc(at+Vector2(12,12)*s,7.5*s,-PI*0.9,-PI*0.1,20,color,2.2*s,true); c.draw_arc(at+Vector2(12,12)*s,7.5*s,PI*0.1,PI*0.9,20,color,2.2*s,true)
 			fill(c,at,s,[15.5,9.5,23,9.5,19,14],color); fill(c,at,s,[8.5,14.5,1,14.5,5,10],color)
+		"map":
+			fill(c,at,s,[3,6,9,3.5,9,18,3,20.5],color); fill(c,at,s,[10,3.5,14,5.5,14,20.5,10,18],color); fill(c,at,s,[15,5.5,21,3.5,21,18,15,20.5],color)
+		"lower": line(c,at,s,[12,3,12,15],color,2.6); line(c,at,s,[7,10.5,12,15.5,17,10.5],color,2.6); line(c,at,s,[5,20.5,19,20.5],color,2.6)
+		"raise": line(c,at,s,[12,9,12,21],color,2.6); line(c,at,s,[7,13.5,12,8.5,17,13.5],color,2.6); line(c,at,s,[5,3.5,19,3.5],color,2.6)
+		"groomed":
+			for y in [6.0,12.0,18.0]: line(c,at,s,[4,y,20,y],color)
+		"powder":
+			for k in 3:
+				var d := Vector2.from_angle(k*PI/3+PI/2)*9
+				line(c,at,s,[12-d.x,12-d.y,12+d.x,12+d.y],color,1.8)
+			for k in 6:
+				var d := Vector2.from_angle(k*PI/3+PI/2)
+				var p := d*6; var a := p+d.rotated(0.8)*3; var b := p+d.rotated(-0.8)*3
+				line(c,at,s,[12+a.x,12+a.y,12+p.x,12+p.y,12+b.x,12+b.y],color,1.5)
+		"moguls":
+			for y in [8.0,16.0]:
+				var wave := []
+				for k in 17: wave.append_array([3+k*18/16.0,y-2.4*sin(k*TAU/8)])
+				line(c,at,s,wave,color)
 		"alpine": person(c,at,s,color); line(c,at,s,[2.5,16.5,20.5,22.5],color,2)
 			
 		"telemark":

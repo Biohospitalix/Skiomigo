@@ -59,7 +59,7 @@ public final class Game extends GodotActivity {
         }
         @Override public String getPluginName(){return "Ski";}
         @Override public void onMainPause(){audio.stop();}
-        @Override public void onMainDestroy(){audio.stop();work.shutdownNow();}
+        @Override public void onMainDestroy(){audio.stop();work.shutdownNow();if(groomer!=null)groomer.close();}
 
         private static double[] numbers(JSONArray list)throws JSONException{
             double[] out=new double[list.length()];
@@ -112,30 +112,221 @@ public final class Game extends GodotActivity {
             try{
                 JSONObject out=new JSONObject().put("lang",order.optString("lang","fr")).put("essai",order.optJSONObject("essai"));
                 JSONArray names=new JSONArray(),runs=order.getJSONArray("runs");
-                for(int i=0;i<runs.length();i++)names.put(new JSONObject().put("name",runs.getJSONObject(i).optString("name")).put("difficulty",runs.getJSONObject(i).optString("difficulty","other")));
-                return out.put("runs",names).toString();
+                for(int i=0;i<runs.length() && !order.has("groom") && !order.has("relive");i++)names.put(new JSONObject().put("name",runs.getJSONObject(i).optString("name")).put("difficulty",runs.getJSONObject(i).optString("difficulty","other")));
+                if(order.has("groom"))out.put("groom",order.getJSONObject("groom")).put("runs",new JSONArray());
+                else if(order.has("relive")){
+                    // Sans les points GPS, lus seulement par Java.
+                    JSONObject from=order.getJSONObject("relive"),to=new JSONObject().put("name",from.optString("name")).put("film",from.optBoolean("film"));
+                    JSONArray clips=from.getJSONArray("clips"),list=new JSONArray();
+                    for(int i=0;i<clips.length();i++)list.put(new JSONObject().put("seconds",clips.getJSONObject(i).optDouble("seconds",7)));
+                    out.put("relive",to.put("clips",list)).put("runs",new JSONArray());
+                }
+                else out.put("runs",names);
+                return out.toString();
             }catch(JSONException e){return "{\"runs\":[]}";}
         }
         @UsedByGodot public String texts(String lang){
             try{return new JSONObject(new String(asset("jeu-langues.json"),StandardCharsets.UTF_8)).optJSONObject(lang)+"";}
             catch(Exception e){return "{}";}
         }
+        private synchronized Relief.Atlas atlas()throws IOException{
+            if(atlas==null)atlas=new Relief.Atlas(archive("mountains.bin"),archive("europe-dem.bin"),archive("ground.bin"),archive("forests.bin"),archive("buildings.bin"),archive("horizon.bin"));
+            return atlas;
+        }
+
+        // Descente revécue : la trace GPS pilote, le même décor.
+        private volatile Relive relive;
+        private Film film;
+        private Future<?> writing;
+        private File films(){return new File(game.getFilesDir(),"film");}
+        @UsedByGodot public void relive(int index){
+            phase=0;
+            work.submit(()->{
+                try{
+                    JSONArray rows=order.getJSONArray("runs"),points=order.getJSONObject("relive").getJSONArray("clips").getJSONObject(index).getJSONArray("points");
+                    List<String> names=new ArrayList<>(),colors=new ArrayList<>();
+                    List<double[]> lines=new ArrayList<>();
+                    for(int i=0;i<rows.length();i++){
+                        JSONObject row=rows.getJSONObject(i);
+                        names.add(row.optString("n"));colors.add(row.optString("d","other"));lines.add(numbers(row.getJSONArray("c")));
+                    }
+                    double[][] track=new double[points.length()][];
+                    for(int i=0;i<track.length;i++)track[i]=numbers(points.getJSONArray(i));
+                    Relive found=Relive.of(track,names,colors,lines,atlas());
+                    if(found==null){phase=2;return;}
+                    Slope c=found.course;
+                    Relief dem=new Relief(atlas,c.track[0],c.track[1]);
+                    Scenery made=new Scenery(c,dem,lifts());
+                    Plan drawn=null;
+                    try{drawn=new Plan(c,dem,order.optJSONArray("lifts"),order.optJSONArray("around"));}
+                    catch(JSONException | RuntimeException e){android.util.Log.e("Skiomigo","Plan impossible",e);}
+                    round=new Descent();
+                    round.style=Descent.Style.ALPINE;
+                    relive=found;course=c;plan=drawn;scenery=made;phase=1;
+                }catch(Throwable e){android.util.Log.e("Skiomigo","Descente impossible",e);phase=2;}
+            });
+        }
+        /** Durée, titre, pistes traversées, dénivelé, longueur et vitesse maximale. */
+        @UsedByGodot public String relive_info(){
+            Relive r=relive;
+            try{
+                JSONArray parts=new JSONArray();
+                for(Relive.Stretch s:r.stretches)parts.put(new JSONObject().put("from",s.from).put("name",s.name).put("difficulty",s.difficulty));
+                double top=0;
+                for(double t=0;t<=r.duration();t+=.5)top=Math.max(top,r.state(t).speed);
+                return new JSONObject().put("duration",r.duration()).put("title",r.title()).put("difficulty",r.course.difficulty).put("stretches",parts)
+                    .put("drop",r.drop()).put("length",r.course.length).put("top",top).toString();
+            }catch(JSONException e){return "{}";}
+        }
+        @UsedByGodot public double relive_highlight(double seconds){return relive.highlight(seconds);}
+        /** Même état que `advance`, à cet instant de la descente. */
+        @UsedByGodot public double[] relive_step(double time,boolean playing){
+            Relive.State s=relive.state(time);
+            relive.show(round,time,playing);
+            if(playing)audio.glide(s.speed,Math.min(1,Math.abs(s.turning)*1.5));
+            return values(round,course);
+        }
+        /** Altitude GPS et rang de la piste traversée. */
+        @UsedByGodot public double[] relive_gauges(double time){
+            Relive.State s=relive.state(time);
+            return new double[]{s.altitude,relive.stretch(s.distance)};
+        }
+        /** Heure, ou date complète, de cet instant. */
+        @UsedByGodot public String relive_date(double time,boolean day){
+            Date date=new Date((long)relive.state(time).date);
+            Locale local=Locale.forLanguageTag(order.optString("lang","fr"));
+            return (day?java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG,local):java.text.DateFormat.getTimeInstance(java.text.DateFormat.MEDIUM,local)).format(date);
+        }
+
+        // Film : une image à la fois, encodée pendant que la suivante se dessine.
+        @UsedByGodot public boolean film_open(int index,int width,int height,int fps){
+            try{
+                films().mkdirs();
+                film=new Film(new File(films(),"film"+index+".mp4"),width,height,fps,8_000_000);
+                return true;
+            }catch(Exception e){android.util.Log.e("Skiomigo","Film impossible",e);return false;}
+        }
+        @UsedByGodot public boolean film_add(byte[] image){
+            try{
+                if(writing!=null)writing.get();
+                Film f=film;
+                writing=work.submit(()->f.add(image));
+                return true;
+            }catch(Exception e){android.util.Log.e("Skiomigo","Image impossible",e);return false;}
+        }
+        /** Fermer le film. `keep` faux : il est abandonné. */
+        @UsedByGodot public boolean film_close(boolean keep){
+            Film f=film;
+            film=null;
+            if(f==null)return false;
+            try{
+                if(writing!=null)writing.get();
+                if(keep)f.finish();
+                return keep;
+            }catch(Exception e){android.util.Log.e("Skiomigo","Film interrompu",e);return false;}
+            finally{writing=null;f.close();}
+        }
+        @UsedByGodot public double relive_moment(double time){return relive.state(time).date;}
+        /** Rendre les films à l'application, qui les lit à son retour à l'écran. */
+        @UsedByGodot public void film_give(String list){
+            File part=new File(films(),"fini.part");
+            try(FileOutputStream out=new FileOutputStream(part)){out.write(list.getBytes(StandardCharsets.UTF_8));}
+            catch(IOException e){android.util.Log.e("Skiomigo","Films perdus",e);return;}
+            part.renameTo(new File(films(),"fini.json"));
+        }
+
+        // Mode dameuse : mêmes ressources, son et décor que la descente.
+        private volatile Groomer groomer;
+        /** Préparer le domaine en arrière-plan. `phase` dit quand c'est prêt. */
+        @UsedByGodot public void groom(){
+            phase=0;
+            work.submit(()->{
+                try{
+                    JSONObject wanted=order.getJSONObject("groom");
+                    JSONArray rows=order.getJSONArray("runs");
+                    List<String> names=new ArrayList<>(),colors=new ArrayList<>();
+                    List<double[]> lines=new ArrayList<>();
+                    for(int i=0;i<rows.length();i++){
+                        JSONObject row=rows.getJSONObject(i);
+                        names.add(row.optString("n"));colors.add(row.optString("d","other"));lines.add(numbers(row.getJSONArray("c")));
+                    }
+                    Groom.Plan domain=Groom.Plan.of(names,colors,lines);
+                    if(domain==null){phase=2;return;}
+                    String scene=wanted.optString("scene"),id=wanted.optString("id").replaceAll("[^A-Za-z0-9-]","");
+                    File folder=new File(game.getFilesDir(),"jeu");
+                    groomer=new Groomer(domain,Groom.Scene.of(scene),atlas(),lifts(),new File(folder,"dameuse-"+id+"-"+scene.replaceAll("[^a-z]","")+".bin"));
+                    phase=1;
+                }catch(Throwable e){android.util.Log.e("Skiomigo","Dameuse impossible",e);phase=2;}
+            });
+        }
+        /** Avance d'une image, dans l'ordre lu par dameuse.gd. */
+        @UsedByGodot public double[] groom_step(double dt,double lever,double steer,boolean tiller,boolean wide,boolean auto){
+            Groomer g=groomer;
+            if(auto)g.pilot();
+            Groom.Machine m=g.shift.machine;
+            double[] out=g.step(dt,auto?m.lever:(float)lever,auto?m.steer:(float)steer,tiller,wide);
+            if(m.hit){audio.snow.thud=.8f;audio.snow.thuds++;vibrate(60,200);}
+            audio.drive(.28f+.72f*Math.max(Math.abs(m.lever),Math.abs(m.speed)/9),Math.min(1,Math.max(0,m.grade)*1.4f+(m.working()?.35f:0)),m.working()?.3f:0);
+            if(g.finished!=null)vibrate(40,180);
+            return out;
+        }
+        /** Décor, carreaux et rubans à changer depuis la dernière image. */
+        @UsedByGodot public String[] groom_news(){
+            String[] out=groomer.news();
+            for(String s:out)if(s.equals("sector"))scenery=groomer.sector.world;
+            return out;
+        }
+        @UsedByGodot public byte[] groom_mesh(String name,int part){
+            Scenery.Mesh m=groomer.mesh(name);
+            return part==0?m.points():part==1?m.normals():part==2?m.uv():part==3?m.faces():m.soil();
+        }
+        /** Nom de la piste qui vient d'être terminée, une seule fois. Nul sinon, vide si elle n'a pas de nom. */
+        @UsedByGodot public String groom_finished(){String s=groomer.finished;groomer.finished=null;return s==null?"-":"+"+s;}
+        @UsedByGodot public float[] groom_rock(){return scenery.rock;}
+        /** Pistes groupées : nom, couleur, longueur et part damée, puis la part totale. */
+        @UsedByGodot public String groom_groups(){
+            try{
+                JSONArray list=new JSONArray();
+                for(Groomer.Group g:groomer.groups)list.put(new JSONObject().put("name",g.name).put("difficulty",g.difficulty).put("length",g.length).put("share",groomer.shift.progress(g.runs)));
+                return new JSONObject().put("groups",list).put("total",groomer.total()).toString();
+            }catch(JSONException e){return "{}";}
+        }
+        /** Tronçons : rang du groupe, nombre de points, puis x et z de chacun. */
+        @UsedByGodot public float[] groom_lines(){
+            Groom.Plan p=groomer.plan;
+            int n=0;
+            for(Groom.Run r:p.runs)n+=2+2*r.x.length;
+            float[] out=new float[n];
+            n=0;
+            for(int i=0;i<p.runs.length;i++){
+                Groom.Run r=p.runs[i];
+                out[n++]=groomer.owner[i];out[n++]=r.x.length;
+                for(int k=0;k<r.x.length;k++){out[n++]=r.x[k];out[n++]=r.z[k];}
+            }
+            return out;
+        }
+        @UsedByGodot public int groom_nearest(double x,double z){return groomer.nearest((float)x,(float)z);}
+        @UsedByGodot public void groom_join(int group){groomer.join(group);}
+        @UsedByGodot public void groom_restart(){groomer.restart();}
+        @UsedByGodot public void groom_save(){if(groomer!=null)groomer.save();}
         /** Choisir la piste et l'épreuve, puis construire le décor en arrière-plan. */
-        @UsedByGodot public void stage(int index,String wanted){
+        @UsedByGodot public void stage(int index,String wanted,String snow){
             if(building!=null)building.cancel(true);
             phase=0;scenery=null;
             try{
                 Slope plain=slope(index,Slope.Event.GIANT);
-                course=plain==null?null:plain.staged(plain.best(Slope.Event.of(wanted)));
+                // Neige demandée si la piste s'y prête. Les épreuves demandent une piste damée.
+                List<Slope.Snow> snows=plain==null?null:plain.snows();
+                Slope.Snow cover=Slope.Snow.of(snow);
+                if(plain!=null && !snows.contains(cover))cover=snows.get(0);
+                course=plain==null?null:plain.staged(cover==Slope.Snow.GROOMED?plain.best(Slope.Event.of(wanted)):Slope.Event.FREE,cover);
             }catch(JSONException e){course=null;}
             Slope c=course;
             if(c==null){phase=2;return;}
             round=new Descent();
             building=work.submit(()->{
                 try{
-                    synchronized(this){
-                        if(atlas==null)atlas=new Relief.Atlas(archive("mountains.bin"),archive("europe-dem.bin"),archive("ground.bin"),archive("forests.bin"),archive("buildings.bin"),archive("horizon.bin"));
-                    }
+                    atlas();
                     long began=SystemClock.elapsedRealtime();
                     Relief dem=new Relief(atlas,c.track[0],c.track[1]);
                     Scenery made=new Scenery(c,dem,lifts());
@@ -154,13 +345,14 @@ public final class Game extends GodotActivity {
             Slope c=course;
             if(c==null)return "{}";
             try{
-                JSONArray events=new JSONArray(),gates=new JSONArray(),path=new JSONArray();
+                JSONArray events=new JSONArray(),snows=new JSONArray(),gates=new JSONArray(),path=new JSONArray();
                 for(Slope.Event e:c.events())events.put(e.id);
+                for(Slope.Snow s:c.snows())snows.put(s.id);
                 for(Slope.Gate g:c.gates)gates.put(new JSONArray(Arrays.asList(g.distance,g.offset,g.open?Slope.RAMP_HALF:g.clearance(),g.open?1:0)));
                 int step=Math.max(1,c.east.length/160);
                 for(int i=0;i<c.east.length;i+=i+step<c.east.length?step:Math.max(1,c.east.length-1-i))path.put(c.east[i]).put(c.north[i]);
                 return new JSONObject().put("event",c.event.id).put("events",events).put("gates",gates).put("path",path).put("key",c.key)
-                    .put("length",c.length).put("jumps",c.jumps()).put("named",c.named).put("powder",c.powder).put("rock",new JSONArray(scenery==null?new float[]{.23f,.27f,.35f}:scenery.rock)).toString();
+                    .put("length",c.length).put("jumps",c.jumps()).put("named",c.named).put("powder",c.powder).put("snow",c.snow.id).put("snows",snows).put("rock",new JSONArray(scenery==null?new float[]{.23f,.27f,.35f}:scenery.rock)).toString();
             }catch(JSONException e){return "{}";}
         }
         @UsedByGodot public String[] meshes(){return scenery.meshes.keySet().toArray(new String[0]);}
@@ -271,11 +463,14 @@ public final class Game extends GodotActivity {
             if(r.load>1.45 && load<=1.45)vibrate(40,180);
             if(!braking && r.brake>.5)vibrate(20,120);
             audio.update(r);
+            return values(r,c);
+        }
+        private static double[] values(Descent r,Slope c){
             return new double[]{r.distance,r.lane,r.steer,r.lateral,r.glide,r.grade,r.load,r.tuck,r.brake,r.elapsed,
                 r.passed,r.score,r.hit,r.playing?1:0,r.airborne?1:0,r.lift(),r.attitude(),r.rise,r.impact,r.top,
                 r.falling?Math.min(1,r.fallTime/r.fallLong):-1,r.fallSide,r.straddled?1:0,r.falls,r.jumps,r.points(),r.total(),
                 r.landTime,r.landAir,r.landLength,r.landPoints,r.landBoosted?1:0,r.landClean?1:0,r.speed(c),r.finished(c)?1:0,
-                r.heading,r.skid,r.spin,r.flip,r.bumped,r.landSpins,r.landFlips,r.capped()?1:0,r.training?1:0,r.arcade?1:0,r.sway()};
+                r.heading,r.skid,r.spin,r.flip,r.bumped,r.landSpins,r.landFlips,r.capped()?1:0,r.training?1:0,r.arcade?1:0,r.sway(),r.hover(),r.swell};
         }
         @UsedByGodot public float[] trace(){
             float[] out=new float[round.trace.size()];
@@ -330,9 +525,16 @@ public final class Game extends GodotActivity {
         private boolean foreign;
         synchronized void stop(){
             running=false;
-            snow.wind=0;snow.glide=0;snow.carve=0;snow.scrape=0;
+            snow.wind=0;snow.glide=0;snow.carve=0;snow.scrape=0;snow.motor=0;snow.strain=0;
             if(thread!=null)try{thread.join(400);}catch(InterruptedException e){Thread.currentThread().interrupt();}
             thread=null;
+        }
+        /** Dameuse : régime du moteur, effort et fraise au travail. */
+        void drive(float rpm,float strain,float work){snow.motor=rpm;snow.strain=strain;snow.scrape=work;snow.wind=.04f;}
+        /** Descente revécue : vitesse et virages du GPS. */
+        void glide(double speed,double carve){
+            float pace=(float)Math.min(1,Math.max(0,(speed-2)/24));
+            snow.wind=.05f+pace*pace*.85f;snow.glide=.15f+.85f*pace;snow.carve=(float)carve*(.3f+.7f*pace);snow.scrape=0;
         }
         void chime(float tone){snow.tone=tone;snow.chimes++;}
         void update(Descent r){

@@ -4,7 +4,7 @@ extends Node3D
 # Ordre des valeurs renvoyées par Game.Ski.advance.
 enum V {DISTANCE,LANE,STEER,LATERAL,GLIDE,GRADE,LOAD,TUCK,BRAKE,ELAPSED,PASSED,SCORE,HIT,PLAYING,AIRBORNE,LIFT,ATTITUDE,RISE,IMPACT,TOP,
 	FALLING,SIDE,STRADDLED,FALLS,JUMPS,POINTS,TOTAL,LAND_TIME,LAND_AIR,LAND_LENGTH,LAND_POINTS,LAND_BOOSTED,LAND_CLEAN,SPEED,FINISHED,
-	HEADING,SKID,SPIN,FLIP,BUMPED,LAND_SPINS,LAND_FLIPS,CAPPED,TRAINING,ARCADE,SWAY}
+	HEADING,SKID,SPIN,FLIP,BUMPED,LAND_SPINS,LAND_FLIPS,CAPPED,TRAINING,ARCADE,SWAY,HOVER,SWELL}
 const LENS := 55.0
 const GAINS := {soft = 0.75, normal = 1.0, direct = 1.3}
 var ski: Object
@@ -50,6 +50,8 @@ var flying := false
 var lesson := false
 var hands := PackedFloat64Array([0,0,0])
 var calm := false
+var dameuse: Dameuse
+var revoir: Revoir
 
 func _ready() -> void:
 	get_tree().quit_on_go_back = false
@@ -65,11 +67,28 @@ func _ready() -> void:
 	order = JSON.parse_string(ski.order())
 	test = order.essai if order.get("essai") is Dictionary else {}
 	if order.get("lang","fr") != "fr": Ecran.words = JSON.parse_string(ski.texts(order.lang))
+	if order.has("groom"):
+		# Mode dameuse : une autre boucle, le même décor.
+		dameuse = Dameuse.new()
+		dameuse.game = self
+		set_process(false)
+		set_process_unhandled_input(false)
+		add_child(dameuse)
+		return
 	add_child(decor)
 	add_child(tracks)
 	camera.near = 0.5
 	camera.far = 30500
 	add_child(camera)
+	if order.has("relive"):
+		# Descente revécue : même décor, même skieur et même caméra, sans commandes.
+		revoir = Revoir.new()
+		revoir.game = self
+		set_process(false)
+		set_process_unhandled_input(false)
+		decor.sky = option("sky","clear")
+		add_child(revoir)
+		return
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	ecran.game = self
@@ -90,7 +109,7 @@ func choose(key: String, value: Variant) -> void:
 	saved.save("user://jeu/reglages.cfg")
 	match key:
 		"sky": decor.apply(value)
-		"event": load_course()
+		"event","snow": load_course()
 		"controls": if not playing() and not finished() and state.size() > 0 and state[V.DISTANCE] == 0: fresh()
 		"training": if state.size() > 0 and state[V.DISTANCE] == 0: fresh()
 		"avatar": mount(); fresh()
@@ -114,7 +133,7 @@ func load_course() -> void:
 	failed = false
 	countdown = -1
 	tracks.clear()
-	ski.stage(index,option("event","giant"))
+	ski.stage(index,option("event","giant"),option("snow","groomed"))
 	course = JSON.parse_string(ski.course())
 	if course.is_empty(): failed = true
 	else: fresh()
@@ -220,6 +239,8 @@ func select(next: int) -> void:
 	load_course()
 
 func _notification(what: int) -> void:
+	if dameuse: dameuse.told(what); return
+	if revoir: revoir.told(what); return
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT: if ski: pause()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
@@ -264,12 +285,7 @@ func _process(delta: float) -> void:
 		if phase == 1:
 			course = JSON.parse_string(ski.course())
 			var run: Dictionary = order.runs[index]
-			decor.build(ski,course,run.name,run.difficulty)
-			var drawing: PackedByteArray = ski.plan()
-			plan_place = ski.plan_place()
-			plan = null
-			if drawing.size() == 312*396*4: plan = ImageTexture.create_from_image(Image.create_from_data(312,396,false,Image.FORMAT_RGBA8,drawing))
-			mount()
+			raise(run.name,run.difficulty)
 			ready_to_play = true
 			print("SKI prêt ",RenderingServer.get_current_rendering_method()," ",Time.get_ticks_msec()," ms")
 			if test.has("progress"):
@@ -331,6 +347,15 @@ func _process(delta: float) -> void:
 	if test.get("mesure",false): spent = maxi(spent,Time.get_ticks_usec()-began)
 	ecran.hud.queue_redraw()
 
+## Monter le décor préparé par Java, le plan et le skieur.
+func raise(title: String, difficulty: String) -> void:
+	decor.build(ski,course,title,difficulty)
+	var drawing: PackedByteArray = ski.plan()
+	plan_place = ski.plan_place()
+	plan = null
+	if drawing.size() == 312*396*4: plan = ImageTexture.create_from_image(Image.create_from_data(312,396,false,Image.FORMAT_RGBA8,drawing))
+	mount()
+
 func place(distance: float, lane: float, lateral: float, speed: float, ahead: Vector3) -> Dictionary:
 	var local := decor.lane(distance+0.9,lane)-decor.lane(distance-0.9,lane)
 	var across: Vector3 = decor.frame(distance)[1]
@@ -377,13 +402,15 @@ func follow(delta: float) -> void:
 		heading = ahead
 	pose.style = skier.style
 	rival_pose.style = skier.style
-	var terrain := 0.3 if falling >= 0 else (0.45 if state[V.RISE] > -2.5 else -0.1) if airborne else (state[V.LOAD]-1/sqrt(1+state[V.GRADE]*state[V.GRADE]))*0.5
+	var terrain := 0.3 if falling >= 0 else (0.45 if state[V.RISE] > -2.5 else -0.1) if airborne else (state[V.LOAD]-1/sqrt(1+state[V.GRADE]*state[V.GRADE]))*0.5+((state[V.SWELL]-0.15)*1.1 if course.get("snow","") == "moguls" else 0.0)
 	pose.update(dt,glide,state[V.STEER]*0.56,state[V.LATERAL],state[V.SWAY],terrain,distance,state[V.TUCK])
 	var toward := heading+(ahead-heading)*(1-exp(-10*dt))
 	heading = toward.normalized() if toward.length() > 0.1 else ahead
 	var spot := place(distance,lane,state[V.LATERAL],glide,ahead)
 	var normal: Vector3 = spot.normal
 	var right: Vector3 = spot.right
+	# Bosse sous un skieur tombé.
+	var bed := Vector3(0,state[V.SWELL],0)
 	var sunlight := decor.sunlight(distance)
 	decor.sun.light_energy = decor.ridge.light_energy*sunlight
 	# En poudreuse, les skis disparaissent sous la surface.
@@ -404,13 +431,13 @@ func follow(delta: float) -> void:
 		# Une roulade, une glissade sur le flanc, puis on se relève.
 		var side := state[V.SIDE]
 		var t := falling
-		tumble = {progress = t, side = side, speed = glide, ground = Transform3D(Basis(spot.turn),spot.position-normal*Pose.CLEARANCE)}
+		tumble = {progress = t, side = side, speed = glide, ground = Transform3D(Basis(spot.turn),spot.position+bed-normal*Pose.CLEARANCE)}
 		var lying := Skieur.lying(t)
 		var roll := Skieur.turnZ(-side*1.5*lying)*Skieur.turnX(-TAU*Skieur.curve(t,0.02,0.5))
 		var spin := Skieur.turnY(side*(1.1*lying+0.25*sin(t*14)*lying*(1-t)))
 		var hop := 0.55*sin(PI*minf(1,t/0.3))+(0.16*sin(PI*minf(1,(t-0.3)/0.16)) if t > 0.3 else 0.0)
 		skier.quaternion = spot.turn*spin*roll
-		skier.position = spot.position+normal*(0.72-0.51*lying+hop)-skier.quaternion*Vector3(0,0.72,0)
+		skier.position = spot.position+bed+normal*(0.72-0.51*lying+hop)-skier.quaternion*Vector3(0,0.72,0)
 	if flying != airborne: flying = airborne; skier.settle()
 	skier.apply(pose,moving and not airborne,maxf(state[V.BRAKE],maxf(state[V.SKID]*1.2,state[V.IMPACT]*1.3)),glide,distance,tumble,deep)
 	if reset: tracks.clear()
@@ -418,7 +445,7 @@ func follow(delta: float) -> void:
 	if airborne: tracks.lift()
 	elif gone > 0 and not reset:
 		if tumble:
-			if Skieur.lying(falling) > 0.5 and falling > 0.24: tracks.slide(spot.position+normal*(0.014-Pose.CLEARANCE),right)
+			if Skieur.lying(falling) > 0.5 and falling > 0.24: tracks.slide(spot.position+bed+normal*(0.014-Pose.CLEARANCE),right)
 			else: tracks.lift()
 		else:
 			var spread := 0.1 if skier.style == "snowboard" else 0.13 if skier.style == "monoski" else 0.154+pose.compression*0.056
@@ -451,11 +478,11 @@ func aim(delta: float, dt: float, reset: bool, lane: float, glide: float, right:
 	near = 0.0 if reset else near+((1.0 if falling >= 0 and falling < 0.8 else 0.0)-near)*(1-exp(-3.5*dt))
 	var back := 8.1-3.7*near
 	var eye := decor.lane(distance,side*0.88)-heading*back+Vector3(0,2.25,0)
-	eye.y = maxf(eye.y,decor.lane(distance-back,side*0.88).y+1.3)+state[V.LIFT]*0.5
+	eye.y = maxf(eye.y,decor.lane(distance-back,side*0.88).y+1.3)+state[V.HOVER]*0.5
 	var focus := eye+flat*10-Vector3(0,10*tan(pitch+0.16*near),0)-right*side*1.1
 	var up := (Vector3.UP+right*lean).normalized()
 	# Du portrait de départ à la poursuite, en un seul mouvement.
-	var showcase := distance == 0 and not playing() and countdown < 0
+	var showcase := not revoir and distance == 0 and not playing() and countdown < 0
 	portrait = 1.0 if showcase else maxf(0,portrait-delta/1.3)
 	if portrait > 0:
 		var k := smoothstep(0,1,portrait)

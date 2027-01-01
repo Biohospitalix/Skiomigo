@@ -71,10 +71,12 @@ final class Sound {
     /** Un échantillon à la fois, sur le fil audio. */
     static final class Snow {
         volatile float wind,glide,carve,scrape,tone,thud;
+        /** Dameuse : régime et charge du moteur. */
+        volatile float motor,strain;
         volatile int chimes,thuds,falls;
         private final float rate;
         private int seed=20261,seenChimes,seenThuds,seenFalls;
-        private float sWind,sGlide,sCarve,sScrape,gust,flutter,grain,grit,phase,chime,boom,boomPhase,tumble,knock;
+        private float sWind,sGlide,sCarve,sScrape,gust,flutter,grain,grit,phase,chime,boom,boomPhase,tumble,knock,sMotor,sStrain,crank;
         private final Band air=new Band(),sole=new Band(),crisp=new Band(),crunch=new Band(),plough=new Band(),puff=new Band();
         private static final class Band {
             float low,mid;
@@ -86,6 +88,17 @@ final class Sound {
             return (seed>>>8)/8388608f-1;
         }
         private static float sin(double turns){return (float)Math.sin(2*Math.PI*turns);}
+        /** Six cylindres : grondement grave, plus dur quand le moteur peine. */
+        private float diesel(float n){
+            sMotor+=(motor-sMotor)*.00009f;sStrain+=(strain-sStrain)*.00015f;
+            if(sMotor<=.001f)return 0;
+            crank+=(21+34*sMotor)/rate;
+            // Deux tours : les harmoniques en 1,5 restent continues.
+            if(crank>2)crank-=2;
+            double a=2*Math.PI*crank;
+            double pulse=Math.sin(a*3)+.55*Math.sin(a*6+.7)+.35*Math.sin(a*1.5)+.28*Math.sin(a*9+1.9)+.16*Math.sin(a*12);
+            return (float)pulse*(.055f+.075f*sStrain)*(.9f+.1f*n);
+        }
         float next(){
             if(chimes!=seenChimes){seenChimes=chimes;chime=.17f;phase=0;}
             if(thuds!=seenThuds){seenThuds=thuds;boom=Math.max(boom,thud);boomPhase=0;}
@@ -112,7 +125,7 @@ final class Sound {
             hit+=puff.next(n,k*(620+500*tumble),.9f)*(boom*boom*.75f+tumble*tumble*.8f);
             phase+=tone/rate;if(phase>1)phase--;
             chime*=.99985f;
-            float sum=wind+glide+carve+scrape+hit+sin(phase)*chime;
+            float sum=wind+glide+carve+scrape+hit+sin(phase)*chime+diesel(n);
             return sum/(1+Math.abs(sum)*.45f);
         }
     }

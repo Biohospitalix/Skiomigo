@@ -8,6 +8,10 @@ final class Descent {
     static final double WIDEST=.60, HOLD=27, TRAINING=13, SKATING=1.8, SPIN=.55, FLIP=.70, SLACK=Math.PI/3;
     /** Le skieur laisse ses skis chercher la pente, bien plus vite qu'un objet qui glisse (1). Sans retard, c'est un rail. */
     static final double FALL_LINE=11;
+    /** Part des bosses que les jambes n'absorbent pas, et élan que chacune leur prend. */
+    static final double STIFF=.27, JOLT=.43;
+    /** Vitesse verticale encaissée à la réception. Dans les bosses, on retombe souvent sur la face montante. */
+    static final double TOUGHEST=10.5, BUMPIEST=6.5;
     enum Style {
         ALPINE(1,1,1,1.5,7), TELEMARK(.95,.86,1.03,1.2,7.5), MONOSKI(1.05,.82,.98,1.3,6.3), SNOWBOARD(1.08,.88,1.05,2.1,6.2);
         final double grip,response,drag,pop,push;
@@ -62,10 +66,23 @@ final class Descent {
         return clamp(-most,most,bearing+hand*(most-bearing*(hand<0?-1:1)));
     }
     boolean capped(){return training && !released;}
-    double lift(){return airborne?height:Double.isNaN(ramp)?0:Slope.rampHeight(Math.max(0,distance-ramp));}
+    /** Bosse sous les skis : hauteur, pente et courbure dans le sens de la marche, position de 0 (creux) à 1 (crête). */
+    double swell,slope,curve,crest;
+    double lift(){return airborne?height:(Double.isNaN(ramp)?0:Slope.rampHeight(Math.max(0,distance-ramp)))+swell;}
+    /** Élévation que suit la caméra. Le buste reste calme, les jambes avalent les bosses. */
+    double hover(){return lift()-.8*(airborne?0:swell);}
+    private final double[] here=new double[2];
+    private void bump(Slope c){
+        if(c.moguls==null){swell=slope=curve=crest=0;return;}
+        // Un ski porte sur environ 1,6 m de neige.
+        double reach=.8,dx=reach*Math.cos(heading),dy=reach*Math.sin(heading)/9;
+        swell=c.moguls.height(distance,lane,here);crest=here[1];
+        double back=c.moguls.height(distance-dx,lane-dy,null),ahead=c.moguls.height(distance+dx,lane+dy,null);
+        slope=(ahead-back)/(2*reach);curve=(ahead+back-2*swell)/(reach*reach);
+    }
     double attitude(){
         if(airborne)return Math.max(-.35,Math.min(.45,(Math.atan2(rise,Math.max(1,drift))+Math.atan(grade))*.55));
-        return Double.isNaN(ramp)?0:Math.atan(Slope.rampSlope(Math.max(0,distance-ramp)));
+        return Double.isNaN(ramp)?Math.atan(slope):Math.atan(Slope.rampSlope(Math.max(0,distance-ramp)));
     }
     int missed(){return passed-score;}
     int points(){return Math.max(0,flair-missed()*50);}
@@ -91,6 +108,7 @@ final class Descent {
         double above=(h0[2]-h1[2])/Math.max(1,h1[3]-h0[3]), below=(h1[2]-h2[2])/Math.max(1,h2[3]-h1[3]);
         grade=(h0[2]-h2[2])/Math.max(1,h2[3]-h0[3]);
         double cosine=1/Slope.hypot(1,grade), sine=grade*cosine, hollow=(above-below)/10*cosine*cosine*cosine;
+        bump(c);
         charge+=(tuck-charge)*(1-Math.exp(-(tuck>charge?9:2.6)*step));
         impact=Math.max(0,impact-step*3);
         if(falling){
@@ -112,17 +130,17 @@ final class Descent {
             record(d0,l0,t0,c);
             return;
         }
-        double pressure=clamp(0,1.8,cosine+glide*glide*hollow/GRAVITY);
+        double pressure=clamp(0,1.8,cosine+glide*glide*(hollow+STIFF*curve*cosine*cosine)/GRAVITY);
         load+=(pressure-load)*(1-Math.exp(-9*step));
         // Sur un tremplin ou une bosse, le geste de frein est l'appel du saut. Il ne ralentit pas.
         boolean calling=!Double.isNaN(ramp) || c.calling(distance);
         if(calling){if(this.brake>.5 && charge>.45)called=true;}else called=false;
         double brake=calling?0:this.brake;
         // Quand la piste tourne, les skis gardent leur direction, puis la pente les ramène.
-        double bend=c.bend(distance), curve=bend*glide*Math.cos(heading)*cosine*step;
+        double bend=c.bend(distance), turned=bend*glide*Math.cos(heading)*cosine*step;
         swing=bend*glide*glide/9;
-        bearing=clamp(-WIDEST,WIDEST,(bearing-curve)*Math.exp(-step*FALL_LINE*GRAVITY*Math.max(0,sine)/Math.max(3,glide)));
-        heading=clamp(-1.2,1.2,heading-curve);
+        bearing=clamp(-WIDEST,WIDEST,(bearing-turned)*Math.exp(-step*FALL_LINE*GRAVITY*Math.max(0,sine)/Math.max(3,glide)));
+        heading=clamp(-1.2,1.2,heading-turned);
         double before=heading;
         double grip=HOLD*style.grip*clamp(.6,1.2,load)*(1-.1*tuck);
         // Freiner en tournant met les skis en travers. Renverser d'un coup fait décrocher les carres.
@@ -134,7 +152,8 @@ final class Descent {
         // au repos, le signe d'un arrondi ne doit rien décider.
         double across=aim*heading<0?Math.abs(aim):0;
         double delay=across>0 || Math.abs(aim)<Math.abs(heading)?.22-.1*Math.min(1,across/.15):.12;
-        double agility=style.response*(c.powder?.78:1)*(1+.5*skid);
+        // Sur une crête, les spatules et les talons sont en l'air : c'est là qu'on tourne.
+        double agility=style.response*(c.powder?.78:1)*(1+.45*crest)*(1+.5*skid);
         double quickest=Math.min(3.1*agility,grip*(1+.6*skid)/Math.max(4,glide));
         heading+=step*clamp(-quickest,quickest,(aim-heading)*agility/delay);
         // Le bord de la piste repousse vers l'intérieur, sans rebond.
@@ -148,8 +167,10 @@ final class Descent {
 
         double speed=speed(c), along=Math.cos(heading), push=.5+.5*along;
         double carving=.008*Math.abs(heading-before)/step*glide, air=(UPRIGHT+(TUCKED-UPRIGHT)*tuck)*style.drag;
-        double drag=(c.powder?DEEP:FRICTION)*GRAVITY*load+air*glide*glide+carving+soft*3+(brake*(8.5-2.5*pivot)+2.5*skid*(1-brake))*clamp(.5,1.2,load);
-        double climb=Double.isNaN(ramp)?0:Slope.rampSlope(Math.max(0,distance-ramp));
+        double drag=(c.powder?DEEP:FRICTION)*GRAVITY*load+air*glide*glide+carving+soft*3+(brake*(8.5-2.5*pivot)+2.5*skid*(1-brake))*clamp(.5,1.2,load)
+            // Chaque bosse prise de face rend un peu d'élan aux jambes. Le creux en coûte moins.
+            +JOLT*Math.max(0,-curve)*glide*glide;
+        double climb=(Double.isNaN(ramp)?0:Slope.rampSlope(Math.max(0,distance-ramp)))+slope;
         // À basse vitesse le skieur pousse. Sur un plat, l'élan s'use pour de vrai.
         double stride=(1-Math.min(1,this.brake))*SKATING*Math.max(0,1-glide/style.push);
         glide=Math.min(limit(c),Math.max(1.5,glide+step*(GRAVITY*(sine-climb*cosine)*push-drag+stride)));
@@ -177,6 +198,10 @@ final class Descent {
         }else if(crossed!=null){
             // Décoller dans l'axe de la pente d'avant. Prise de travers, la bosse s'avale avec les jambes.
             if(Math.abs(lateral)<.5)leave(advance,grade-(crossed.after-Math.min(crossed.after-crossed.before,Slope.STRONGEST/advance)),.01);
+        }else if(c.moguls!=null && cosine+glide*glide*(hollow+STIFF*curve*cosine*cosine)/GRAVITY<0){
+            // Trop vite pour les jambes : la bosse renvoie en l'air.
+            bump(c);
+            leave(advance,slope,swell+.01);
         }else if(Math.abs(lateral)<.5 && cosine+glide*glide*hollow/GRAVITY<0 && !near)leave(advance,0,.01);
         record(d0,l0,t0,c);
     }
@@ -217,8 +242,9 @@ final class Descent {
         glide=Math.min(limit(c),Math.sqrt(drift*drift+rise*rise+81*lateral*lateral));
         elapsed+=Math.min(step,(c.length-distance)/drift);
         distance=Math.min(c.length,distance+step*drift);
-        if(height>0 && distance<c.length)return;
-        double shock=Math.max(0,-(rise+grade*drift)*cosine), parallel=drift*cosine-rise*sine;
+        bump(c);
+        if(height>swell && distance<c.length)return;
+        double shock=Math.max(0,(slope*drift-rise-grade*drift)*cosine), parallel=drift*cosine-rise*sine;
         glide=Math.max(5,Math.min(limit(c),Slope.hypot(parallel,9*lateral)*(1-Math.min(.22,Math.max(0,shock-4)*.035))));
         airborne=false;
         heading=clamp(-WIDEST,WIDEST,Math.asin(clamp(-.9,.9,9*lateral/Math.max(5,glide))));
@@ -231,7 +257,7 @@ final class Descent {
         spin=flip=spinGoal=flipGoal=0;
         if(missing>SLACK){tumble(false);return;}
         if(airTime<NOTICEABLE)return;
-        if(Math.abs(lateral)>.8 || shock>10.5){tumble(false);return;}
+        if(Math.abs(lateral)>.8 || shock>(c.moguls==null?TOUGHEST:BUMPIEST)){tumble(false);return;}
         landClean=Math.abs(lateral)<.3 && Math.abs(steer)<.5;
         landPoints=(int)Math.round(airTime*100)+(boosted?25:0)+(landClean?40:0)+200*turns*(turns+1)/2+300*loops*(loops+1)/2;
         landSpins=turns;landFlips=loops;
@@ -280,11 +306,40 @@ final class Descent {
         double shift=c.bend(lip+10)*glide*glide/18;
         return clamp(-.75,.75,line+clamp(-.25,.25,shift*.6));
     }
+    /** Ligne la plus creuse quelques mètres devant, sans traverser toute la piste. */
+    double rut(Slope c){
+        double best=Double.POSITIVE_INFINITY,found=0;
+        for(int k=-6;k<=6;k++){
+            double line=clamp(-.6,.6,lane+k*.05),rise=c.moguls==null?0:c.moguls.height(distance+7,line,null);
+            double cost=rise+.25*Math.abs(line-lane)+.05*line*line;
+            if(cost<best){best=cost;found=line;}
+        }
+        return found;
+    }
+    /** Montrer un instant enregistré au GPS. Rien n'est simulé : ni pente, ni frein, ni saut.
+     *  `turning` est l'accélération latérale, en largeurs par seconde². */
+    void show(Slope c,double distance,double lane,double lateral,double turning,double speed,double time,boolean playing){
+        this.distance=clamp(0,c.length,distance);
+        this.lane=clamp(-.93,.93,lane);
+        this.lateral=lateral;
+        heading=Math.atan2(9*lateral,Math.max(6,speed));
+        steer=clamp(-1,1,turning*.8);
+        glide=speed;
+        elapsed=time;
+        // Un skieur rapide et droit se baisse un peu.
+        tuck=.7*clamp(0,1,(speed-14)/8)*(1-Math.abs(steer));
+        double[] a=c.point(distance-10),b=c.point(distance+10);
+        grade=(a[2]-b[2])/Math.max(1,b[3]-a[3]);
+        load=1/Slope.hypot(1,grade);
+        this.playing=playing;
+    }
     /** Conduite automatique, pour les temps de référence et les prises de vue. */
     void pilot(Slope c,double limit){
         brake=Math.min(1,Math.max(0,(glide-limit)*.6));
         tuck=0;
         if(airborne){steer=0;brake=0;return;}
+        // Dans les bosses, suivre les creux.
+        if(c.moguls!=null){steer=toward(rut(c));return;}
         if(passed>=c.gates.length){steer=toward(hold(0,c));brake=0;tuck=1;return;}
         steer=toward(hold(c.line(distance,passed,1.55),c));
         Slope.Gate g=c.gates[passed];
@@ -310,7 +365,7 @@ final class Descent {
             while(r.playing){
                 r.pilot(c,limit);
                 // La dernière tentative vise chaque porte au plus court, en schuss.
-                if(limit==40 && !r.airborne){
+                if(limit==40 && !r.airborne && c.moguls==null){
                     r.tuck=1;r.brake=0;
                     if(r.passed<c.gates.length)r.steer=r.toward(r.hold(c.gates[r.passed].offset,c));
                 }
