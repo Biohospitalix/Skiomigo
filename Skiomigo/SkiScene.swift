@@ -180,7 +180,6 @@ struct SkiScene: UIViewRepresentable {
         let changed = rig.style != round.avatar
         if changed, let root = view.scene?.rootNode { mount(round.avatar,on: rig,root: root) }
         let f = world.frame(round.distance)
-        let a = world.frame(round.distance-4), b = world.frame(round.distance+5)
         let facing = facing(round.distance)
         let delta = round.distance - (rig.lastDistance ?? round.distance)
         let reset = changed || rig.lastDistance == nil || delta < 0 || delta > 8
@@ -190,12 +189,11 @@ struct SkiScene: UIViewRepresentable {
         if reset { rig.pose = SkiPose(); rig.heading = facing; rig.rivalPose = SkiPose() }
         rig.pose.style = round.avatar
         rig.rivalPose.style = round.avatar
-        let bend = -simd_cross(a.right,b.right).y
         // Extension quand la neige se dérobe, flexion dans les creux.
         // En vol, ramener les genoux, puis tendre les jambes avant de toucher.
         let terrain = round.fall != nil ? 0.3 : round.airborne ? Float(round.rise > -2.5 ? 0.45 : -0.1) : Float(round.load-1/hypot(1,round.grade))*0.5
         rig.pose.update(dt: dt,speed: Float(round.glide),steering: Float(round.steer*0.56),
-                        lateral: Float(round.lateralSpeed),bend: bend*1.35,terrain: terrain,
+                        lateral: Float(round.lateralSpeed),bend: Float(round.sway),terrain: terrain,
                         distance: Float(round.distance),tuck: Float(round.tuck))
         let heading = rig.heading + (facing-rig.heading)*(1-exp(-10*dt))
         rig.heading = simd_length(heading) > 0.1 ? simd_normalize(heading) : facing

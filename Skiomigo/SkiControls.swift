@@ -191,7 +191,7 @@ struct SkiControls {
         let dt = min(0.1,max(0,dt))
         var brake = 0.0, tuck: Double?
         switch mode {
-        case .arrows: brake = arrows(dt,angle: round.heading/SkiRound.widest(at: round.glide),quick: round.event == .slalom ? 1.5 : 1)
+        case .arrows: brake = arrows(dt,angle: round.command(round.heading),quick: round.event == .slalom ? 1.5 : 1)
         case .slide, .stick:
             steer = 0
             if let thumb {

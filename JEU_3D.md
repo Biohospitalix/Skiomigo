@@ -50,6 +50,8 @@ Les Perrons Haut et Bas ne sont jamais damés. Comme les itinéraires « freerid
 
 Tous les modes donnent au moteur la même consigne : un **angle de skis** entre −1 et 1, un frein et un schuss. Lâcher remet les skis dans la pente, sans dépasser ni osciller. Aucun mode ne lit la position des portes.
 
+**Pas de rail.** L’angle était mesuré depuis l’axe de la piste. Dans une courbe, le skieur la suivait donc sans appui, et sa posture se penchait toute seule. Maintenant, sans appui, les skis gardent leur direction, au sol comme en vol. La gravité les ramène vers le bas au rythme réel, g·sin(pente)/vitesse : environ 4 s à 50 km/h sur une rouge. Il faut donc diriger pour prendre un virage, sinon on part vers l’extérieur, où la neige non damée freine. Un appui franc donne toujours l’angle complet, même contre la courbe. Simplification : la pente suit l’axe de la piste, le dévers n’est pas simulé. Seul le mode Arcade, où l’on choisit une ligne, garde la ligne demandée.
+
 | Mode | Direction | Vitesse |
 |---|---|---|
 | **Deux flèches** (par défaut) | Pouce gauche ou droit. Appui bref pour corriger, appui long pour tourner | Les deux pouces ensemble freinent. L’autre pouce ajouté pendant un virage fait déraper |

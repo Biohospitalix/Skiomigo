@@ -363,6 +363,30 @@ precondition(events(2600,0.28,.advanced) == SkiEvent.allCases)
 
 // Inclinaison : même roulis debout et presque à plat, référence moyenne, tremblements filtrés.
 precondition(abs(SkiTilt.roll(0.5,-0.866,0)-30) < 0.1 && abs(SkiTilt.roll(0.5,0,-0.866)-30) < 0.1)
+// Sans appui, le skieur file droit : il ne suit jamais seul un virage de piste.
+func trail(_ turn: Double) -> SkiCourse {
+    var east = 0.0, north = 0.0, angle = 0.0, points = [TrackPoint]()
+    for i in 0...260 {
+        points.append(TrackPoint(time: Date(timeIntervalSince1970: Double(i)),lat: 45+north/110540,lon: 6+east/(111320*cos(45 * .pi/180)),alt: 2500-Double(i)*1.5,speed: 10))
+        if i > 30 { angle += turn*5 }
+        east += 5*sin(angle); north += 5*cos(angle)
+    }
+    return SkiCourse(track: points,name: nil,event: .free)!
+}
+let straight = trail(0)
+for side in [-1.0,1] {
+    let bent = trail(side/120)
+    var r = SkiRound(); r.playing = true; r.glide = 14
+    while r.distance < 150 { r.advance(1.0/60,course: bent) }
+    r.glide = 14
+    let from = r.lane
+    for _ in 0..<120 { r.advance(1.0/60,course: bent) }
+    print("Virage à",side > 0 ? "droite" : "gauche","sans appui : ligne",from,"→",r.lane,"cap",r.heading)
+    precondition(r.steer == 0 && r.lane*side < -0.25)
+    // Le joueur peut toujours revenir, même poussé vers l'extérieur.
+    for _ in 0..<90 { r.steer = side; r.advance(1.0/60,course: bent) }
+    precondition(r.lane*side > -0.3 && r.heading*side > 0.3)
+}
 do {
     var tilt = SkiTilt(), worst = 0.0
     precondition(tilt.value == nil)
@@ -419,7 +443,10 @@ precondition(round.elapsed == stopped)
 print("OK jeu, départ, inertie, portes, fin et pause")
 
 /// Vraies séquences de contacts, du doigt posé au déplacement du skieur.
-func controlTests(_ c: SkiCourse) {
+func controlTests(_ real: SkiCourse) {
+    // Les gestes se mesurent sur une piste droite. Sur une piste qui tourne,
+    // garder la ligne demande d'appuyer.
+    let c = straight
     func setup(_ mode: SkiControls.Mode, width: Double = 375) -> (SkiControls,SkiRound) {
         var k = SkiControls(), r = SkiRound()
         k.mode = mode; k.width = width
@@ -538,6 +565,7 @@ func controlTests(_ c: SkiCourse) {
     // Un joueur à 0,2 s de réaction et aux gestes imprécis doit maîtriser sa ligne.
     // Ce test ne remplace pas une vraie partie. Il empêche le retour des oscillations.
     for mode in [SkiControls.Mode.arrows,.slide] {
+        let c = real
         for fps in [30.0,60] {
             var gates = 0, seeds = 8
             for seed in 1...seeds {
@@ -562,10 +590,11 @@ func controlTests(_ c: SkiCourse) {
                         next = t+0.14+0.04*random()
                         let aim = r.passed < c.gates.count ? c.gates[r.passed].offset*0.9+random()*0.06 : 0
                         let gap = (r.passed < c.gates.count ? c.gates[r.passed].distance : c.length)-s.distance-s.glide*0.16
-                        let need = atan2((aim-s.lane-s.lateralSpeed*0.16)*9,max(4,gap*0.72)), now = (s.heading+r.heading)/2
+                        // Le joueur voit la piste tourner : il vise la porte dans le paysage.
+                        let need = atan2((aim-s.lane-s.lateralSpeed*0.16)*9,max(4,gap*0.72))+c.bend(at: s.distance+gap/2)*gap/2, now = (s.heading+r.heading)/2
                         side = need-now > 0.09 ? 1 : need-now < -0.09 ? -1 : 0
                         brake = (mode == .slide || abs(need-now) < 0.22) && s.glide > (brake ? 12.5 : 15.5)
-                        want = max(-62,min(62,need/SkiRound.widest(at: s.glide)*62+random()*6))
+                        want = max(-62,min(62,s.command(need)*62+random()*6))
                     }
                     if mode == .arrows { key(1,brake || side < 0,40); key(2,brake || side > 0,330) }
                     else { thumb += max(-420/fps,min(420/fps,want-thumb)); key(1,true,140); k.moved(1,x: 140+thumb,y: 500); key(2,brake,320) }
@@ -580,8 +609,8 @@ func controlTests(_ c: SkiCourse) {
     }
     // Entraînement : allure limitée, piquet sans chute, hors classement.
     var r = SkiRound(); r.playing = true; r.training = true; r.tuck = 1
-    r.lane = c.gates[0].offset-(c.gates[0].offset > 0 ? 1 : -1)*(c.gates[0].half+0.01)
-    while r.playing { r.advance(1.0/60,course: c) }
+    r.lane = real.gates[0].offset-(real.gates[0].offset > 0 ? 1 : -1)*(real.gates[0].half+0.01)
+    while r.playing { r.advance(1.0/60,course: real) }
     precondition(r.top <= SkiRound.trainingSpeed && !r.ranked && r.missed > 0 && r.falls == 0 && r.bumped != nil)
 }
 
