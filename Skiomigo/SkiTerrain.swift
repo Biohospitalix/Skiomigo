@@ -183,8 +183,10 @@ final class SkiTerrain {
                 (abs(ground-p.altitude) < 15 ? ground+(p.altitude-ground)*trust : ground)
             centers.append(SIMD3<Float>(Float(x),Float(altitude-base),Float(z)))
         }
-        return (0...count).map { i in
-            (centers[max(0,i-1)] + centers[i]*2 + centers[min(count,i+1)])/4
+        return (0...count).map { i -> SIMD3<Float> in
+            let before: SIMD3<Float> = centers[max(0,i-1)], after: SIMD3<Float> = centers[min(count,i+1)]
+            let middle: SIMD3<Float> = centers[i]*Float(2)
+            return (before + middle + after)/Float(4)
         }
     }
 }
