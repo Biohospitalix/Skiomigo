@@ -24,10 +24,10 @@ enum SkiEvent: String, CaseIterable {
     /// Écart de base entre portes, puis réduction dans les murs et les courbes.
     var rhythm: (base: Double, wall: Double, bend: Double) {
         switch self {
-        case .free, .giant: (34,12,3)
-        case .slalom: (16,4,1.5)
-        case .superG: (64,14,5)
-        case .downhill: (104,18,8)
+        case .free, .giant: (47,26,3)
+        case .slalom: (25,8,1.5)
+        case .superG: (78,30,5)
+        case .downhill: (120,34,8)
         }
     }
     // Demi-largeur de porte et décalage latéral, en fraction de 9 m.
@@ -41,17 +41,17 @@ enum SkiEvent: String, CaseIterable {
     }
     var amplitude: Double {
         switch self {
-        case .free, .giant: 0.445
-        case .slalom: 0.27
+        case .free, .giant: 0.42
+        case .slalom: 0.255
         case .superG: 0.42
         case .downhill: 0.34
         }
     }
     var topSpeed: Double {
         switch self {
-        case .slalom: 15
-        case .free, .giant: 27
-        case .superG: 32
+        case .slalom: 16
+        case .free, .giant: 30
+        case .superG: 35
         case .downhill: 37
         }
     }
@@ -76,14 +76,22 @@ struct SkiCourse {
     struct Vertex {
         let east, north, altitude, distance: Double
     }
+    /// En dessous, la pente ne relance plus le skieur : pas de virage imposé.
+    static let level = 0.12
     struct Gate {
         static let halfWidth = 2.8 / 9.0
         let distance, offset: Double
         var clearance: Double { half-0.028 }
+        /// Largeur du fanion, en mètres. Aucun en slalom : piquets seuls.
+        static let panel = 0.82
+        /// Du piquet intérieur au bord du fanion, plus la demi-largeur du skieur.
+        /// Ce qui est dessiné est ce qui fait tomber.
+        var reach: Double { half+(flagged ? Self.panel/9 : 0)+0.025 }
         // Début du tremplin qui précède la porte, dans son alignement.
         var jump: Double? = nil
         var half = Gate.halfWidth
         // Simple repère de tremplin en ski libre, sans piquets ni pénalité.
+        var flagged = true
         var open = false
     }
     /// Tremplin de neige, creusé puis relevé jusqu'à une lèvre nette.
@@ -92,7 +100,19 @@ struct SkiCourse {
         static func height(_ s: Double) -> Double { height*(s/length)*(s/length) }
         static func slope(_ s: Double) -> Double { 2*height*s/(length*length) }
     }
+    /// Bosse naturelle : la pente casse net. Lue dans le relief, seulement là où
+    /// le profil est assez fin pour la voir. Elle occupe toute la largeur.
+    struct Bump {
+        /// Zone avant la cassure où le geste de frein sert d'appel.
+        static let call = 14.0
+        /// Chute relative la plus forte à l'envol, en m/s, comme sur un tremplin.
+        static let strongest = 7.0
+        let distance, before, after: Double
+    }
+    let bumps: [Bump]
     let profiled: Bool
+    /// Piste jamais damée : neige profonde, sans portes ni filets.
+    let powder: Bool
     let event: SkiEvent
     let difficulty: Difficulty
     let shortestInterval: Double
@@ -105,7 +125,8 @@ struct SkiCourse {
     let middle: TrackPoint
     let name: String?
     let track: [TrackPoint]
-    var jumps: Int { gates.count { $0.jump != nil } }
+    /// Tremplins et bosses naturelles.
+    var jumps: Int { gates.count { $0.jump != nil }+bumps.count }
     var spacing: Double { length / Double(gates.count + 1) }
 
     init?(points: [TrackPoint], run: Segment) {
@@ -114,19 +135,21 @@ struct SkiCourse {
     }
 
     var drop: Double { max(0,vertices[0].altitude-vertices[vertices.count-1].altitude) }
-    var events: [SkiEvent] { SkiEvent.allowed(length: length,drop: drop,difficulty: difficulty) }
+    var events: [SkiEvent] { powder ? [.free] : SkiEvent.allowed(length: length,drop: drop,difficulty: difficulty) }
     /// Épreuve demandée si la piste s'y prête, sinon géant, sinon ski libre.
     func best(_ wanted: SkiEvent) -> SkiEvent {
         let list = events
         return list.contains(wanted) ? wanted : list.contains(.giant) ? .giant : .free
     }
     func staged(_ event: SkiEvent) -> SkiCourse {
-        event == self.event ? self : SkiCourse(track: track,name: name,difficulty: difficulty,profiled: profiled,event: event) ?? self
+        event == self.event ? self : SkiCourse(track: track,name: name,difficulty: difficulty,profiled: profiled,event: event,powder: powder) ?? self
     }
     var topSpeed: Double { min(event.topSpeed,shortestInterval/1.10) }
 
-    init?(track points: [TrackPoint], name: String?, difficulty: Difficulty = .other, profiled: Bool = false, event: SkiEvent = .giant) {
+    init?(track points: [TrackPoint], name: String?, difficulty: Difficulty = .other, profiled: Bool = false, event wanted: SkiEvent = .giant, powder: Bool = false) {
+        let event = powder ? .free : wanted
         self.event = event
+        self.powder = powder
         self.profiled = profiled
         self.difficulty = difficulty
         guard let start = points.first, points.count > 1 else { return nil }
@@ -148,8 +171,8 @@ struct SkiCourse {
         middle = points[points.count/2]
         length = total
         vertices = path
-        // Géant. Resserrer le rythme dans les murs et les courbes, ouvrir
-        // sur les replats. Répartir le reliquat sur tout le tracé.
+        // Le relief place les portes : serrées dans les murs, calées sur les
+        // ruptures de pente, absentes des replats où il faut garder l'élan.
         func terrain(_ d: Double) -> (grade: Double, bend: Double) {
             let a = Self.interpolate(path, at: max(0,d-22))
             let m = Self.interpolate(path, at: d)
@@ -158,6 +181,24 @@ struct SkiCourse {
             let bend = tanh(3*cross/max(1,(m.distance-a.distance)*(b.distance-m.distance)))
             return (min(0.6,max(0,(a.altitude-b.altitude)/max(1,b.distance-a.distance))),bend)
         }
+        func rupture(_ d: Double) -> Double {
+            let a = Self.interpolate(path,at: max(0,d-25)), m = Self.interpolate(path,at: d), b = Self.interpolate(path,at: min(total,d+25))
+            return abs((a.altitude-m.altitude)/max(1,m.distance-a.distance)-(m.altitude-b.altitude)/max(1,b.distance-m.distance))
+        }
+        func fall(_ a: Double,_ b: Double) -> Double {
+            (Self.interpolate(path,at: a).altitude-Self.interpolate(path,at: b).altitude)/(b-a)
+        }
+        var found = [Bump]()
+        for x in stride(from: 60,to: max(60,total-90),by: 2.5) where path.count(where: { abs($0.distance-x-5) < 25 }) >= 8 {
+            let bump = Bump(distance: x,before: fall(x-18,x),after: fall(x+2,x+30))
+            let gap = bump.after-bump.before
+            guard gap >= 0.13, bump.after >= 0.17, bump.before > -0.05, fall(x+20,x+50) > bump.before+0.08 else { continue }
+            // Une cassure par bosse, la plus nette.
+            if let last = found.last, x-last.distance < 150 {
+                if gap > last.after-last.before { found[found.count-1] = bump }
+            } else { found.append(bump) }
+        }
+        bumps = found
         var distances = [Double]()
         var d = 0.0
         // Un tremplin environ tous les 190 m, sur une pente qui permet de
@@ -168,35 +209,49 @@ struct SkiCourse {
         repeat {
             let t = terrain(min(total,d+15)), land = terrain(min(total,d+45))
             let interval = rhythm.base - rhythm.wall*t.grade - rhythm.bend*abs(t.bend)
-            if d > 45, d+interval+70 < total, d-lastRamp > 190,
+            if d > 45, d+interval+70 < total, d-lastRamp > 190, !found.contains(where: { $0.distance > d-60 && $0.distance < d+interval+110 }),
                [t,land].allSatisfy({ (0.1...0.48).contains($0.grade) && abs($0.bend) < 0.4 }) {
                 ramps.insert(distances.count)
                 lastRamp = d
                 d += 32
+                d += interval
+            } else {
+                d += interval
+                if event != .free {
+                    // Sur un replat, filer droit. Une porte de loin en loin garde la ligne.
+                    let limit = d+max(130,rhythm.base*1.5)
+                    while d < min(limit,total), terrain(d).grade < Self.level { d += 5 }
+                    // Retarder un peu la porte pour tourner sur la rupture.
+                    let here = stride(from: d,through: min(total,d+interval*0.4),by: 3)
+                    if let edge = here.max(by: { rupture($0) < rupture($1) }), rupture(edge) > 0.05 { d = edge }
+                }
             }
-            d += interval
+            // Aucune porte pendant le vol ni la réception.
+            if event != .free, let bump = found.first(where: { d > $0.distance-4 && d < $0.distance+48 }) { d = bump.distance+48 }
             distances.append(d)
         } while d < total-rhythm.base*0.41
-        if distances.count == 1 { distances = [total/2,total] }
-        let scaleDistance = total/distances.last!
+        // La dernière marque est l'arrivée, à bonne distance de la dernière porte.
+        distances.removeAll { $0 > total-rhythm.base*0.55 }
+        if distances.isEmpty { distances = [total/2] }
         let half = event.half
         var slalom = [Gate]()
         var shortest = total
-        let first = terrain(distances[0]*scaleDistance)
+        let first = terrain(distances[0])
         var side = first.bend > 0 ? 1.0 : -1.0
-        for (i,distance) in distances.dropLast().enumerated() {
-            let position = distance*scaleDistance
+        for (i,position) in distances.enumerated() {
             let t = terrain(position)
             // Garder les deux portes successives de part et d’autre de
             // l’axe, en ramenant la ligne vers l’intérieur des lacets.
-            let amplitude = (event.amplitude+0.12*t.grade)*(1-0.31*abs(t.bend))
-            let offset = max(half-0.95,min(0.95-half,side*amplitude + 0.14*t.bend))
+            // Sur une pente douce, les portes se rapprochent de l'axe.
+            let drive = event == .free ? 1 : min(1,max(0.2,(t.grade-0.04)/0.10))
+            let amplitude = (event.amplitude+0.12*t.grade)*(1-0.31*abs(t.bend))*drive
+            let offset = max(half-0.95,min(0.95-half,side*amplitude + 0.14*t.bend*drive))
             if event == .free && !ramps.contains(i) { continue }
             let before = event == .free ? max(0,position-60) : slalom.last?.distance ?? 0
             shortest = min(shortest,position-before)
             slalom.append(Gate(distance: position, offset: offset,
                                jump: ramps.contains(i) ? before+(position-before)*0.42 : nil,
-                               half: half,open: event == .free))
+                               half: half,flagged: event != .slalom,open: event == .free))
             side = -side
         }
         gates = slalom
@@ -207,9 +262,11 @@ struct SkiCourse {
                 key = (key ^ value.bitPattern) &* 1099511628211
             }
         }
-        // v2 : vitesse le long de la pente et pénalité par porte manquée.
-        // Les temps v1 restent stockés mais ne sont plus comparés.
-        recordKey = event.rawValue+".v2." + String(key,radix:16)
+        // La même piste damée ou non ne donne pas des temps comparables.
+        if powder { key = (key ^ 0x706f7564) &* 1099511628211 }
+        // v4 : virages qui gardent l'élan, portes plus espacées et figures.
+        // Les temps des versions précédentes restent stockés mais ne sont plus comparés.
+        recordKey = event.rawValue+".v4." + String(key,radix:16)
     }
 
     /// Chaque discipline et chaque objectif gardent leur propre record.
@@ -226,6 +283,9 @@ struct SkiCourse {
         }
         return 0
     }
+
+    /// Bosse à prendre : dans la zone d'appel, juste avant la cassure.
+    func calling(at d: Double) -> Bool { bumps.contains { d > $0.distance-Bump.call && d <= $0.distance } }
 
     func interval(before index: Int) -> Double {
         gates[index].distance - (index == 0 ? 0 : gates[index-1].distance)
@@ -251,19 +311,47 @@ struct SkiRound {
     static let penalty = 3.0
     static let gravity = 9.81
     // Glisse de fartage, puis traînée d'un skieur debout et en recherche de vitesse.
-    static let friction = 0.035
-    static let upright = 0.0056, tucked = 0.0031
+    static let friction = 0.040, deepFriction = 0.085
+    static let upright = 0.0044, tucked = 0.0024
+    // Plus grand angle de traversée et adhérence latérale sur neige damée.
+    static let widest = 0.60, hold = 27.0
+    /// Angle atteint commande à fond. Il se resserre avec la vitesse, sinon un
+    /// même appui ferait traverser toute la piste dès 70 km/h.
+    static func widest(at glide: Double) -> Double { widest-0.28*min(1,max(0,(glide-9)/17)) }
 
     var avatar = SkiStyle.alpine
     var distance = 0.0
-    var target = 0.0
+    var event = SkiEvent.giant
+    // Entraînement : allure limitée et piquets sans chute. Mode Arcade : les
+    // changements de ligne sont exécutés pour le joueur. Ni l'un ni l'autre
+    // n'entre au Top 10, et chacun garde son propre record.
+    var training = false
+    var arcade = false
+    static let trainingSpeed = 13.0
+    /// Tutoriel terminé : la limite de vitesse saute, la descente reste hors Top 10.
+    var released = false
+    var capped: Bool { training && !released }
+    var ranked: Bool { !training && !arcade }
+    // Consigne du joueur, de -1 à 1. Elle fixe l'angle des skis, jamais une
+    // position : lâcher tout remet les skis dans la pente.
+    var steer = 0.0
+    // Cap des skis par rapport à l'axe de la piste, en radians.
+    private(set) var heading = 0.0
     var lane = 0.0
     var passed = 0
     var score = 0
     var lastHit: Bool?
     var playing = false
     var lateralSpeed = 0.0
-    var glide = 6.0
+    /// Part de dérapage, de 0 (virage carvé, la vitesse reste) à 1 (skis en
+    /// travers, virage court, neige soulevée et vitesse perdue).
+    private(set) var skid = 0.0
+    // Élan du portillon de départ.
+    /// Élan au portillon : quelques poussées de bâtons, environ 20 km/h.
+    static let launch = 5.5
+    /// Poussée de bâtons et pas de patineur, qui s'éteint quand on va plus vite.
+    static let skating = 1.8
+    var glide = SkiRound.launch
     var brake = 0.0
     var tuck = 0.0
     private(set) var elapsed = 0.0
@@ -278,6 +366,8 @@ struct SkiRound {
     private var drift = 0.0
     private var ramp: Double?
     private var charge = 0.0
+    /// Appel donné devant une bosse naturelle.
+    private var called = false
     private(set) var airTime = 0.0
     private(set) var impact = 0.0
     private(set) var landing: Landing?
@@ -287,18 +377,31 @@ struct SkiRound {
         let time, air, length: Double
         let clean, boosted: Bool
         let points: Int
+        var spins = 0, flips = 0
     }
     /// Chute. Enfourcher, c'est laisser passer un piquet entre ses skis.
     struct Fall: Equatable {
-        static let duration = 2.6
         let straddled: Bool
         let side: Double
+        /// Plus on tombe vite, plus on glisse longtemps avant de se relever.
+        let duration: Double
         var time = 0.0
-        var progress: Double { min(1,time/Self.duration) }
+        var progress: Double { min(1,time/duration) }
     }
     private(set) var fall: Fall?
     private(set) var falls = 0
+    /// Instant du dernier piquet touché quand l'allure est bridée : pas de chute.
+    private(set) var bumped: Double?
     private var takeoff = (distance: 0.0,boosted: false)
+
+    /// Figures en l'air. Un appui à gauche ou à droite lance un tour complet,
+    /// le frein lance un salto. Chaque nouvel appui en ajoute un. Rien ne part
+    /// tout seul, et une figure lancée trop tard finit dans la neige.
+    enum Trick { static let spin = 0.55, flip = 0.70, slack = Double.pi/3 }
+    private(set) var spin = 0.0, flip = 0.0
+    private var spinGoal = 0.0, flipGoal = 0.0
+    private var spinReady = false, flipReady = false
+    var tricking: Bool { spin != spinGoal || flip != flipGoal }
     static let noticeable = 0.35
 
     /// Élévation totale des skis : tremplin sous les pieds, ou vol.
@@ -316,7 +419,8 @@ struct SkiRound {
     var missed: Int { passed-score }
     var total: Double { elapsed + Double(missed)*Self.penalty }
 
-    func speed(on course: SkiCourse) -> Double { min(glide,course.topSpeed) }
+    func limit(on course: SkiCourse) -> Double { capped ? min(Self.trainingSpeed,course.topSpeed) : course.topSpeed }
+    func speed(on course: SkiCourse) -> Double { min(glide,limit(on: course)) }
 
     func finalTime(for course: SkiCourse) -> Double? {
         distance >= course.length && passed == course.gates.count && elapsed > 0 ? total : nil
@@ -353,8 +457,9 @@ struct SkiRound {
             let slide = glide*cosine
             elapsed += min(step,(course.length-distance)/slide)
             distance = min(course.length,distance+step*slide)
-            fall = down.time >= Fall.duration ? nil : down
-            if fall == nil { glide = avatar.handling.push }
+            fall = down.time >= down.duration ? nil : down
+            heading = 0
+            if fall == nil { glide = 3 }
             record(previous,course: course)
             return
         }
@@ -367,26 +472,47 @@ struct SkiRound {
         let pressure = max(0,min(1.8,cosine+glide*glide*hollow/Self.gravity))
         load += (pressure-load)*(1-exp(-9*step))
 
-        let fast = min(1,max(0,(glide-10)/10)), feel = avatar.handling
-        let error = max(-0.88, min(0.88, target))-lane
+        let feel = avatar.handling
+        // Sur un tremplin ou une bosse, le geste de frein est l'appel du saut.
+        // Il ne ralentit pas.
+        let calling = ramp != nil || course.calling(at: distance)
+        if calling { if self.brake > 0.5, charge > 0.45 { called = true } } else { called = false }
+        let brake = calling ? 0 : self.brake
+        let before = heading
         // Une bosse allège les skis et un creux les charge. Bas sur les skis,
         // on va plus vite mais on tourne moins court.
-        let grip = (4.5-2.1*fast)*feel.grip*max(0.6,min(1.2,load))*(1-0.34*tuck)
-        let quick = feel.response
-        let acceleration = max(-grip,min(grip,error*(21-7*fast)*quick*quick-lateralSpeed*(7-1.6*fast)*quick))
-        let widest = min(1.35,glide*0.82/9)
-        lateralSpeed = max(-widest,min(widest,lateralSpeed+step*acceleration))
+        let grip = Self.hold*feel.grip*max(0.6,min(1.2,load))*(1-0.1*tuck)
+        // Le ski rejoint l'angle demandé sans jamais le dépasser. À grande
+        // vitesse, la même adhérence le fait pivoter moins vite.
+        // Freiner en tournant met les skis en travers. Renverser la commande d'un
+        // coup fait aussi décrocher un peu les carres.
+        let whip = min(0.6,max(0,abs(max(-1,min(1,steer))*Self.widest(at: glide)-heading)-0.45)*2)
+        let pivot = min(1,brake)*min(1,max(0,(abs(steer)-0.15)/0.35))
+        skid += (max(whip,pivot)-skid)*(1-exp(-9*step))
+        let aim = max(-1,min(1,steer))*(Self.widest(at: glide)+0.24*pivot*skid)
+        let easing = abs(aim) < abs(heading) && aim*heading >= 0
+        // Dans la neige profonde, le ski pivote moins vite et la neige freine.
+        let agility = feel.response*(course.powder ? 0.78 : 1)*(1+0.5*skid)
+        let quickest = min(3.1*agility,grip*(1+0.6*skid)/max(4,glide))
+        let rate = max(-quickest,min(quickest,(aim-heading)*agility/(easing ? 0.22 : 0.12)))
+        heading += step*rate
+        // Le bord de la piste repousse vers l'intérieur, sans rebond.
+        let room = max(0,0.93-abs(lane))/0.16
+        if room < 1, heading*lane > 0 { heading = copysign(min(abs(heading),(Self.widest+0.24*skid)*room),heading) }
+        lateralSpeed = glide*sin(heading)/9
         lane = max(-0.93,min(0.93,lane+lateralSpeed*step))
 
-        // En traversée, seule une part de la pente fait accélérer.
+        // Une courbe propre garde l'élan : la traversée ne coûte qu'un peu de pente.
         let speed = speed(on:course)
-        let across = min(0.82,abs(lateralSpeed)*9/max(1,speed))
-        let along = sqrt(1-across*across)
-        let carving = 0.11*abs(acceleration)*(0.35+0.65*fast)
+        let along = cos(heading), push = 0.5+0.5*along
+        let carving = 0.008*abs(heading-before)/step*glide
         let air = (Self.upright+(Self.tucked-Self.upright)*tuck)*feel.drag
-        let drag = Self.friction*Self.gravity*load + air*glide*glide + carving + brake*8.5*max(0.5,min(1.2,load))
+        let drag = (course.powder ? Self.deepFriction : Self.friction)*Self.gravity*load + air*glide*glide + carving + (brake*(8.5-2.5*pivot)+2.5*skid*(1-brake))*max(0.5,min(1.2,load))
         let climb = ramp.map { SkiCourse.Ramp.slope(max(0,distance-$0)) } ?? 0
-        glide = min(course.topSpeed,max(feel.push,glide+step*(Self.gravity*(sine-climb*cosine)*along-drag)))
+        // À basse vitesse le skieur pousse. Aucune vitesse n'est garantie :
+        // sur un plat, l'élan s'use pour de vrai.
+        let stride = (1-min(1,self.brake))*Self.skating*max(0,1-glide/feel.push)
+        glide = min(limit(on: course),max(1.5,glide+step*(Self.gravity*(sine-climb*cosine)*push-drag+stride)))
         top = max(top,glide)
 
         // Le tracé est mesuré à plat. Une seconde dans un mur avance donc
@@ -406,7 +532,14 @@ struct SkiRound {
                 ramp = nil
                 leave(advance,climb: wide ? 0 : SkiCourse.Ramp.slope(s),height: SkiCourse.Ramp.height(s))
             }
-        } else if cosine+glide*glide*hollow/Self.gravity < 0 {
+        } else if let bump = course.bumps.first(where: { previous.0 < $0.distance && distance >= $0.distance }) {
+            // Décoller dans l'axe de la pente d'avant. Prise de travers, la bosse
+            // s'avale avec les jambes.
+            if abs(lateralSpeed) < 0.5 {
+                let drop = min(bump.after-bump.before,SkiCourse.Bump.strongest/advance)
+                leave(advance,climb: grade-(bump.after-drop),height: 0.01)
+            }
+        } else if abs(lateralSpeed) < 0.5, cosine+glide*glide*hollow/Self.gravity < 0, !course.bumps.contains(where: { abs($0.distance-distance) < 20 }) {
             // Bosse naturelle : la neige se dérobe plus vite que la chute libre.
             leave(advance,climb: 0,height: 0.01)
         }
@@ -414,19 +547,34 @@ struct SkiRound {
     }
 
     private mutating func tumble(straddled: Bool) {
-        fall = Fall(straddled: straddled,side: lateralSpeed < 0 ? -1 : 1)
+        skid = 0
+        fall = Fall(straddled: straddled,side: lateralSpeed < 0 ? -1 : 1,duration: max(2.6,min(4.2,(glide-2)/7.5)))
         falls += 1
         ramp = nil
         charge = 0
     }
 
+    /// Consigne qui amène sur une ligne et s'y pose. Sert aux changements de
+    /// ligne demandés en mode Arcade, aux temps de référence et aux prises de vue.
+    func steer(toward line: Double) -> Double {
+        let error = (line-lane)*9
+        let sine = max(-0.56,min(0.56,error*2.7/max(6,glide)))
+        return asin(sine)/Self.widest(at: glide)
+    }
+
     private mutating func leave(_ speed: Double, climb: Double, height: Double) {
         airborne = true
         airTime = 0
+        skid = 0
+        spin = 0; flip = 0; spinGoal = 0; flipGoal = 0
+        // La commande tenue au décollage reste celle du virage.
+        spinReady = abs(steer) < 0.12; flipReady = brake < 0.1
         self.height = height
         drift = speed
         // Se grouper puis relâcher juste avant la lèvre donne une impulsion.
-        let boosted = charge > 0.45 && tuck < 0.25
+        // Il faut s'être vraiment redressé : rester à demi groupé ne suffit pas.
+        let boosted = called || charge > max(0.45,tuck+0.15) && tuck < 0.72
+        called = false
         rise = speed*(climb-grade)+(boosted ? avatar.handling.pop : 0)
         charge = 0
         takeoff = (distance,boosted)
@@ -440,7 +588,8 @@ struct SkiRound {
         rise -= Self.gravity*step
         lane = max(-0.93,min(0.93,lane+lateralSpeed*step))
         airTime += step
-        glide = min(course.topSpeed,sqrt(drift*drift+rise*rise+81*lateralSpeed*lateralSpeed))
+        trick(step,cosine: cosine)
+        glide = min(limit(on: course),sqrt(drift*drift+rise*rise+81*lateralSpeed*lateralSpeed))
         elapsed += min(step,(course.length-distance)/drift)
         distance = min(course.length,distance+step*drift)
         guard height <= 0 || distance >= course.length else { return }
@@ -448,21 +597,46 @@ struct SkiRound {
         // est encaissé par les jambes et coûte un peu de vitesse.
         let shock = max(0,-(rise+grade*drift)*cosine)
         let parallel = drift*cosine-rise*sine
-        glide = max(5,min(course.topSpeed,hypot(parallel,9*lateralSpeed)*(1-min(0.22,max(0,shock-4)*0.035))))
+        glide = max(5,min(limit(on: course),hypot(parallel,9*lateralSpeed)*(1-min(0.22,max(0,shock-4)*0.035))))
         airborne = false
+        heading = max(-Self.widest,min(Self.widest,asin(max(-0.9,min(0.9,9*lateralSpeed/max(5,glide))))))
         height = 0
         rise = 0
         impact = min(1,shock/7)
         load = min(1.8,1+shock*0.11)
+        // Une rotation presque finie se rattrape, une moitié de tour non.
+        let missing = max(abs(spinGoal-spin),flipGoal-flip)
+        let turns = Int((abs(spinGoal)/(2 * .pi)).rounded()), loops = Int((flipGoal/(2 * .pi)).rounded())
+        spin = 0; flip = 0; spinGoal = 0; flipGoal = 0
+        if missing > Trick.slack { tumble(straddled: false); return }
         guard airTime >= Self.noticeable else { return }
         // Trop en travers, la carre accroche. Trop haut, les jambes ne suivent pas.
         if abs(lateralSpeed) > 0.8 || shock > 10.5 { tumble(straddled: false); return }
-        let clean = abs(lateralSpeed) < 0.3 && abs(target-lane) < 0.3
+        let clean = abs(lateralSpeed) < 0.3 && abs(steer) < 0.5
         let points = Int((airTime*100).rounded())+(takeoff.boosted ? 25 : 0)+(clean ? 40 : 0)
+            + 200*turns*(turns+1)/2 + 300*loops*(loops+1)/2
         jumps += 1
         flair += points
         landing = Landing(time: elapsed,air: airTime,length: distance-takeoff.distance,
-                          clean: clean,boosted: takeoff.boosted,points: points)
+                          clean: clean,boosted: takeoff.boosted,points: points,spins: turns,flips: loops)
+    }
+
+    private mutating func trick(_ step: Double, cosine: Double) {
+        let turn = 2 * Double.pi
+        // Trop tard pour finir, l'appui prépare déjà le virage suivant.
+        // Temps de vol restant au-dessus d'une pente constante.
+        let sink = rise+grade*drift
+        let left = (sink+sqrt(max(0,sink*sink+2*Self.gravity*max(0,height))))/Self.gravity
+        if abs(steer) < 0.12 { spinReady = true }
+        else if spinReady, abs(steer) > (arcade ? 0.8 : 0.28), left > Trick.spin*0.75,
+                spinGoal == 0 || steer*spinGoal > 0 {
+            spinGoal += copysign(turn,steer)
+            spinReady = false
+        }
+        if brake < 0.1 { flipReady = true }
+        else if flipReady, brake > 0.5, left > Trick.flip*0.72 { flipGoal += turn; flipReady = false }
+        spin += max(-step*turn/Trick.spin,min(step*turn/Trick.spin,spinGoal-spin))
+        flip += min(step*turn/Trick.flip,flipGoal-flip)
     }
 
     private mutating func record(_ previous: (Double,Double,Double), course: SkiCourse) {
@@ -476,10 +650,10 @@ struct SkiRound {
                 let fraction = (gate.distance-previous.0)/max(0.000001,distance-previous.0)
                 let crossing = previous.1 + (lane-previous.1)*fraction
                 lastHit = gate.open || abs(crossing-gate.offset) <= gate.clearance
-                // Entre le piquet et le bord du fanion, il y a contact. Plus loin,
-                // la porte est simplement manquée.
-                if lastHit == false, fall == nil, lift < 1.2, abs(crossing-gate.offset) < gate.half+0.125 {
-                    tumble(straddled: true)
+                // Du piquet au bord du fanion, il y a contact. Plus loin, la porte
+                // est simplement manquée. Le haut du fanion est à 1,6 m.
+                if lastHit == false, fall == nil, lift < 1.6, abs(crossing-gate.offset) < gate.reach {
+                    if capped { bumped = elapsed; glide = max(5,glide*0.55) } else { tumble(straddled: true) }
                 }
                 if lastHit == true { score += 1 }
                 passed += 1
@@ -510,9 +684,18 @@ struct SkiRound {
     mutating func pilot(_ course: SkiCourse, limit: Double) {
         brake = min(1,max(0,(glide-limit)*0.6))
         tuck = 0
-        guard passed < course.gates.count else { target = lane; brake = 0; tuck = 1; return }
-        target = Self.line(course,at: distance,next: passed,lead: 1.55)
+        // En l'air, ne lancer aucune figure.
+        if airborne { steer = 0; brake = 0; return }
+        guard passed < course.gates.count else { steer = 0; brake = 0; tuck = 1; return }
+        steer = steer(toward: Self.line(course,at: distance,next: passed,lead: 1.55))
         if let start = course.gates[passed].jump, distance > start-14, distance < start+SkiCourse.Ramp.length-1.2 { tuck = 1 }
+        if course.bumps.contains(where: { distance > $0.distance-16 && distance < $0.distance-1.5 }) { tuck = 1 }
+        // Hors slalom, un bon skieur reste groupé et ne se redresse à moitié que
+        // dans les virages serrés, comme le joueur. Sans cela, l'or serait donné.
+        // Il se relève sur la lèvre d'un tremplin ou d'une bosse : c'est l'appel.
+        let lip = course.gates[passed].jump.map { abs(distance-$0-SkiCourse.Ramp.length) < 1.3 } ?? false
+            || course.bumps.contains { distance >= $0.distance-1.5 && distance <= $0.distance }
+        if [.giant,.superG,.downhill].contains(course.event), brake == 0 { tuck = lip ? 0 : abs(steer) < 0.55 ? 1 : 0.5 }
     }
 }
 
@@ -573,13 +756,18 @@ enum SkiMedal: Int, CaseIterable {
     static func reference(for course: SkiCourse, style: SkiStyle = .alpine) -> (time: Double,points: Int) {
         var best = Double.infinity
         var points = 0
-        for limit in stride(from: 8.0,through: 38,by: 2) {
+        // La dernière tentative vise chaque porte au plus court, en schuss.
+        for limit in stride(from: 8.0,through: 40,by: 2) {
             if Task.isCancelled { return (0,0) }
             var round = SkiRound()
             round.avatar = style
             round.playing = true
             while round.playing {
                 round.pilot(course,limit: limit)
+                if limit == 40, !round.airborne {
+                    round.tuck = 1; round.brake = 0
+                    if round.passed < course.gates.count { round.steer = round.steer(toward: course.gates[round.passed].offset) }
+                }
                 round.advance(1.0/30,course: course)
             }
             best = min(best,round.finalTime(for: course) ?? .infinity)
@@ -597,20 +785,5 @@ enum SkiMedal: Int, CaseIterable {
     static func earned(points: Int, reference: Int) -> SkiMedal? {
         guard reference > 0, points > 0 else { return nil }
         return allCases.first { points >= $0.threshold(reference) }
-    }
-}
-
-/// Inclinaison de l'appareil. Vers l'avant on se groupe, vers soi on freine.
-enum SkiTilt {
-    static let dead = 5.0
-    // Presque à plat, l'avant et l'arrière se confondent : garder le doigt.
-    static let flattest = 68.0
-
-    /// Angle en degrés, 0 appareil vertical et 90 posé sur le dos, dans toutes les orientations.
-    static func angle(_ x: Double, _ y: Double, _ z: Double) -> Double { atan2(-z,hypot(x,y))*180 / .pi }
-
-    static func controls(_ angle: Double, neutral: Double) -> (tuck: Double, brake: Double) {
-        let lean = angle-neutral
-        return (min(1,max(0,(lean-dead)/12)),min(1,max(0,(-lean-dead)/14)))
     }
 }

@@ -2,6 +2,23 @@ import CoreLocation
 import SwiftUI
 
 struct PistesView: View {
+    var openTracker: (() -> Void)?
+    @State private var local: Resort?
+    @State private var checked: CLLocation?
+
+    init(openTracker: (() -> Void)? = nil) {
+        self.openTracker = openTracker
+        var showStations = openTracker != nil
+        #if DEBUG
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "demo") && (defaults.bool(forKey: "previewExploration") ||
+            defaults.bool(forKey: "previewMap") || defaults.string(forKey: "previewLift") != nil) {
+            showStations = false
+        }
+        #endif
+        _column = State(initialValue: showStations ? .sidebar : .detail)
+    }
+    @State private var locating = false
     @Environment(PisteStore.self) private var pistes
     @Environment(Recorder.self) private var recorder
     @AppStorage("resort") private var resortID = ""
@@ -11,10 +28,11 @@ struct PistesView: View {
     @State private var exploration: Resort?
     @State private var liftSelection: LiftSelection?
     @State private var webcams: Resort?
-    /// Colonne montrée sur écran étroit : la carte d'abord.
-    @State private var column = NavigationSplitViewColumn.detail
-    @State private var tapped: Piste?
-    @State private var nearby: [Piste] = []
+    @State private var column: NavigationSplitViewColumn
+    @State private var tapped: MapFeature?
+    @State private var nearby: [MapFeature] = []
+    @State private var finding = false
+    @State private var frameSelection = 0
     @State private var hideRun = false
     /// Vrai quand on a choisi une station à la main : on ne suit plus la position.
     @State private var browsing = false
@@ -37,6 +55,20 @@ struct PistesView: View {
     }
 
     private func followPosition() {
+        if openTracker != nil {
+            if recorder.hasFix(at: Date()), let fix = recorder.location {
+                if checked.map({ fix.distance(from: $0) >= 250 }) ?? true {
+                    checked = fix
+                    local = pistes.station(near: fix.coordinate, preferred: defaultID)
+                    if !browsing, let local { resortID = local.id }
+                }
+            } else {
+                checked = nil
+                local = nil
+            }
+            if resort == nil { resortID = defaultID }
+            return
+        }
         guard !browsing, let found = pistes.automatic(at: recorder.location?.coordinate,
                                                       current: resortID, preferred: defaultID),
               found.id != resortID else { return }
@@ -46,9 +78,11 @@ struct PistesView: View {
 
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $column) {
-            ResortList(selected: resortID, favorite: $defaultID) { selected in
+            ResortList(local: local, checked: checked, selected: resortID, favorite: $defaultID, openTracker: openTracker) { selected in
                 resortID = selected.id
                 tapped = nil
+                nearby = []
+                hideRun = false
                 browsing = true
                 column = .detail
             }
@@ -57,79 +91,98 @@ struct PistesView: View {
                 PisteMapView(map: resort.map { pistes.map(for: $0) }, mapID: resortID,
                              track: recorder.isRecording ? recorder.points : [],
                              focus: browsing ? nil : here, recenter: recenter,
-                             threeD: threeD, snow: snow, highlight: hideRun ? nil : tapped ?? currentPiste) { coordinate in
+                             threeD: threeD, snow: snow, highlight: hideRun ? nil : tapped?.path ?? currentPiste,
+                             frameSelection: frameSelection) { coordinate, radius in
                     guard let resort else { return }
-                    let plan = pistes.map(for: resort)
-                    let candidates = plan.runs.map { ($0, $0.distance(lat: coordinate.latitude, lon: coordinate.longitude)) }
-                        .filter { $0.1 <= 60 }.sorted { $0.1 < $1.1 }
-                    if let index = plan.closestLift(to: coordinate, closerThan: candidates.first?.1 ?? 60) {
-                        liftSelection = LiftSelection(resort: resort, index: index)
-                        return
-                    }
-                    var names = Set<String>()
-                    nearby = candidates.map { $0.0 }.filter { !$0.n.isEmpty && names.insert($0.n).inserted }
-                    tapped = nearby.first ?? candidates.first?.0
-                    hideRun = false
+                    nearby = MapFeature.near(coordinate, radius: radius, plan: pistes.map(for: resort))
+                    tapped = nearby.first
+                    hideRun = tapped == nil
+                    if tapped != nil { browsing = true }
                 }
                 .ignoresSafeArea(edges: .bottom)
                 .overlay(alignment: .topLeading) {
                     if let resort {
-                        HStack {
+                        HStack(spacing: 4) {
+                            Button { finding = true } label: {
+                                Image(systemName: "magnifyingglass").frame(width: 42, height: 44)
+                            }.accessibilityLabel("Pistes et remontées")
                             Button { exploration = resort } label: {
-                                Label("Exploration", systemImage: "flag.checkered")
+                                Label("Exploration", systemImage: "flag.checkered").frame(minHeight: 44)
                             }
                             Button { games = true } label: {
                                 Label("Jouer", systemImage: "gamecontroller.fill")
+                                    .padding(.horizontal, 12).frame(minHeight: 44)
+                                    .foregroundStyle(Alpine.ink).background(Alpine.lime, in: .capsule)
                             }
-                        }.font(.subheadline.bold()).padding(12)
-                            .background(.regularMaterial, in: .capsule).padding()
+                        }.font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.72)
+                            .padding(4).background(.regularMaterial, in: .capsule)
+                            .padding(.leading, 10).padding(.trailing, 56).padding(.top, 10)
                     }
                 }
-                .overlay(alignment: .bottomLeading) { MapStyleButtons(threeD: $threeD, snow: $snow).padding(.bottom, 56) }
-
-                if !hideRun, let tapped = tapped ?? currentPiste {
-                    HStack {
-                        Circle().fill(Color(Difficulty(tapped.d).color)).frame(width: 14, height: 14)
-                        if nearby.count > 1, self.tapped != nil {
-                            Menu(tapped.n) {
-                                ForEach(nearby, id: \.n) { run in
-                                    Button(run.n) { self.tapped = run }
-                                }
-                            }.bold()
-                        } else if !tapped.n.isEmpty { Text(tapped.n).bold() }
-                        Text(Difficulty(tapped.d).label).font(.subheadline)
-                        Button("Fermer", systemImage: "xmark.circle.fill") { hideRun = true; self.tapped = nil }
-                            .labelStyle(.iconOnly)
-                    }
-                    .padding(12)
-                    .background(.regularMaterial, in: .capsule)
-                    .padding(.horizontal, 60).padding(.bottom, 90)
+                .overlay(alignment: .bottomLeading) {
+                    MapStyleButtons(threeD: $threeD, snow: $snow)
+                        .padding(.bottom, hideRun || (tapped == nil && currentPiste == nil) ? 52 : 174)
+                }
+                if !hideRun, let resort,
+                   let feature = tapped ?? currentPiste.map({ MapFeature(path: $0, index: -1, lift: false) }) {
+                    MapFeatureCard(item: feature, nearby: tapped == nil ? [] : nearby,
+                        select: { item in
+                            browsing = true
+                            tapped = item
+                            frameSelection += 1
+                        }, open: {
+                            if feature.lift { liftSelection = LiftSelection(resort: resort, index: feature.index) }
+                            else { tapped = feature; games = true }
+                        }, close: {
+                            hideRun = true
+                            tapped = nil
+                            nearby = []
+                        })
+                        .padding(.horizontal, 12).padding(.bottom, 14)
                 }
             }
             .navigationTitle(resort?.name ?? String(localized: "Pistes"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                Button("Autour de moi", systemImage: "location.viewfinder") {
-                    browsing = false
-                    tapped = nil
-                    followPosition()
-                    hideRun = false
-                    recenter += 1
-                }
-                if let resort {
-                    if resort.liftCount > 0 {
-                        Button("Remontées mécaniques", systemImage: "cablecar") {
-                            liftSelection = LiftSelection(resort: resort, index: nil)
-                        }
+                if let resort, resort.liftCount > 0 {
+                    Button("Remontées mécaniques", systemImage: "cablecar") {
+                        liftSelection = LiftSelection(resort: resort, index: nil)
                     }
-                    Button("Webcams", systemImage: "web.camera") { webcams = resort }
-                    Button(defaultID == resort.id ? String(localized: "Station par défaut") : String(localized: "Définir comme station par défaut"),
-                           systemImage: defaultID == resort.id ? "star.fill" : "star") {
-                        defaultID = defaultID == resort.id ? "" : resort.id
+                }
+                Menu("Plan", systemImage: "ellipsis.circle") {
+                    Button("Autour de moi", systemImage: "location.viewfinder") {
+                        if !locating { recorder.startLocating(); locating = true }
+                        checked = nil
+                        browsing = false
+                        tapped = nil
+                        nearby = []
+                        followPosition()
+                        hideRun = false
+                        recenter += 1
+                    }
+                    if let resort {
+                        Button("Webcams", systemImage: "web.camera") { webcams = resort }
+                        Button(defaultID == resort.id ? String(localized: "Station par défaut") : String(localized: "Définir comme station par défaut"),
+                               systemImage: defaultID == resort.id ? "star.fill" : "star") {
+                            defaultID = defaultID == resort.id ? "" : resort.id
+                        }
                     }
                 }
             }
-            .sheet(isPresented: $games) { CoursePicker(initial: resort, tapped: tapped) }
+            .sheet(isPresented: $finding) {
+                if let resort {
+                    PlanDirectory(plan: pistes.map(for: resort)) { item in
+                        browsing = true
+                        nearby = [item]
+                        tapped = item
+                        hideRun = false
+                        frameSelection += 1
+                    }
+                }
+            }
+            .sheet(isPresented: $games) {
+                CoursePicker(initial: resort, tapped: tapped?.lift == false ? tapped?.path : nil)
+            }
             .sheet(item: $exploration) { resort in
                 ExplorationView(resort: resort, map: pistes.map(for: resort))
             }
@@ -137,92 +190,137 @@ struct PistesView: View {
                 LiftDirectory(selection: selection, lifts: pistes.map(for: selection.resort).lifts)
             }
             .sheet(item: $webcams) { WebcamsView(resort: $0) }
-            // En revenant dans l'appli, on suit de nouveau la position.
-            .onChange(of: scenePhase) {
-                if scenePhase == .background { browsing = false }
-                if scenePhase == .active { followPosition() }
-            }
-            .onAppear {
-                #if DEBUG
-                if UserDefaults.standard.bool(forKey: "demo"), UserDefaults.standard.bool(forKey: "previewExploration") {
+        }
+        .navigationSplitViewStyle(.balanced)
+        .onChange(of: resortID) {
+            tapped = nil
+            nearby = []
+            hideRun = false
+        }
+        .onChange(of: defaultID) { checked = nil; followPosition() }
+        .onChange(of: scenePhase) {
+            if scenePhase == .background { browsing = false; checked = nil }
+            if scenePhase == .active { followPosition() }
+        }
+        .onAppear {
+            #if DEBUG
+            let defaults = UserDefaults.standard
+            if defaults.bool(forKey: "demo"), let resort {
+                if defaults.bool(forKey: "previewExploration") {
                     exploration = resort
                     return
                 }
-                #endif
+                if let name = defaults.string(forKey: "previewLift") {
+                    let lifts = pistes.map(for: resort).lifts
+                    liftSelection = LiftSelection(resort: resort, index: lifts.firstIndex { $0.n == name })
+                    return
+                }
+                if defaults.bool(forKey: "previewMap") {
+                    if let name = defaults.string(forKey: "previewPath"),
+                       let item = MapFeature.contents(pistes.map(for: resort)).first(where: { $0.name == name }) {
+                        tapped = item
+                        nearby = [item]
+                        frameSelection += 1
+                    }
+                    if defaults.bool(forKey: "previewDirectory") { finding = true }
+                    return
+                }
+            }
+            #endif
+            if openTracker == nil && resort == nil { column = .sidebar }
+            if !locating && (openTracker == nil || recorder.locationAuthorized) {
                 recorder.startLocating()
-                followPosition()
-                if resort == nil, recorder.location == nil { column = .sidebar }
+                locating = true
             }
-            .onDisappear { recorder.stopLocating() }
-            .onChange(of: recorder.location) {
-                followPosition()
-                if column == .sidebar, !browsing, resort != nil, here != nil { column = .detail }
-            }
+            followPosition()
         }
-        .navigationSplitViewStyle(.balanced)
+        .onDisappear {
+            if locating { recorder.stopLocating(); locating = false }
+        }
+        .onChange(of: recorder.location) {
+            followPosition()
+            if openTracker == nil, column == .sidebar, !browsing, resort != nil, here != nil { column = .detail }
+        }
     }
 }
 
 struct ResortList: View {
     @Environment(PisteStore.self) private var pistes
-    @Environment(Recorder.self) private var recorder
     @State private var search = ""
-    @State private var games = false
+    @State private var country = ""
+    @State private var play: Resort?
+    @State private var lifts: LiftSelection?
+    let local: Resort?
+    let checked: CLLocation?
     let selected: String
     @Binding var favorite: String
+    let openTracker: (() -> Void)?
     let select: (Resort) -> Void
 
-    private var results: [Resort] {
-        var list = pistes.resorts
-        if !search.isEmpty {
-            list = list.filter { $0.name.localizedStandardContains(search) || $0.region.localizedStandardContains(search) || $0.countryName.localizedStandardContains(search) }
+    private var featured: Resort? {
+        local ?? pistes.resorts.first { $0.id == selected }
+            ?? pistes.resorts.first { $0.id == favorite }
+            ?? pistes.resorts.first { $0.id == "775634f8f5f5b072" }
+    }
+
+    private func spotlight(_ r: Resort) -> some View {
+        VStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 10) {
+                Button { select(r) } label: {
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack {
+                            Wordmark().font(.headline).foregroundStyle(Alpine.lime)
+                            Spacer()
+                            if local != nil { Label("Autour de moi", systemImage: "location.fill").font(.caption.bold()) }
+                        }
+                        Text(r.name).font(.title.bold()).multilineTextAlignment(.leading)
+                        Text(verbatim: r.locationLabel).font(.subheadline)
+                    }.contentShape(Rectangle())
+                }
+                HStack(spacing: 8) {
+                    Button { select(r) } label: { action("Plan", "map.fill") }
+                    if r.liftCount > 0 {
+                        Button { lifts = LiftSelection(resort: r, index: nil) } label: { action("Remontées", "cablecar") }
+                    }
+                }
+            }.foregroundStyle(.white).padding(14)
+                .background {
+                    LinearGradient(colors: [Alpine.ink.opacity(0.8), Alpine.ink.opacity(0.36)],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .background { Image("AlpinePoster").resizable().scaledToFill() }
+                }.clipShape(.rect(cornerRadius: 20))
+            Button { play = r } label: { GameBanner(station: String(localized: "Course ou ski libre")) }
+            if let openTracker, local != nil {
+                Button(action: openTracker) {
+                    Label("Suivi GPS", systemImage: "figure.skiing.downhill")
+                        .font(.headline).frame(maxWidth: .infinity, minHeight: 52)
+                        .background(Alpine.lime, in: .rect(cornerRadius: 16)).foregroundStyle(Alpine.ink)
+                }
+            }
         }
-        if let here = recorder.location?.coordinate {
-            list.sort { $0.distance(to: here) < $1.distance(to: here) }
-        }
-        // La station par défaut reste en tête.
-        if search.isEmpty, let index = list.firstIndex(where: { $0.id == favorite }) {
-            list.insert(list.remove(at: index), at: 0)
-        }
-        return list
+        .buttonStyle(.plain)
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(Color.clear)
+    }
+
+    private func action(_ label: LocalizedStringKey, _ symbol: String) -> some View {
+        Label(label, systemImage: symbol)
+            .font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.72)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .foregroundStyle(Alpine.ink)
+            .background(Alpine.ivory.opacity(0.95), in: .rect(cornerRadius: 13))
     }
 
     var body: some View {
-        List {
-            Section {
-                ForEach(results) { resort in
-                    Button {
-                        select(resort)
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(resort.name).foregroundStyle(Color.primary)
-                                Text("\(resort.locationLabel) · \(resort.runCount) tronçons · \(resort.liftCount) remontées")
-                                    .font(.caption).foregroundStyle(Color.secondary)
-                            }
-                            Spacer()
-                            if resort.id == favorite {
-                                Image(systemName: "star.fill").foregroundStyle(.yellow)
-                                    .accessibilityLabel("Station par défaut")
-                            }
-                            if resort.id == selected { Image(systemName: "checkmark") }
-                        }
-                    }
-                    .swipeActions {
-                        Button(resort.id == favorite ? String(localized: "Retirer") : String(localized: "Par défaut"), systemImage: "star") {
-                            favorite = resort.id == favorite ? "" : resort.id
-                        }
-                        .tint(.yellow)
-                    }
-                }
-            } footer: {
-                Text(verbatim: Resort.attribution)
-            }
+        ResortBrowser(query: $search, country: $country, favorite: $favorite,
+                      position: local == nil ? nil : checked,
+                      openLifts: { lifts = LiftSelection(resort: $0, index: nil) }, select: select) {
+            if let featured { spotlight(featured) }
         }
-        .snowBackground()
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Station, région ou pays")
         .navigationTitle("Stations")
-        .toolbar { Button("Jouer", systemImage: "gamecontroller.fill") { games = true } }
-        .sheet(isPresented: $games) { CoursePicker() }
+        .sheet(item:$play) { CoursePicker(initial:$0) }
+        .sheet(item:$lifts) { item in
+            LiftDirectory(selection:item, lifts:pistes.map(for:item.resort).lifts)
+        }
     }
 }

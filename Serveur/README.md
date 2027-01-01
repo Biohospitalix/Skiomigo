@@ -1,6 +1,6 @@
 # Top 10 du jeu Skiomigo
 
-Petit service HTTP qui garde les dix meilleurs scores de chaque piste. Python standard et SQLite, aucune dépendance. **Il n’est pas encore déployé.**
+Petit service HTTP qui garde les dix meilleurs scores de chaque piste. Python standard et SQLite, aucune dépendance. Déployé sur le VPS Kilomigo le 1er janvier 2027. La build 2.0 (20) active le Top 10 sur les pistes du catalogue.
 
 ## Ce qu’il enregistre
 
@@ -26,24 +26,35 @@ SCORES_DB=/tmp/scores.sqlite PORT=8099 python3 Serveur/scores.py
 
 Lancer ensuite l’app en Debug avec `-scoresURL http://localhost:8099/skiomigo/scores`.
 
-## Mettre en service
+## Exploitation sur le VPS
 
-À faire après sauvegarde de la configuration du proxy, et sans modifier les autres services.
+Répertoire de déploiement initial `/opt/personal-apps/releases/skiomigo-scores-20270101-v1`. Le projet Compose `personal-apps-skiomigo-scores` utilise le réseau externe `personal-apps-gateway_default` et le volume persistant `personal-apps-skiomigo-scores_scores`. Aucun port publié sur l’hôte. L’image `skiomigo-scores:1` tourne sous UID 10001, avec 128 Mio, 0,5 CPU et 64 processus au maximum.
 
-1. Copier ce dossier sur le serveur, puis construire l’image avec `docker build -t skiomigo-scores:1 .`
-2. Vérifier que le réseau externe indiqué dans `compose.yaml` existe, puis lancer `docker compose up -d`. Aucun port n’est publié sur l’hôte.
-3. Dans le site kilomigo.com de Caddy, ajouter la route avant la règle générale, valider la configuration, puis recharger.
+Dans le bloc `kilomigo.com` de la passerelle, avant le proxy général, seule cette route est ajoutée.
 
-```
-handle /skiomigo/* {
-    reverse_proxy skiomigo-scores:8099
-}
+```caddyfile
+reverse_proxy /skiomigo/scores skiomigo-scores:8099
 ```
 
-4. Vérifier que le site répond comme avant, puis tester un `GET` sur une piste.
-5. Ajouter le volume `scores` aux sauvegardes.
+La configuration précédente se trouve dans `/opt/personal-apps/bootstrap/Caddyfile.before-skiomigo-20270101-113612`. Pour revenir en arrière, retirer uniquement cette route de la configuration courante, valider le Caddyfile, puis redémarrer la passerelle et contrôler les deux sites. La version installée de Caddy ignore SIGUSR1 et son API d’administration est désactivée. Arrêter ensuite le service avec `sudo docker compose stop scores` dans le répertoire de déploiement. Conserver le volume.
 
-Avant de diffuser l’app, compléter les pages de confidentialité publiées (`Publication/` et `docs/`) et la fiche App Store. Le site kilomigo.com annonce aujourd’hui ne contenir aucun service de données : mettre à jour cette règle et son test.
+### Vérifications sans publication de score
+
+```bash
+sudo docker compose ps
+sudo docker compose exec -T scores wget -qO- http://127.0.0.1:8099/healthz
+curl -fsS 'https://kilomigo.com/skiomigo/scores?run=giant.v2.1234&board=time'
+curl -fsS 'https://kilomigo.com/skiomigo/scores?run=giant.v2.1234&board=jumps'
+sudo systemctl list-timers skiomigo-scores-backup.timer
+```
+
+### Sauvegardes
+
+Le minuteur [systemd](ops/skiomigo-scores-backup.timer) déclenche [le service](ops/skiomigo-scores-backup.service) à 02 h 35 UTC. Le [script](ops/backup.py) installé dans `/usr/local/lib/skiomigo-scores/` utilise la sauvegarde native SQLite par pages, vérifie l’intégrité et le schéma, puis remplace atomiquement le fichier du jour. Conservation locale de sept jours dans `/var/backups/skiomigo-scores/`, sans réplication hors VPS. Test initial de restauration sur une copie isolée de la base vide. Pour vérifier une sauvegarde, en ouvrir une copie temporaire et contrôler `PRAGMA integrity_check` et la table `scores`. Ne pas écraser la base active.
+
+### Suivi de la bêta
+
+Vérifier les mentions de confidentialité de Kilomigo et de Skiomigo ainsi que les déclarations de collecte. Le bouton et la notice sont actifs en Release dans `SkiGameView.swift` et `Support.swift` depuis la build 20. Vérifier sur TestFlight que les sorties GPS personnelles restent exclues.
 
 ## Modérer
 

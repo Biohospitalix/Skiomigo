@@ -159,6 +159,26 @@ extension SkiSky {
     _surface.emission.rgb += float3(0.75,0.85,1.0)*spark*(1.0-smoothstep(7.0,26.0,range));
     """
 
+    /// Neige profonde : coussins et petites vagues de vent, sans strie de damage.
+    static let powderShader = """
+    #pragma body
+    float3 p = (scn_frame.inverseViewTransform * float4(_surface.position,1.0)).xyz;
+    float range = length(_surface.position);
+    float2 q = p.xz+0.5*sin(p.zx*0.31);
+    float2 bump = float2(cos(q.x*0.9+0.7*sin(q.y*0.43)),cos(q.y*0.74-0.8*sin(q.x*0.37)))*0.17;
+    bump += float2(cos(q.x*3.1+1.9*sin(q.y*1.3)),cos(q.y*2.3+1.6*sin(q.x*1.7)))*0.07;
+    bump *= 1.0-smoothstep(45.0,160.0,range);
+    float3 tilt = (scn_frame.viewTransform * float4(-bump.x,0.0,-bump.y,0.0)).xyz;
+    _surface.normal = normalize(_surface.normal+tilt);
+    _surface.diffuse.rgb *= mix(float3(0.9,0.94,0.99),float3(1.02),0.5+0.5*clamp((bump.x+bump.y)*3.2,-1.0,1.0));
+    float2 cell = floor(p.xz*26.0);
+    float2 h = fract(sin(float2(dot(cell,float2(12.99,78.23)),dot(cell,float2(39.35,11.13))))*43758.5);
+    float2 inside = fract(p.xz*26.0)-0.25-0.5*h;
+    float glint = fract(h.x*9.0+dot(normalize(_surface.position),float3(7.0,11.0,5.0))*2.0);
+    float spark = step(0.93,h.y)*smoothstep(0.7,1.0,glint)*(1.0-smoothstep(0.02,0.16,length(inside)));
+    _surface.emission.rgb += float3(0.75,0.85,1.0)*spark*(1.0-smoothstep(7.0,26.0,range));
+    """
+
     /// Sapins : teinte propre à chaque bosquet et givre sur les faces hautes.
     static let firShader = """
     #pragma body

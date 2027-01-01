@@ -36,6 +36,8 @@ class Rules(unittest.TestCase):
         check(entry())
         check(entry(board="jumps", value=975))
         check(entry(run="superg.v2.0f"))
+        check(entry(run="giant.v4.0f"))
+        check(entry(run="giant.v3.0f"))
         # Le filtre ne doit pas gêner les pseudos ordinaires.
         for name in ("CONSTANCE", "CULOZ", "MASSIF", "ASSIA", "YETI-38", "JO", "SUSSEX", "BITERROIS"):
             check(entry(nickname=name))

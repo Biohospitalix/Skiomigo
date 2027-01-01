@@ -356,7 +356,7 @@ final class SkiRider {
 
     func settle() { contact = nil; lastAxis = nil }
 
-    func apply(_ pose: SkiPose, moving: Bool, brake: Float, speed: Float, travel: Float = 0, tumble: Tumble? = nil) {
+    func apply(_ pose: SkiPose, moving: Bool, brake: Float, speed: Float, travel: Float = 0, tumble: Tumble? = nil, deep: Bool = false) {
         let turn = pose.turn
         let limp = tumble?.lying ?? 0
         // Les fixations alpines et de monoski libèrent. Télémark et surf restent aux pieds.
@@ -465,7 +465,7 @@ final class SkiRider {
             limb.hand.simdOrientation = limb.pole.simdOrientation
             let pressure = limp > 0 ? 0 : load
             let force = min(1.4,speed/15)
-            limb.powder.birthRate = moving ? CGFloat(12*force+430*pressure*force) : 0
+            limb.powder.birthRate = moving ? CGFloat((deep ? 190 : 12)*force+430*pressure*force) : 0
             limb.powder.particleVelocity = CGFloat(1.6+3.6*pressure*force)
             limb.powder.emittingDirection = SCNVector3(0.74*s,0.62,0.44)
             // La carre repousse la neige vers l'extérieur du virage.
@@ -491,7 +491,8 @@ final class SkiRider {
             clods.birthRate = moving ? CGFloat(620*energy) : 0
             clods.emittingDirection = SCNVector3(0.5*tumble.side,0.8,-0.5)
         } else {
-            let pressure = min(1,abs(turn)+brake*0.8)
+            // La neige profonde vole même en ligne droite.
+            let pressure = min(1,abs(turn)+brake*0.8+(deep ? 0.42 : 0))
             drift.simdPosition = [-turn*0.24,0.02,0.25]
             drift.simdOrientation = simd_quatf(angle: 0,axis: [0,1,0])
             cloud.birthRate = moving ? CGFloat(120*max(0,pressure-0.22)*force) : 0

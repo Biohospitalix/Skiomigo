@@ -1,8 +1,9 @@
 import AVFoundation
 import os
 
-/// Neige, vent, signaux et musique, calculés sur l'appareil. Catégorie ambiante :
-/// le mode silencieux coupe tout, et la musique déjà lancée par le joueur continue.
+/// Neige, vent, signaux et musique, calculés sur l'appareil. Le son part même en
+/// mode silencieux : il se coupe dans les réglages du jeu. La musique déjà lancée
+/// par le joueur continue.
 @MainActor final class SkiSound {
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
@@ -25,7 +26,7 @@ import os
             connected = true
         }
         if !engine.isRunning {
-            try? AVAudioSession.sharedInstance().setCategory(.ambient,options: .mixWithOthers)
+            try? AVAudioSession.sharedInstance().setCategory(.playback,options: .mixWithOthers)
             try? engine.start()
         }
         tune()

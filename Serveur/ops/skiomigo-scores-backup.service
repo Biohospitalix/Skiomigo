@@ -1,0 +1,18 @@
+[Unit]
+Description=Sauvegarde vérifiée du classement Skiomigo
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /usr/local/lib/skiomigo-scores/backup.py
+ProtectSystem=strict
+ReadWritePaths=/var/backups/skiomigo-scores
+ProtectHome=true
+PrivateNetwork=true
+PrivateTmp=true
+NoNewPrivileges=true
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+UMask=0077
+TimeoutStartSec=5min
+MemoryMax=128M
+CPUQuota=50%

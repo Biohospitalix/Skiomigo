@@ -7,7 +7,7 @@ struct LiftSelection: Identifiable {
     let index: Int?
 }
 
-private extension Piste {
+extension Piste {
     var liftTypeName: String {
         switch t {
         case "chair_lift": String(localized: "Télésiège")

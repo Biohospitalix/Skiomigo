@@ -139,7 +139,7 @@ private struct SlopePainter {
         }
         let skier = project(0,round.lane)
         let unit = min(1.25,half/175)
-        let lean = min(1,max(-1,(round.target-round.lane)*4))
+        let lean = round.heading/SkiRound.widest
         func pt(_ x: Double,_ y: Double) -> CGPoint {
             .init(x: skier.x+(x-lean*y*0.29)*unit, y: skier.y+y*unit)
         }

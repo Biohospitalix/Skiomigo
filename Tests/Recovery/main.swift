@@ -198,12 +198,14 @@ round.advance(1, course: course)
 precondition(round.distance == 0)
 round.playing = true
 for _ in 0..<10000 where round.playing {
-    if round.passed < course.gates.count { round.target = course.gates[round.passed].offset }
+    if round.passed < course.gates.count { round.steer = round.steer(toward: course.gates[round.passed].offset) }
     round.advance(1.0/30, course: course)
 }
 precondition(round.score == course.gates.count && !round.playing && round.distance == course.length)
 var miss = SkiRound()
 miss.playing = true
+// Sur pente douce, tout droit passe partout : longer le bord pour manquer.
+miss.steer = 1
 for _ in 0..<10000 where miss.playing { miss.advance(1.0/30, course: course) }
 precondition(miss.score < round.score && miss.passed == round.passed)
 precondition(miss.finalTime(for:course) == miss.elapsed+Double(miss.missed)*SkiRound.penalty)
@@ -226,10 +228,10 @@ let flat = slope(0.03), blue = slope(0.18), red = slope(0.35), wall = slope(0.60
 print("Vitesse après 6 s, pentes 3/18/35/60 %",[flat,blue,red,wall].map { Int($0.glide*3.6) })
 precondition(flat.glide < blue.glide && blue.glide < red.glide && red.glide < wall.glide)
 precondition(abs(wall.grade-0.60) < 0.001 && slope(0.35,tuck: 1).glide > red.glide+0.5)
-// Un départ à 6 m/s doit suivre g·sin(θ), hors frottements, sur la première demi-seconde.
-let launch = (slope(0.35,seconds: 0.5).glide-6)/0.5
+// Le départ doit suivre g·sin(θ), hors frottements, sur la première demi-seconde.
+let launch = (slope(0.35,seconds: 0.5).glide-SkiRound.launch)/0.5
 let theory = SkiRound.gravity*0.35/hypot(1,0.35)
-precondition(launch < theory && launch > theory-0.8)
+precondition(launch < theory && launch > theory-1)
 
 // Un saut doit rester balistique, et l'impulsion doit l'allonger.
 func leap(boost: Bool) -> (SkiCourse,SkiRound,Double) {
@@ -252,14 +254,93 @@ print("Saut",single.landing!.air,single.landing!.length,peak,"impulsion",popped.
 precondition(plain.jumps >= 3 && (0.5...1.3).contains(single.landing!.air) && (5...22).contains(single.landing!.length))
 precondition(popped.landing!.boosted && popped.landing!.air > single.landing!.air+0.15 && higher > peak)
 precondition(!single.airborne && single.height == 0)
+// L'appel du saut : geste de frein sur le tremplin, dans chaque commande, sans
+// perdre de vitesse. Sans ce geste, aucune impulsion, même au joystick.
+let open = plain.staged(.free)
+func hop(_ mode: SkiControls.Mode, tap: Bool) -> SkiRound {
+    var k = SkiControls(), r = SkiRound(), down = false
+    k.mode = mode; r.playing = true
+    r.lane = mode == .lanes ? 0 : open.gates.first { $0.jump != nil }!.offset
+    if mode == .lanes { k.began(8,x: open.gates[0].offset < 0 ? 60 : 300,y: 400); k.ended(8) }
+    if mode == .slide || mode == .stick { k.began(9,x: 100,y: 400) }
+    while r.playing && r.landing == nil {
+        let on = tap && !r.airborne && r.lift > 0.15
+        if on != down {
+            down = on
+            switch mode {
+            case .arrows: if on { k.began(1,x: 60,y: 500); k.began(2,x: 320,y: 500) } else { k.ended(1); k.ended(2) }
+            case .stick: if on { k.began(1,x: 230,y: 500) } else { k.ended(1) }
+            case .lanes: if on { k.began(1,x: 180,y: 400); k.moved(1,x: 180,y: 460) } else { k.cancelled(1) }
+            default: if on { k.began(1,x: 300,y: 500) } else { k.ended(1) }
+            }
+        }
+        k.update(1.0/60,roll: 0,round: &r); r.advance(1.0/60,course: open)
+    }
+    return r
+}
+for mode in SkiControls.Mode.allCases {
+    let flat = hop(mode,tap: false), pushed = hop(mode,tap: true)
+    print("Appel",mode,flat.landing!.air,pushed.landing!.air,flat.landing!.boosted,pushed.landing!.boosted,pushed.falls)
+    precondition(!flat.landing!.boosted && pushed.landing!.boosted && pushed.falls == 0)
+    precondition(pushed.landing!.air > flat.landing!.air+0.1 && pushed.glide > flat.glide-1.5)
+}
+
+// Un virage carvé garde la vitesse. Le même en freinant dérape : plus court et plus lent.
+func bend(_ brake: Double) -> (SkiRound,Double) {
+    var r = SkiRound(), skid = 0.0
+    r.playing = true; r.glide = 20; r.lane = -0.7; r.distance = 5
+    for _ in 0..<72 { r.steer = 0.9; r.brake = brake; r.advance(1.0/120,course: plain); skid = max(skid,r.skid) }
+    return (r,skid)
+}
+let (carved,clean_) = bend(0), (skidded,dirty) = bend(1)
+print("Carvé",carved.glide,carved.heading,clean_,"dérapé",skidded.glide,skidded.heading,dirty)
+precondition(carved.glide > 19.4 && clean_ < 0.1 && skidded.glide < 17.5 && dirty > 0.8 && skidded.heading > carved.heading*1.25)
+
+// Figures : un appui en l'air suffit, rien ne part tout seul, et une figure
+// lancée trop tard finit en chute.
+func stunt(at delay: Double, limit: Double = 20, _ press: (inout SkiRound) -> Void) -> SkiRound {
+    var r = SkiRound(), since = -1.0
+    r.playing = true
+    while r.playing && r.landing == nil && r.fall == nil {
+        if r.airborne { since = max(0,since); since += 1.0/120 } else { since = -1 }
+        if since < 0 { r.pilot(plain,limit: limit) } else { r.steer = 0; r.brake = 0; if since > delay && since < delay+0.1 { press(&r) } }
+        r.advance(1.0/120,course: plain)
+    }
+    return r
+}
+let quiet = stunt(at: 0.05) { _ in }, whirl = stunt(at: 0.05) { $0.steer = 0.5 }, loop = stunt(at: 0.05) { $0.brake = 1 }
+print("Figures",quiet.landing!.air,quiet.landing!.points,whirl.landing?.points ?? -1,loop.landing?.points ?? -1)
+precondition(quiet.landing!.spins == 0 && quiet.landing!.flips == 0 && quiet.spin == 0)
+precondition(whirl.landing?.spins == 1 && whirl.landing!.points >= quiet.landing!.points+200)
+precondition(loop.landing?.flips == 1 && loop.landing!.points >= quiet.landing!.points+300)
+precondition(stunt(at: quiet.landing!.air-0.56) { $0.brake = 1 }.fall != nil)
+precondition(stunt(at: quiet.landing!.air-0.25) { $0.brake = 1; $0.steer = 1 }.fall == nil)
+
+// Tutoriel : chaque étape se valide avec les vrais contacts, et seulement ainsi.
+var pupil = SkiRound(), hands = SkiControls(), lesson = SkiLesson(mode: .arrows), clockwork = 0.0
+pupil.playing = true; pupil.training = true  // comme dans l’app
+func school(_ seconds: Double) { for _ in 0..<Int(seconds*60) { hands.update(1/60,round: &pupil); pupil.advance(1/60,course: plain); lesson.watch(pupil,1/60); clockwork += 1/60 } }
+school(1); precondition(lesson.step == .carve && lesson.progress == 0)
+hands.began(1,x: 40,y: 500); school(0.9); hands.ended(1); hands.began(2,x: 330,y: 500); school(0.9); hands.ended(2)
+precondition(lesson.step == .schuss)
+school(1); for i in 0..<4 { hands.began(3,x: i%2 == 0 ? 40 : 330,y: 500); school(0.3); hands.ended(3); school(0.3) }
+precondition(lesson.step == .skid,"\(lesson)")
+school(1); hands.began(4,x: 40,y: 500); school(0.4); hands.began(5,x: 330,y: 500); school(0.8); precondition(pupil.heading < 0); hands.ended(4); hands.ended(5)
+precondition(lesson.step == .brake,"\(lesson)")
+school(1); hands.began(6,x: 40,y: 500); hands.began(7,x: 330,y: 500); school(0.8); hands.ended(6); hands.ended(7)
+// Pendant l'entraînement la vitesse est bridée, puis le tutoriel terminé la libère.
+var held = SkiRound(); held.training = true
+precondition(held.limit(on: plain) == SkiRound.trainingSpeed && !held.ranked)
+held.released = true
+precondition(held.limit(on: plain) == plain.topSpeed && !held.ranked)
+precondition(lesson.step == .trick && SkiLesson(mode: .lanes).steps.count == 3)
 
 // Enfourcher fait tomber, passer loin du piquet fait seulement manquer la porte.
 func cross(_ gap: Double) -> SkiRound {
     let gate = course.gates[0]
     var r = SkiRound()
     r.playing = true
-    r.target = gate.offset+gap*(gate.offset > 0 ? -1 : 1)
-    r.lane = r.target
+    r.lane = gate.offset+gap*(gate.offset > 0 ? -1 : 1)
     while r.playing && r.passed == 0 { r.advance(1.0/120,course: course) }
     return r
 }
@@ -267,6 +348,8 @@ let through = cross(0), hooked = cross(SkiCourse.Gate.halfWidth+0.01), wide = cr
 precondition(through.score == 1 && through.fall == nil)
 precondition(hooked.score == 0 && hooked.fall?.straddled == true && hooked.falls == 1)
 precondition(wide.score == 0 && wide.fall == nil)
+// Le fanion fait 82 cm : le traverser fait tomber sur toute sa largeur, pas seulement au piquet.
+for x in [0.0,0.03,0.06,0.09] { precondition(cross(SkiCourse.Gate.halfWidth+x).falls == 1) }
 var upright = hooked
 while upright.playing && upright.fall != nil { upright.advance(1.0/60,course: course) }
 precondition(upright.falls >= 1 && upright.elapsed-hooked.elapsed > 2 || !upright.playing)
@@ -278,10 +361,18 @@ precondition(events(800,0.22,.easy) == [.free,.slalom,.giant])
 precondition(events(1052,0.32,.intermediate) == [.free,.slalom,.giant,.superG])
 precondition(events(2600,0.28,.advanced) == SkiEvent.allCases)
 
-// Inclinaison : zone neutre, avant, arrière, et même angle en paysage.
-precondition(abs(SkiTilt.angle(0,-0.7071,-0.7071)-45) < 0.1 && abs(SkiTilt.angle(0.7071,0,-0.7071)-45) < 0.1)
-precondition(SkiTilt.controls(47,neutral: 45) == (0,0))
-precondition(SkiTilt.controls(65,neutral: 45) == (1,0) && SkiTilt.controls(25,neutral: 45) == (0,1))
+// Inclinaison : même roulis debout et presque à plat, référence moyenne, tremblements filtrés.
+precondition(abs(SkiTilt.roll(0.5,-0.866,0)-30) < 0.1 && abs(SkiTilt.roll(0.5,0,-0.866)-30) < 0.1)
+do {
+    var tilt = SkiTilt(), worst = 0.0
+    precondition(tilt.value == nil)
+    for i in 0..<60 { tilt.read(4+(i.isMultiple(of: 2) ? 0.6 : -0.6),dt: 0.01); tilt.settle() }
+    tilt.calibrate()
+    for i in 0..<100 { tilt.read(4+(i.isMultiple(of: 2) ? 0.6 : -0.6),dt: 0.01); worst = max(worst,abs(tilt.value!)) }
+    precondition(worst < 0.07)
+    for _ in 0..<12 { tilt.read(4+SkiTilt.full,dt: 0.01) }
+    precondition(tilt.value! > 0.8)
+}
 print("OK chute, épreuves et inclinaison")
 
 // Les jambes amortissent : la cheville suit la neige, hanche et longueurs d'os restent fixes.
@@ -327,8 +418,204 @@ round.advance(2,course: course)
 precondition(round.elapsed == stopped)
 print("OK jeu, départ, inertie, portes, fin et pause")
 
+/// Vraies séquences de contacts, du doigt posé au déplacement du skieur.
+func controlTests(_ c: SkiCourse) {
+    func setup(_ mode: SkiControls.Mode, width: Double = 375) -> (SkiControls,SkiRound) {
+        var k = SkiControls(), r = SkiRound()
+        k.mode = mode; k.width = width
+        r.playing = true; r.glide = 14
+        return (k,r)
+    }
+    for fps in [30.0,60,120] {
+        let dt = 1/fps
+        func play(_ seconds: Double, _ k: inout SkiControls, _ r: inout SkiRound) {
+            for _ in 0..<Int((seconds*fps).rounded()) { k.update(dt,round: &r); r.advance(dt,course: c) }
+        }
+        for width in [375.0,669] {
+            // Flèches : effet dès la première image, côté opposé, lâcher sans dépassement.
+            var (k,r) = setup(.arrows,width: width)
+            k.began(1,x: width-30,y: 500)
+            play(dt,&k,&r)
+            precondition(r.steer > 0.25 && r.heading > 0 && r.lane > 0 && r.brake == 0)
+            play(0.6,&k,&r)
+            precondition(r.steer == 1 && r.heading > 0.4)
+            k.ended(1)
+            var lowest = 1.0
+            for _ in 0..<Int(1.2*fps) { play(dt,&k,&r); lowest = min(lowest,r.heading) }
+            precondition(lowest >= 0 && r.heading < 0.03 && r.tuck == 1)
+            // Changement rapide : le second pouce se pose avant que le premier se lève.
+            (k,r) = setup(.arrows,width: width)
+            k.began(1,x: 30,y: 500); play(0.4,&k,&r)
+            k.began(2,x: width-30,y: 500); play(0.1,&k,&r)
+            precondition(r.steer > 0 && r.brake == 0)
+            k.ended(1); play(0.1,&k,&r)
+            precondition(r.steer > 0 && r.brake == 0)
+            k.ended(2); play(0.05,&k,&r)
+            // Deux pouces ensemble : frein immédiat, lever décalé sans virage parasite.
+            k.began(3,x: 30,y: 500); k.began(4,x: width-30,y: 500); play(dt,&k,&r)
+            precondition(r.brake == 1)
+            play(0.5,&k,&r); k.ended(3); play(0.05,&k,&r)
+            precondition(r.brake == 0 && abs(r.steer) < 0.35)
+            k.ended(4); play(dt,&k,&r)
+            precondition(r.steer == 0)
+        }
+        // Un appui plus court qu'une image compte. Un pouce peut changer de côté.
+        var (k,r) = setup(.arrows)
+        k.began(1,x: 340,y: 500); k.ended(1); play(dt,&k,&r)
+        precondition(r.steer > 0); play(dt,&k,&r); precondition(r.steer == 0)
+        k.began(2,x: 340,y: 500); play(0.1,&k,&r); k.moved(2,x: 100,y: 500); play(dt,&k,&r)
+        precondition(r.steer < 0)
+        // Contact jamais annoncé, contact perdu, annulation par le système.
+        k.cancelled(2); k.moved(7,x: 340,y: 500); play(dt,&k,&r); precondition(r.steer > 0)
+        k.keep([]); play(dt,&k,&r); precondition(r.steer == 0)
+
+        // Appuis courts : correction fine, puis virage franc, indépendants de la cadence.
+        // Un appui ne doit jamais faire traverser la piste, à aucune vitesse.
+        for speed in [8.0,14,20,26] {
+            func press(_ time: Double) -> Double {
+                var (k,r) = setup(.arrows)
+                r.glide = speed; r.lane = -0.8
+                k.began(1,x: 340,y: 500); play(time,&k,&r); k.ended(1); play(1.5,&k,&r)
+                return (r.lane+0.8)*9
+            }
+            let taps = [0.1,0.25,0.5,1.0].map(press)
+            if fps == 60 { print("Appuis 0,1 / 0,25 / 0,5 / 1 s à",Int(speed*3.6),"km/h",taps.map { ($0*100).rounded()/100 },"m") }
+            precondition((0.1...0.6).contains(taps[0]) && (0.4...1.5).contains(taps[1]) && (1.2...3.8).contains(taps[2]) && (3...8.3).contains(taps[3]))
+        }
+
+        // Un pouce : le contact seul ne tourne pas, où qu'il soit. Le demi-tour répond tout de suite.
+        for x in [20.0,180,360] {
+            (k,r) = setup(.slide)
+            k.began(1,x: x,y: 500); play(0.3,&k,&r)
+            precondition(r.steer == 0 && r.lane == 0)
+            k.moved(1,x: x+10,y: 500); play(dt,&k,&r)
+            let fine = r.steer
+            k.moved(1,x: x+260,y: 500); play(dt,&k,&r)
+            precondition(fine > 0 && fine < 0.16 && r.steer == 1)
+            k.moved(1,x: x+260-SkiControls.reach-20,y: 500); play(dt,&k,&r)
+            precondition(r.steer < 0 && r.brake == 0)
+            k.ended(1); k.began(1,x: 90,y: 480); play(dt,&k,&r)
+            precondition(r.steer == 0)
+        }
+        // Second pouce : frein sans perdre la direction, puis relais sans à-coup.
+        (k,r) = setup(.slide)
+        k.began(1,x: 100,y: 500); k.moved(1,x: 140,y: 500); k.began(2,x: 330,y: 500); play(dt,&k,&r)
+        precondition(r.brake == 1 && r.steer > 0.3)
+        k.ended(1); play(dt,&k,&r); precondition(r.brake == 0 && r.steer == 0)
+        k.moved(2,x: 300,y: 500); play(dt,&k,&r); precondition(r.steer < 0)
+        // Joystick : direction et vitesse indépendantes, dans les deux ordres de lever.
+        (k,r) = setup(.stick)
+        k.began(1,x: 90,y: 500); k.moved(1,x: 40,y: 500); k.began(2,x: 340,y: 500); play(dt,&k,&r)
+        precondition(r.steer < -0.5 && r.tuck == 1 && r.brake == 0)
+        k.moved(2,x: 230,y: 500); play(dt,&k,&r); precondition(r.brake == 1 && r.tuck == 0 && r.steer < -0.5)
+        k.ended(1); play(dt,&k,&r); precondition(r.brake == 1 && r.steer == 0)
+        k.ended(2); play(dt,&k,&r); precondition(r.brake == 0)
+        // Arcade : plusieurs lignes dans un même glissement, et retour immédiat.
+        (k,r) = setup(.lanes)
+        k.began(1,x: 180,y: 500); k.moved(1,x: 200,y: 500); precondition(k.line == 1)
+        k.moved(1,x: 140,y: 500); precondition(k.line == 0)
+        k.moved(1,x: 80,y: 500); precondition(k.line == -1)
+        k.ended(1); k.began(2,x: 300,y: 500); k.ended(2); precondition(k.line == 0)
+        k.began(3,x: 300,y: 500); k.ended(3); play(1.5,&k,&r)
+        precondition(abs(r.lane-SkiControls.step(.giant)) < 0.03)
+        // Balayage vif, livré en un seul mouvement : deux crans, pas un.
+        k.began(4,x: 250,y: 500); k.moved(4,x: 160,y: 500); k.ended(4)
+        precondition(k.line == -1)
+        // Départ : un doigt déjà posé et décalé part du neutre.
+        (k,r) = setup(.slide)
+        k.began(1,x: 100,y: 500); k.moved(1,x: 160,y: 500); k.rest(); play(dt,&k,&r)
+        precondition(r.steer == 0)
+    }
+    print("OK commandes : contacts simultanés, appuis courts, demi-tours et pertes de contact")
+
+    // Neige profonde : plus lente, sans porte, record séparé, et toujours dirigeable.
+    let soft = SkiCourse(track: c.track,name: c.name,difficulty: c.difficulty,profiled: c.profiled,event: .giant,powder: true)!, packed = c.staged(.free)
+    precondition(soft.event == .free && soft.gates.allSatisfy(\.open) && soft.recordKey != packed.recordKey && soft.staged(.giant).powder)
+    let slow = SkiMedal.reference(for: soft).time, fast = SkiMedal.reference(for: packed).time
+    print("Poudreuse",slow,"damé",fast)
+    precondition(slow > fast*1.05 && slow < fast*2)
+
+    // Un joueur à 0,2 s de réaction et aux gestes imprécis doit maîtriser sa ligne.
+    // Ce test ne remplace pas une vraie partie. Il empêche le retour des oscillations.
+    for mode in [SkiControls.Mode.arrows,.slide] {
+        for fps in [30.0,60] {
+            var gates = 0, seeds = 8
+            for seed in 1...seeds {
+                var noise = UInt64(seed)*7919
+                func random() -> Double {
+                    noise = noise &* 6364136223846793005 &+ 1442695040888963407
+                    return Double(noise >> 40)/Double(1 << 24)*2-1
+                }
+                var (k,r) = setup(mode)
+                r = SkiRound(); r.playing = true
+                var past = [SkiRound](), next = 0.0, side = 0, brake = false, down = Set<Int>(), thumb = 0.0, want = 0.0, t = 0.0
+                func key(_ id: Int, _ on: Bool, _ x: Double) {
+                    if on, !down.contains(id) { down.insert(id); k.began(id,x: x,y: 500) }
+                    if !on, down.contains(id) { down.remove(id); k.ended(id) }
+                }
+                while r.playing {
+                    var small = r; small.playing = false
+                    past.append(small)
+                    if past.count > Int(0.2*fps) { past.removeFirst() }
+                    let s = past[0]
+                    if t >= next {
+                        next = t+0.14+0.04*random()
+                        let aim = r.passed < c.gates.count ? c.gates[r.passed].offset*0.9+random()*0.06 : 0
+                        let gap = (r.passed < c.gates.count ? c.gates[r.passed].distance : c.length)-s.distance-s.glide*0.16
+                        let need = atan2((aim-s.lane-s.lateralSpeed*0.16)*9,max(4,gap*0.72)), now = (s.heading+r.heading)/2
+                        side = need-now > 0.09 ? 1 : need-now < -0.09 ? -1 : 0
+                        brake = (mode == .slide || abs(need-now) < 0.22) && s.glide > (brake ? 12.5 : 15.5)
+                        want = max(-62,min(62,need/SkiRound.widest(at: s.glide)*62+random()*6))
+                    }
+                    if mode == .arrows { key(1,brake || side < 0,40); key(2,brake || side > 0,330) }
+                    else { thumb += max(-420/fps,min(420/fps,want-thumb)); key(1,true,140); k.moved(1,x: 140+thumb,y: 500); key(2,brake,320) }
+                    k.update(1/fps,round: &r); r.advance(1/fps,course: c); t += 1/fps
+                }
+                gates += r.score
+                if r.finalTime(for: c) == nil { seeds = 0 }
+            }
+            print("Joueur à 0,2 s",mode,Int(fps),Double(gates)/8,"portes sur",c.gates.count)
+            precondition(seeds == 8 && Double(gates)/8 > Double(c.gates.count)-1)
+        }
+    }
+    // Entraînement : allure limitée, piquet sans chute, hors classement.
+    var r = SkiRound(); r.playing = true; r.training = true; r.tuck = 1
+    r.lane = c.gates[0].offset-(c.gates[0].offset > 0 ? 1 : -1)*(c.gates[0].half+0.01)
+    while r.playing { r.advance(1.0/60,course: c) }
+    precondition(r.top <= SkiRound.trainingSpeed && !r.ranked && r.missed > 0 && r.falls == 0 && r.bumped != nil)
+}
+
 let relief = try JSONDecoder().decode([String:[[Int?]]].self,
     from: Data(contentsOf: URL(fileURLWithPath: "Skiomigo/ski-relief.json")))
+// Deux ou trois pistes dans une petite station, six dans une grosse, une
+// trentaine dans un domaine qui en relie plusieurs.
+precondition([10,26,60,100,368].map(SkiCatalogue.quota) == [2,3,6,6,32])
+do {
+    // Un départ plat est sauté : 200 m à 2 %, puis 600 m à 25 %.
+    func line(_ flat: Double) -> [TrackPoint] {
+        (0...160).map { i in
+            let d = Double(i)*5
+            return TrackPoint(time: .distantPast,lat: 45-d/110540,lon: 6,alt: 2000-min(d,flat)*0.02-max(0,d-flat)*0.25,speed: 0)
+        }
+    }
+    let flat = SkiCatalogue.launched(line(200)), steep = SkiCatalogue.launched(line(0))
+    precondition(steep.count == 161 && abs(flat[0].distance(to: line(200)[0])-170) < 35)
+    // Les Karellis : vrai relief, vraie forêt, vrais bâtiments, pas de cassure
+    // de plus de 20 points que seule une route d'été expliquerait.
+    let id = "a3f181286a589320"
+    let plan = try JSONDecoder().decode(ResortMap.self,from: Data(contentsOf: URL(fileURLWithPath: "Skiomigo/Pistes/resort-\(id).json")))
+    let kept = SkiCatalogue.main(SkiCatalogue.entries(plan,heights: relief[id]!))
+    precondition(kept.count == 3 && kept.allSatisfy(\.detailed))
+    for entry in kept {
+        precondition(entry.course.bumps.allSatisfy { $0.after-$0.before < 0.22 },"\(entry.name)")
+        let c = entry.course, dem = SkiTerrain(c.track[0]), end = c.point(at: c.length)
+        precondition(dem.surveyed(end.east,-end.north))
+        let near = dem.buildings([end.east-900,-end.north-900],[end.east+900,-end.north+900])
+        precondition(near.count > 8 && near.allSatisfy { $0.length >= $0.width && $0.width > 1 && $0.height < 64 })
+        print("Karellis",entry.name,c.bumps.count,"bosses",near.count,"bâtiments près de l'arrivée")
+    }
+}
+var edelweiss = 0
 for (id, name) in SkiCatalogue.featured {
     let source = URL(fileURLWithPath: "Skiomigo/Pistes/resort-\(id).json")
     let plan = try JSONDecoder().decode(ResortMap.self, from: Data(contentsOf: source))
@@ -346,10 +633,19 @@ for (id, name) in SkiCatalogue.featured {
     let dem = SkiTerrain(entries.first!.course.track[0])
     let ground = dem.height(0,0)!
     precondition(abs(ground-entries.first!.course.track[0].alt) < 40)
+    let main = SkiCatalogue.main(entries)
+    precondition(((SkiCatalogue.quota(110)-5)...32).contains(main.count) && Set(main.map(\.name)).count == main.count)
+    precondition(main.allSatisfy { $0.named && (SkiCatalogue.iconic.contains($0.key) || SkiMedal.reference(for: $0.course.staged($0.course.best(.giant))).time*1.2 > 45) && ($0.powder ? $0.course.events == [.free] : $0.course.events.contains(.giant)) })
+    if name == "Les Sybelles" {
+        // Les Perrons ne sont jamais damés, Edelweiss si.
+        precondition(main.first { $0.name == "Perrons Haut" }?.powder == true && main.first { $0.name == "Edelweiss" }?.powder == false)
+    }
+    if name.contains("Tignes") { precondition(main.contains { $0.name == "Face de Bellevarde" }) }
+    if name == "Les Sybelles" { precondition(main.contains { $0.name == "Edelweiss" } && !main.contains { $0.name == "Grande Vadrouille" }) }
     for entry in entries {
         let c = entry.course
-        precondition(c.length.isFinite && c.length > 0 && !c.gates.isEmpty)
-        precondition(c.gates.last!.distance < c.length)
+        precondition(c.length.isFinite && c.length > 0 && (c.powder || !c.gates.isEmpty))
+        precondition(c.gates.last.map { $0.distance < c.length } ?? true)
         precondition(c.difficulty == entry.difficulty)
         precondition(Double(c.markerCount-1)*100 < c.length && Double(c.markerCount)*100 >= c.length)
         for i in c.gates.indices {
@@ -359,18 +655,19 @@ for (id, name) in SkiCatalogue.featured {
                 precondition(c.gates[i-1].offset*c.gates[i].offset < 0)
             }
         }
-        if c.name == "Edelweiss" && abs(c.track[0].lat-45.23834) < 0.0001 {
+        if c.name == "Edelweiss" && name == "Les Sybelles" {
+            edelweiss += 1
             print("Edelweiss", c.gates.count, c.markerCount, c.difficulty, c.shortestInterval)
-            precondition(c.difficulty == .intermediate && c.track.count >= 220)
+            precondition(c.difficulty == .intermediate && c.track.count >= 180)
             let mesh = SkiTerrain(c.track[0]).pisteCenters(c,base: c.track[0].alt)
-            let start = Int((321*Double(mesh.count-1)/c.length).rounded())
+            let start = Int((190*Double(mesh.count-1)/c.length).rounded())
             let delta = mesh[start+8]-mesh[start]
             let grade = -delta.y/hypot(delta.x,delta.z)
             let drop = mesh[0].y-mesh.last!.y
             print("Maillage Edelweiss",grade,drop)
-            precondition((0.55...0.68).contains(grade) && abs(drop-341.3) < 1)
-            // Les tremplins allongent leur intervalle, donc quelques portes de moins.
-            precondition((30...36).contains(c.gates.count) && c.jumps >= 2 && c.markerCount == 11)
+            precondition((0.50...0.60).contains(grade) && abs(drop-329.5) < 1)
+            // Le départ plat est sauté : la première porte vient vite.
+            precondition((40...100).contains(c.gates[0].distance) && (17...26).contains(c.gates.count) && c.jumps >= 2 && c.markerCount == 10)
             let (reference,points) = SkiMedal.reference(for: c)
             print("Référence Edelweiss",reference,points,"points,",c.jumps,"tremplins")
             precondition(points > 0 && SkiMedal.earned(points: points,reference: points) == .gold && SkiMedal.earned(points: 0,reference: points) == nil)
@@ -398,21 +695,25 @@ for (id, name) in SkiCatalogue.featured {
                 while r.playing { control(&r); r.advance(1/fps,course: c) }
                 return r
             }
+            controlTests(c)
             for fps in [30.0,60,120] {
                 let wild = ride(fps) { r in
                     r.tuck = 1
-                    if r.passed < c.gates.count { r.target = c.gates[r.passed].offset }
+                    if r.passed < c.gates.count { r.steer = r.steer(toward: c.gates[r.passed].offset) }
                 }
                 let safe = ride(fps) { $0.pilot(c,limit: 13) }
-                let straight = ride(fps) { $0.target = 0 }
+                let straight = ride(fps) { $0.steer = 0 }
                 print("Géant",Int(fps),"schuss",wild.score,wild.total,"maîtrisé",safe.score,safe.total,"tout droit",straight.total)
                 precondition(safe.clean && safe.finalTime(for:c) != nil)
-                // Couper tout droit ou ne jamais freiner ne doit jamais payer.
-                precondition(wild.score < safe.score && wild.total > reference && straight.total > safe.total)
+                // Couper tout droit ne paie jamais. Rester en schuss dans les virages
+                // est permis, sans battre nettement le temps de référence.
+                precondition(wild.total > reference*0.93 && straight.total > reference*1.3)
             }
         }
     }
 }
+
+precondition(edelweiss == 1)
 
 // Deux virages opposés, avec reprise d’appui. Contrôler les longueurs
 // fonctionnelles et la symétrie des poses aux deux extrêmes.

@@ -30,6 +30,16 @@ final class SkiTerrain {
                 i += size
             }
         }
+        /// Contenu de taille variable, jusqu'à `most` octets.
+        func unpack(_ key: Key, most: Int) -> [UInt8]? {
+            guard let range = ranges[key] else { return nil }
+            var output = [UInt8](repeating: 0, count: most)
+            let count = data.withUnsafeBytes { bytes in
+                compression_decode_buffer(&output, most, bytes.bindMemory(to: UInt8.self).baseAddress! + range.lowerBound,
+                                          range.count, nil, COMPRESSION_ZLIB)
+            }
+            return Array(output.prefix(count))
+        }
         func unpack(_ key: Key, size: Int) -> [UInt8]? {
             guard let range = ranges[key] else { return nil }
             var output = [UInt8](repeating: 0, count: size)
@@ -43,7 +53,14 @@ final class SkiTerrain {
 
     private static let archive = Archive("mountains")
     private static let european = Archive("europe-dem")
+    /// Vrais arbres et vrais bâtiments autour des pistes du jeu. Voir
+    /// Tools/build_ski_scenery.py.
+    private static let woods = Archive("forests")
+    private static let houses = Archive("buildings")
+    /// Terrain fin autour des pistes. Voir Tools/build_ski_ground.swift.
+    private static let ground = Archive("ground")
     private var missing = Set<Key>()
+    private var lastMask = false
     private var heights = [Key: [Int16]]()
     private var masks = [Key: [UInt8]]()
     private let latitude, longitude, scale: Double
@@ -58,8 +75,8 @@ final class SkiTerrain {
         let key = Key(zoom: z, x: x>>8, y: y>>8)
         if heights[key] == nil {
             if missing.contains(key) { return 0 }
-            let source = z == 13 || z == 10 ? Self.archive : Self.european
-            guard let raw = source.unpack(key, size: 131072) else {
+            let source = z == Self.near ? Self.ground : z == 13 || z == 10 ? Self.archive : Self.european
+            guard let raw = source.unpack(z == Self.near ? Key(zoom: 13,x: key.x,y: key.y) : key, size: 131072) else {
                 missing.insert(key)
                 return 0
             }
@@ -67,15 +84,23 @@ final class SkiTerrain {
             for i in grid.indices where i & 255 != 0 { grid[i] = grid[i] &+ grid[i-1] }
             heights[key] = grid
         }
-        return Double(heights[key]![(y & 255)*256+(x & 255)]) / (z == 13 || z == 10 ? 2 : 1)
+        return Double(heights[key]![(y & 255)*256+(x & 255)]) / (z == Self.near || z == 13 || z == 10 ? 2 : 1)
     }
 
-    func height(_ east: Double, _ south: Double) -> Double? {
+    /// Niveau fictif du terrain fin : tuiles Web Mercator 13, au demi-mètre.
+    private static let near = 14
+    /// Grille générale seule, sans le terrain fin.
+    func general(_ east: Double, _ south: Double) -> Double? { height(east,south,levels: [13,12,11,10,9]) }
+    /// Vrai là où mountains.bin donne déjà un terrain fin.
+    func ign(_ east: Double, _ south: Double) -> Bool { height(east,south,levels: [13]) != nil }
+    func height(_ east: Double, _ south: Double) -> Double? { height(east,south,levels: [Self.near,13,12,11,10,9]) }
+
+    private func height(_ east: Double, _ south: Double, levels: [Int]) -> Double? {
         let lat = latitude - south/110540, lon = longitude + east/scale
         let mercatorY = 1-asinh(tan(lat * .pi / 180)) / .pi
-        for z in [13,12,11,10,9] {
+        for z in levels {
             let ign = z == 13 || z == 10
-            let factor = Double(256 << z)/(ign ? 180 : 360)
+            let factor = Double(256 << min(z,13))/(ign ? 180 : 360)
             let x = (lon+180)*factor-0.5
             let y = (ign ? (90-lat) : mercatorY*180)*factor-0.5
             let u = Int(x), v = Int(y)
@@ -87,16 +112,51 @@ final class SkiTerrain {
         return nil
     }
 
+    /// Bâtiment réel : position locale, longueur, largeur, angle et hauteur.
+    struct Building { let east, south, length, width, turn, height: Float }
+
+    func buildings(_ low: SIMD2<Double>, _ high: SIMD2<Double>) -> [Building] {
+        func tile(_ east: Double, _ south: Double) -> (Double,Double) {
+            let lat = (latitude-south/110540) * .pi/180
+            return ((longitude+east/scale+180)/360*16384,(1-asinh(tan(lat)) / .pi)*8192)
+        }
+        let a = tile(low.x,low.y), b = tile(high.x,high.y)
+        var result = [Building]()
+        for x in Int(a.0)...max(Int(a.0),Int(b.0)) {
+            for y in Int(a.1)...max(Int(a.1),Int(b.1)) {
+                guard let raw = Self.houses.unpack(Key(zoom: 14,x: x,y: y),most: 1 << 17) else { continue }
+                for i in stride(from: 0,to: raw.count-7,by: 8) {
+                    let u = Double(x)+(Double(raw[i])+256*Double(raw[i+1])+0.5)/65536
+                    let v = Double(y)+(Double(raw[i+2])+256*Double(raw[i+3])+0.5)/65536
+                    let east = (u/16384*360-180-longitude)*scale
+                    let south = (latitude-atan(sinh(.pi*(1-v/8192)))*180 / .pi)*110540
+                    guard east > low.x, east < high.x, south > low.y, south < high.y else { continue }
+                    result.append(Building(east: Float(east),south: Float(south),length: Float(raw[i+4])/2,width: Float(raw[i+5])/2,
+                                           turn: Float(raw[i+6])/256 * .pi,height: Float(raw[i+7])/4))
+                }
+            }
+        }
+        return result
+    }
+
+    /// Vrai si la forêt réelle est connue ici. Sinon, le décor l'imagine.
+    func surveyed(_ east: Double, _ south: Double) -> Bool {
+        _ = forest(east,south)
+        return lastMask
+    }
+
     func forest(_ east: Double, _ south: Double) -> Bool {
         let lat = (latitude-south/110540) * .pi/180
         let x = Int((longitude+east/scale+180)*4194304/360)
         let y = Int((1-asinh(tan(lat)) / .pi)*2097152)
         let key = Key(zoom: 14, x: x>>8, y: y>>8)
+        lastMask = false
         if missing.contains(key) { return false }
         if masks[key] == nil {
-            guard let raw = Self.archive.unpack(key, size: 8192) else { missing.insert(key); return false }
+            guard let raw = Self.archive.unpack(key, size: 8192) ?? Self.woods.unpack(key, size: 8192) else { missing.insert(key); return false }
             masks[key] = raw
         }
+        lastMask = true
         let bit = (y & 255)*256+(x & 255)
         return masks[key]![bit>>3] & (128 >> (bit & 7)) != 0
     }

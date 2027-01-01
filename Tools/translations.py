@@ -14,6 +14,39 @@ LANGUAGES = ("en", "nl", "it", "de")
 
 # français | anglais | néerlandais | italien | allemand
 APP = """
+Recentrer|Recenter|Centreren|Ricentra|Zentrieren
+Course ou ski libre|Race or free ski|Race of vrij skiën|Gara o sci libero|Rennen oder freies Fahren
+Jouer en 3D|Play in 3D|Speel in 3D|Gioca in 3D|In 3D spielen
+Cette piste ne peut pas être jouée.|This run is unavailable in the game.|Deze piste is niet beschikbaar in het spel.|Questa pista non è disponibile nel gioco.|Diese Piste ist im Spiel nicht verfügbar.
+Pays|Country|Land|Paese|Land
+Tous les pays|All countries|Alle landen|Tutti i paesi|Alle Länder
+Sélection|Top picks|Aanraders|In evidenza|Empfehlungen
+Changer de station|Change resort|Ander skigebied|Cambia località|Skigebiet wechseln
+Rechercher une piste|Search runs|Zoek een piste|Cerca una pista|Piste suchen
+Pistes et remontées|Runs and lifts|Pistes en liften|Piste e impianti|Pisten und Lifte
+Tronçon|Section|Gedeelte|Tratto|Abschnitt
+À proximité|Nearby|In de buurt|Qui vicino|In der Nähe
+Voir la fiche|View details|Details|Dettagli|Details
+Joystick|Joystick|Joystick|Joystick|Joystick
+Arcade|Arcade|Arcade|Arcade|Arcade
+Entraînement|Training|Training|Allenamento|Training
+Poudreuse|Powder|Poedersneeuw|Neve fresca|Tiefschnee
+Pas de piste assez longue et pentue pour une course ici.|No run here is long and steep enough for a race.|Hier is geen piste lang en steil genoeg voor een race.|Qui nessuna pista è abbastanza lunga e ripida per una gara.|Hier ist keine Piste lang und steil genug für ein Rennen.
+Entraînement : vitesse limitée, piquets sans chute, hors Top 10.|Training: limited speed, no falls on poles, not in the Top 10.|Training: beperkte snelheid, geen val bij paaltjes, niet in de Top 10.|Allenamento: velocità limitata, nessuna caduta sui paletti, fuori dalla Top 10.|Training: begrenztes Tempo, keine Stürze an Stangen, nicht in den Top 10.
+Deux flèches|Two arrows|Twee pijlen|Due frecce|Zwei Pfeile
+1 pouce|1 thumb|1 duim|1 pollice|1 Daumen
+Direction|Steering|Besturing|Sterzo|Lenkung
+Inclinaison|Tilt|Kantelen|Inclinazione|Neigung
+Sensibilité des virages|Steering sensitivity|Stuurgevoeligheid|Sensibilità di sterzata|Lenkempfindlichkeit
+Douce|Gentle|Rustig|Dolce|Sanft
+Normale|Normal|Normaal|Normale|Normal
+Directe|Direct|Direct|Diretta|Direkt
+Réglages du jeu|Game settings|Spelinstellingen|Impostazioni di gioco|Spieleinstellungen
+Plans|Maps|Kaarten|Mappe|Karten
+Plan|Map|Kaart|Mappa|Karte
+Suivi|Track|Volgen|Traccia|Tracking
+Suivi GPS|GPS tracking|GPS-tracking|Tracciamento GPS|GPS-Tracking
+Explorez les stations et les remontées, puis rejouez les pistes en 3D.|Explore resorts and lifts, then ski the runs in 3D.|Ontdek skigebieden en liften en ski daarna de pistes in 3D.|Esplora le stazioni e gli impianti, poi scia sulle piste in 3D.|Entdecke Skigebiete und Lifte und fahre die Pisten in 3D.
 Grands domaines européens|Major European ski areas|Grote Europese skigebieden|Grandi comprensori europei|Große europäische Skigebiete
 Exploration|Exploration|Verkenning|Esplorazione|Erkundung
 Aujourd’hui|Today|Vandaag|Oggi|Heute
@@ -27,12 +60,54 @@ Rejouer mes pistes|Play my runs|Speel mijn afdalingen|Gioca sulle mie piste|Mein
 Record|Best time|Beste tijd|Record|Bestzeit
 Nouveau record|New best time|Nieuwe beste tijd|Nuovo record|Neue Bestzeit
 Sans faute|Clean run|Foutloos|Senza errori|Fehlerfrei
-Glissez pour tourner. Vers le bas pour freiner, vers le haut pour aller plus vite.|Drag to turn. Pull down to brake, push up to go faster.|Veeg om te sturen. Omlaag om te remmen, omhoog om sneller te gaan.|Scorri per girare. In basso per frenare, in alto per andare più veloce.|Zum Lenken wischen. Nach unten bremsen, nach oben schneller fahren.
-Porte manquée : 3 s. Piquet enfourché : chute ! Jouez à l’arrêt.|Missed gate: 3 s. Straddle a pole and you crash! Play only when stationary.|Poort gemist: 3 s. Paaltje tussen je ski’s? Dan val je! Speel alleen als je stilstaat.|Porta saltata: 3 s. Se inforchi un palo, cadi! Gioca solo da fermo.|Tor verpasst: 3 s. Wer einfädelt, stürzt! Nur im Stand spielen.
-Glissez pour tourner. Inclinez l’appareil vers l’avant pour accélérer, vers vous pour freiner.|Drag to turn. Tilt the device forward to speed up, toward you to brake.|Veeg om te sturen. Kantel het apparaat naar voren om te versnellen, naar je toe om te remmen.|Scorri per girare. Inclina il dispositivo in avanti per accelerare, verso di te per frenare.|Zum Lenken wischen. Gerät nach vorn neigen zum Beschleunigen, zu dir zum Bremsen.
+Commandes et gestes|Controls and moves|Besturing en bewegingen|Comandi e gesti|Steuerung und Gesten
+Tous les gestes|All moves|Alle bewegingen|Tutti i gesti|Alle Gesten
+Un pouce de chaque côté de l’écran. Le plus simple pour commencer.|One thumb on each side of the screen. The easiest way to start.|Eén duim aan elke kant van het scherm. Het makkelijkst om te beginnen.|Un pollice per lato dello schermo. Il più semplice per iniziare.|Ein Daumen auf jeder Seite. Am einfachsten für den Anfang.
+Posez un pouce n’importe où et glissez pour orienter les skis.|Rest a thumb anywhere and slide to aim the skis.|Leg een duim ergens neer en schuif om de ski’s te richten.|Appoggia un pollice ovunque e scorri per orientare gli sci.|Daumen beliebig auflegen und schieben, um die Ski zu lenken.
+Pouce gauche pour orienter les skis, pouce droit sur − et +.|Left thumb aims the skis, right thumb on − and +.|Linkerduim richt de ski’s, rechterduim op − en +.|Pollice sinistro per orientare gli sci, destro su − e +.|Linker Daumen lenkt die Ski, rechter Daumen auf − und +.
+Penchez le téléphone pour tourner. Votre tenue au départ sert de repère.|Tilt the phone to turn. How you hold it at the start is the reference.|Kantel de telefoon om te sturen. Je houding bij de start is het uitgangspunt.|Inclina il telefono per curvare. La posizione alla partenza fa da riferimento.|Telefon neigen zum Lenken. Die Haltung beim Start ist der Bezugspunkt.
+Trois lignes, le skieur y va tout seul. Hors Top 10.|Three lanes, the skier gets there alone. Not in the Top 10.|Drie lijnen, de skiër gaat er zelf heen. Niet in de Top 10.|Tre linee, lo sciatore ci va da solo. Fuori dalla Top 10.|Drei Linien, der Skifahrer fährt selbst hin. Nicht in den Top 10.
+Aller plus vite|Go faster|Sneller gaan|Andare più veloci|Schneller fahren
+Accélérer : tenez +, le skieur passe en schuss complet.|Speed up: hold + for a full tuck.|Versnellen: houd + vast voor volledige schuss.|Accelerare: tieni + per la posizione a uovo completa.|Beschleunigen: + halten für die volle Hocke.
+Accélérer : ne freinez pas et tournez doucement, le skieur file en schuss.|Speed up: don’t brake and turn gently, the skier tucks.|Versnellen: niet remmen en rustig sturen, de skiër gaat in schuss.|Accelerare: non frenare e curva dolcemente, lo sciatore va a uovo.|Beschleunigen: nicht bremsen und sanft lenken, der Fahrer geht in die Hocke.
+Tenez une flèche. La courbe se serre et la vitesse reste.|Hold an arrow. The turn tightens and you keep your speed.|Houd een pijl vast. De bocht wordt krapper en je houdt je snelheid.|Tieni una freccia. La curva si stringe e la velocità resta.|Pfeil halten. Der Schwung wird enger, das Tempo bleibt.
+Glissez le pouce d’un côté et tenez. La courbe se serre et la vitesse reste.|Slide your thumb to one side and hold. The turn tightens and you keep your speed.|Schuif je duim opzij en houd vast. De bocht wordt krapper en je houdt je snelheid.|Scorri il pollice di lato e tieni. La curva si stringe e la velocità resta.|Daumen zur Seite schieben und halten. Der Schwung wird enger, das Tempo bleibt.
+Penchez le téléphone et tenez. La courbe se serre et la vitesse reste.|Tilt the phone and hold. The turn tightens and you keep your speed.|Kantel de telefoon en houd vast. De bocht wordt krapper en je houdt je snelheid.|Inclina il telefono e tieni. La curva si stringe e la velocità resta.|Telefon neigen und halten. Der Schwung wird enger, das Tempo bleibt.
+Balayez ou touchez un côté.|Swipe or tap one side.|Veeg of tik op een kant.|Scorri o tocca un lato.|Zu einer Seite wischen oder tippen.
+Sauter plus loin|Jump further|Verder springen|Saltare più lontano|Weiter springen
+Arrivez en schuss. Sur un tremplin ou juste avant une bosse, faites le geste de frein : c’est l’appel, il ne ralentit pas.|Arrive tucked. On a ramp or just before a bump, make the brake move: it’s the take-off push and doesn’t slow you.|Kom aan in schuss. Maak op een schans of vlak voor een bult de rembeweging: dat is de afzet, je remt niet af.|Arriva a uovo. Su un trampolino o poco prima di un dosso fai il gesto del freno: è lo stacco, non rallenta.|In der Hocke anfahren. Auf einer Schanze oder kurz vor einer Welle die Bremsgeste machen: das ist der Absprung und bremst nicht.
+En l’air, appuyez tôt : gauche ou droite pour un 360, geste de frein pour un salto.|In the air, press early: left or right for a 360, brake move for a flip.|Druk vroeg in de lucht: links of rechts voor een 360, rembeweging voor een salto.|In aria premi presto: sinistra o destra per un 360, gesto del freno per un salto.|In der Luft früh drücken: links oder rechts für einen 360, Bremsgeste für einen Salto.
+Passez entre les fanions. En toucher un fait tomber, passer à côté coûte 3 s.|Go between the flags. Touching one makes you fall, going around costs 3 s.|Ga tussen de vlaggen door. Aanraken is vallen, ernaast kost 3 s.|Passa tra le bandierine. Toccarne una fa cadere, passare fuori costa 3 s.|Zwischen den Flaggen durchfahren. Berühren heißt Sturz, daneben kostet 3 s.
+Essayer dans le tutoriel|Try it in the tutorial|Proberen in de uitleg|Prova nel tutorial|Im Tutorial ausprobieren
+Dans la porte !|Into the gate!|In de poort!|Nella porta!|Ins Tor!
+Piquet touché !|Pole hit!|Paal geraakt!|Palo toccato!|Stange berührt!
+Porte manquée : 3 s. Piquet ou fanion touché : chute ! Jouez à l’arrêt.|Missed gate: 3 s. Hit a pole or flag: you fall! Play while stopped.|Gemiste poort: 3 s. Paal of vlag geraakt: val! Speel als je stilstaat.|Porta mancata: 3 s. Palo o bandierina toccati: caduta! Gioca da fermo.|Tor verpasst: 3 s. Stange oder Flagge berührt: Sturz! Nur im Stand spielen.
+Tutoriel|Tutorial|Uitleg|Tutorial|Tutorial
+Passer|Skip|Overslaan|Salta|Überspringen
+Changer de ligne|Change line|Van lijn wisselen|Cambiare linea|Linie wechseln
+Virage carvé|Carved turn|Gecarvede bocht|Curva in conduzione|Gecarvter Schwung
+Virage en schuss|Tucked turn|Bocht in schuss|Curva a uovo|Schwung in der Hocke
+Virage dérapé|Skidded turn|Slippende bocht|Curva in derapata|Gedrifteter Schwung
+Freiner|Brake|Remmen|Frenare|Bremsen
+Figure|Trick|Truc|Figura|Trick
+Bravo, à vous de jouer !|Well done, over to you!|Goed gedaan, nu jij!|Bravo, ora tocca a te!|Gut gemacht, jetzt bist du dran!
+Tenez la flèche gauche, puis la droite. La vitesse reste.|Hold the left arrow, then the right. You keep your speed.|Houd de linkerpijl vast, dan de rechter. Je houdt je snelheid.|Tieni la freccia sinistra, poi la destra. La velocità resta.|Halte den linken Pfeil, dann den rechten. Das Tempo bleibt.
+Glissez le pouce à gauche, puis à droite. La vitesse reste.|Slide your thumb left, then right. You keep your speed.|Schuif je duim naar links, dan naar rechts. Je houdt je snelheid.|Scorri il pollice a sinistra, poi a destra. La velocità resta.|Schiebe den Daumen nach links, dann nach rechts. Das Tempo bleibt.
+Penchez le téléphone à gauche, puis à droite. La vitesse reste.|Tilt the phone left, then right. You keep your speed.|Kantel de telefoon naar links, dan naar rechts. Je houdt je snelheid.|Inclina il telefono a sinistra, poi a destra. La velocità resta.|Neige das Telefon nach links, dann nach rechts. Das Tempo bleibt.
+Balayez à gauche, puis à droite.|Swipe left, then right.|Veeg naar links, dan naar rechts.|Scorri a sinistra, poi a destra.|Wische nach links, dann nach rechts.
+Gardez + appuyé et tournez doucement : le skieur reste groupé et file.|Keep + pressed and turn gently: the skier stays tucked and flies along.|Houd + ingedrukt en stuur rustig: de skiër blijft in schuss en schiet vooruit.|Tieni premuto + e curva dolcemente: lo sciatore resta a uovo e fila.|Halte + gedrückt und lenke sanft: Der Skifahrer bleibt in der Hocke und wird schnell.
+Tournez doucement, sans insister : le skieur reste groupé et file.|Turn gently, with short presses: the skier stays tucked and flies along.|Stuur rustig en kort: de skiër blijft in schuss en schiet vooruit.|Curva dolcemente, senza insistere: lo sciatore resta a uovo e fila.|Lenke sanft und kurz: Der Skifahrer bleibt in der Hocke und wird schnell.
+Tenez une flèche, puis posez l’autre pouce : les skis partent en travers.|Hold an arrow, then add the other thumb: the skis swing sideways.|Houd een pijl vast en zet je andere duim erbij: de ski’s gaan dwars.|Tieni una freccia, poi appoggia l’altro pollice: gli sci si mettono di traverso.|Halte einen Pfeil, dann den anderen Daumen dazu: Die Ski stellen sich quer.
+Tournez et appuyez sur − : les skis partent en travers.|Turn and press −: the skis swing sideways.|Stuur en druk op −: de ski’s gaan dwars.|Curva e premi −: gli sci si mettono di traverso.|Lenke und drücke −: Die Ski stellen sich quer.
+Penchez le téléphone et touchez l’écran : les skis partent en travers.|Tilt the phone and touch the screen: the skis swing sideways.|Kantel de telefoon en raak het scherm aan: de ski’s gaan dwars.|Inclina il telefono e tocca lo schermo: gli sci si mettono di traverso.|Neige das Telefon und berühre den Bildschirm: Die Ski stellen sich quer.
+Tournez et glissez vers le bas : les skis partent en travers.|Turn and drag down: the skis swing sideways.|Stuur en schuif omlaag: de ski’s gaan dwars.|Curva e scorri verso il basso: gli sci si mettono di traverso.|Lenke und ziehe nach unten: Die Ski stellen sich quer.
+Posez les deux pouces en même temps.|Press with both thumbs at once.|Zet beide duimen tegelijk neer.|Appoggia i due pollici insieme.|Lege beide Daumen gleichzeitig auf.
+Tout droit, appuyez sur −.|Going straight, press −.|Rechtdoor: druk op −.|In linea retta, premi −.|Geradeaus: drücke −.
+Tout droit, touchez l’écran.|Going straight, touch the screen.|Rechtdoor: raak het scherm aan.|In linea retta, tocca lo schermo.|Geradeaus: berühre den Bildschirm.
+Tout droit, glissez vers le bas.|Going straight, drag down.|Rechtdoor: schuif omlaag.|In linea retta, scorri verso il basso.|Geradeaus: ziehe nach unten.
+Prenez un tremplin. Dès que vous volez, appuyez à gauche ou à droite : 360 !|Take a jump. As soon as you’re in the air, press left or right: 360!|Neem een schans. Druk zodra je vliegt links of rechts: 360!|Prendi un salto. Appena sei in aria, premi a sinistra o a destra: 360!|Nimm eine Schanze. Sobald du fliegst, drücke links oder rechts: 360!
+max %lld|max %lld|max %lld|max %lld|max. %lld
 Aucune porte, choisissez votre ligne. Jouez à l’arrêt.|No gates, pick your own line. Play only when stationary.|Geen poortjes, kies je eigen lijn. Speel alleen als je stilstaat.|Nessuna porta, scegli la tua linea. Gioca solo da fermo.|Keine Tore, wähle deine Linie. Nur im Stand spielen.
-Incliner pour accélérer et freiner|Tilt to speed up and brake|Kantelen om te versnellen en te remmen|Inclina per accelerare e frenare|Neigen zum Beschleunigen und Bremsen
-Enfourché !|Straddled!|Ingehaakt!|Inforcata!|Eingefädelt!
 Chute !|Crash!|Gevallen!|Caduta!|Sturz!
 Ski libre|Free ski|Vrij skiën|Sci libero|Freies Skifahren
 Slalom|Slalom|Slalom|Slalom|Slalom
@@ -51,7 +126,7 @@ Chrono|Time|Tijd|Tempo|Zeit
 Sauts|Jumps|Sprongen|Salti|Sprünge
 Impulsion|Pop|Afzet|Stacco|Absprung
 Réception propre|Clean landing|Schone landing|Atterraggio pulito|Saubere Landung
-Groupez-vous sur le tremplin, puis relâchez avant la lèvre. Jouez à l’arrêt.|Push up to tuck on the ramp, then let go before the lip. Play only when stationary.|Duik in elkaar op de schans en laat los vlak voor de rand. Speel alleen als je stilstaat.|Raccogliti sulla rampa, poi rilascia prima del bordo. Gioca solo da fermo.|Auf der Schanze in die Hocke, vor der Kante loslassen. Nur im Stand spielen.
+Arrivez en schuss et faites le geste de frein sur la bosse ou le tremplin. Jouez à l’arrêt.|Arrive tucked and make the brake move on the bump or ramp. Play only when stationary.|Kom aan in schuss en maak de rembeweging op de bult of schans. Speel alleen als je stilstaat.|Arriva a uovo e fai il gesto del freno sul dosso o sul trampolino. Gioca solo da fermo.|In der Hocke anfahren und auf Welle oder Schanze die Bremsgeste machen. Nur im Stand spielen.
 Top 10|Top 10|Top 10|Top 10|Top 10
 MEILLEURS SKIEURS|HIGH SCORES|TOPSCORES|MIGLIORI SCIATORI|BESTENLISTE
 TABLEAU INDISPONIBLE|SCOREBOARD UNAVAILABLE|SCOREBORD NIET BESCHIKBAAR|CLASSIFICA NON DISPONIBILE|RANGLISTE NICHT VERFÜGBAR

@@ -20,8 +20,8 @@ struct ExplorationView: View {
                 }.pickerStyle(.segmented).padding(.horizontal)
                 if let result {
                     PisteMapView(map: map, mapID: result.id.uuidString, exploration: result,
-                                 showsUser: false, highlight: selected) { point in
-                        selected = map.nearestRun(lat: point.latitude, lon: point.longitude, within: 50)
+                                 showsUser: false, highlight: selected) { point, radius in
+                        selected = map.nearestRun(lat: point.latitude, lon: point.longitude, within: radius)
                     }
                     .frame(minHeight: 160, maxHeight: expanded ? .infinity : 260)
                     .overlay(alignment: .bottomTrailing) {

@@ -61,11 +61,13 @@ struct RootView: View {
     @Environment(LiveLink.self) private var link
     #if DEBUG
     @State private var gamePreview: SkiGameDay?
-    @Environment(PisteStore.self) private var pistes
     #endif
+    @Environment(PisteStore.self) private var pistes
+    @AppStorage("resort") private var selectedID = ""
+    @AppStorage("defaultResort") private var favoriteID = ""
     @State private var coffee = Coffee()
     @Environment(SessionStore.self) private var store
-    @State private var tab = UserDefaults.standard.string(forKey: "tab") ?? "ski"
+    @State private var tab = UserDefaults.standard.string(forKey: "tab") ?? "pistes"
 
     var body: some View {
         Group {
@@ -97,10 +99,19 @@ struct RootView: View {
 
     private var tabs: some View {
         TabView(selection: $tab) {
-            Tab("Ski", systemImage: "figure.skiing.downhill", value: "ski") { LiveView() }
-            Tab("Pistes", systemImage: "signpost.right.and.left", value: "pistes") { PistesView() }
+            Tab("Plans", systemImage: "map.fill", value: "pistes") {
+                PistesView(openTracker: { tab = "ski" })
+            }
+            Tab("Jouer", systemImage: "gamecontroller.fill", value: "play") {
+                CoursePicker(initial: pistes.resorts.first { $0.id == selectedID }
+                    ?? pistes.resorts.first { $0.id == favoriteID }, standalone: true)
+            }
+            Tab("Suivi", systemImage: "figure.skiing.downhill", value: "ski") { LiveView() }
             Tab("Journal", systemImage: "book.closed", value: "journal") { HistoryView() }
             Tab("Communauté", systemImage: "person.3.fill", value: "community") { CommunityView() }
+        }
+        .onChange(of: recorder.isRecording || link.mirrored != nil, initial: true) {
+            if recorder.isRecording || link.mirrored != nil { tab = "ski" }
         }
         .tint(Theme.accent)
         .environment(coffee)

@@ -60,14 +60,16 @@ struct SpeedPanel: View {
     var body: some View {
         HStack(alignment:.bottom) {
             HStack(alignment:.firstTextBaseline,spacing:3) {
-                Text(verbatim:"\(Int(speed*3.6))").font(.system(size:32,weight:.black,design:.rounded))
+                Text(verbatim:"\(Int(speed*3.6))").font(.system(size:28,weight:.black,design:.rounded))
                 Text(verbatim:"km/h").font(.caption.bold())
+                // Dire pourquoi la vitesse plafonne.
+                if round.capped { Text("max \(Int(SkiRound.trainingSpeed*3.6+0.5))").font(.caption.bold()).foregroundStyle(.orange) }
             }.modifier(SnowPill())
             Spacer()
-            HStack(alignment:.bottom,spacing:8) {
-                SlopeWedge(grade:round.grade).fill(tint).frame(width:34,height:25)
+            HStack(alignment:.bottom,spacing:5) {
+                SlopeWedge(grade:round.grade).fill(tint).frame(width:20,height:15)
                 Text(verbatim:"\(Int((max(0,round.grade)*100).rounded())) %")
-                    .font(.system(size:22,weight:.heavy,design:.rounded))
+                    .font(.system(size:16,weight:.heavy,design:.rounded))
             }.modifier(SnowPill()).accessibilityElement().accessibilityLabel("Pente")
                 .accessibilityValue(Text(verbatim:"\(Int((max(0,round.grade)*100).rounded())) %"))
         }.monospacedDigit()
@@ -81,7 +83,7 @@ struct SpeedPanel: View {
 /// Fond sombre commun, lisible sur une neige en plein soleil.
 private struct SnowPill: ViewModifier {
     func body(content: Content) -> some View {
-        content.padding(.horizontal,12).frame(height:44)
+        content.padding(.horizontal,10).frame(height:38)
             .background(Alpine.ink.opacity(0.72),in:RoundedRectangle(cornerRadius:16))
     }
 }
@@ -137,19 +139,79 @@ struct MedalTargets: View {
     }
 }
 
-/// Durée, longueur et qualité du dernier saut.
+/// Points, durée et qualité du dernier saut, sur une ligne.
 struct LandingBadge: View {
     let landing: SkiRound.Landing
+    private var figure: String? {
+        let flip = landing.flips == 0 ? nil : landing.flips == 1 ? "Salto" : "Salto ×\(landing.flips)"
+        let spin = landing.spins == 0 ? nil : "\(landing.spins*360)°"
+        let parts = [flip,spin].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator:" + ")
+    }
     var body: some View {
-        VStack(spacing:2) {
-            Text(verbatim:"+\(landing.points)").font(.system(size:40,weight:.black,design:.rounded)).foregroundStyle(Alpine.lime)
-            Text(verbatim:String(format:"%.2f s · %.0f m",landing.air,landing.length)).font(.headline)
-            HStack(spacing:8) {
-                if landing.boosted { Label("Impulsion",systemImage:"arrow.up") }
-                if landing.clean { Label("Réception propre",systemImage:"checkmark") }
-            }.font(.caption.bold())
-        }.monospacedDigit().padding(.horizontal,18).padding(.vertical,10)
-            .background(Alpine.ink.opacity(0.8),in:RoundedRectangle(cornerRadius:20))
+        HStack(spacing:6) {
+            Text(verbatim:"+\(landing.points)").font(.headline.weight(.heavy)).foregroundStyle(Alpine.lime)
+            if let figure { Text(verbatim:figure).font(.headline.weight(.heavy)) }
+            Text(verbatim:String(format:"%.1f s · %.0f m",landing.air,landing.length)).font(.caption.bold())
+            if landing.boosted { Image(systemName:"arrow.up").accessibilityLabel("Impulsion") }
+            if landing.clean { Image(systemName:"checkmark").foregroundStyle(Alpine.lime).accessibilityLabel("Réception propre") }
+        }.font(.caption.bold()).lineLimit(1).monospacedDigit().padding(.horizontal,12).padding(.vertical,6)
+            .background(Alpine.ink.opacity(0.72),in:.capsule)
+    }
+}
+
+/// Consigne du tutoriel. Une phrase, son avancement et de quoi passer.
+struct LessonCard: View {
+    let lesson: SkiLesson
+    let mode: SkiControls.Mode
+    let skip: () -> Void
+
+    private var title: Text {
+        switch lesson.step {
+        case .carve: mode == .lanes ? Text("Changer de ligne") : Text("Virage carvé")
+        case .schuss: Text("Virage en schuss")
+        case .skid: Text("Virage dérapé")
+        case .brake: Text("Freiner")
+        case .trick: Text("Figure")
+        case nil: Text("Bravo, à vous de jouer !")
+        }
+    }
+    private var detail: Text? {
+        switch lesson.step {
+        case .carve:
+            switch mode {
+            case .arrows: Text("Tenez la flèche gauche, puis la droite. La vitesse reste.")
+            case .slide, .stick: Text("Glissez le pouce à gauche, puis à droite. La vitesse reste.")
+            case .tilt: Text("Penchez le téléphone à gauche, puis à droite. La vitesse reste.")
+            case .lanes: Text("Balayez à gauche, puis à droite.")
+            }
+        case .schuss: mode == .stick ? Text("Gardez + appuyé et tournez doucement : le skieur reste groupé et file.") :
+            Text("Tournez doucement, sans insister : le skieur reste groupé et file.")
+        case .skid: mode.skid
+        case .brake: mode.brake
+        case .trick: Text("Prenez un tremplin. Dès que vous volez, appuyez à gauche ou à droite : 360 !")
+        case nil: nil
+        }
+    }
+
+    var body: some View {
+        HStack(alignment:.center,spacing:10) {
+            VStack(alignment:.leading,spacing:3) {
+                title.font(.subheadline.weight(.heavy)).foregroundStyle(Alpine.lime)
+                detail?.font(.footnote.bold()).fixedSize(horizontal:false,vertical:true)
+                if !lesson.finished {
+                    HStack(spacing:4) {
+                        ForEach(lesson.steps.indices,id: \.self) { i in
+                            ProgressView(value: i < lesson.index ? 1 : i == lesson.index ? min(1,lesson.progress) : 0).tint(Alpine.lime)
+                        }
+                    }.accessibilityHidden(true)
+                }
+            }.frame(maxWidth:.infinity,alignment:.leading).allowsHitTesting(false)
+            if !lesson.finished {
+                Button("Passer",action:skip).font(.footnote.bold()).frame(minWidth:56,minHeight:44).background(.white.opacity(0.16),in:.capsule)
+            }
+        }.padding(.leading,12).padding(.trailing,8).padding(.vertical,8).frame(maxWidth:460)
+            .background(Alpine.ink.opacity(0.74),in:.rect(cornerRadius:16))
     }
 }
 
@@ -194,7 +256,7 @@ struct EventPicker: View {
             HStack(spacing:8) {
                 ForEach(events,id:\.self) { event in
                     Button { select(event) } label: {
-                        Text(event.title).font(.subheadline.bold()).padding(.horizontal,14).frame(minHeight:40)
+                        Text(event.title).font(.subheadline.bold()).padding(.horizontal,10).frame(minHeight:44)
                             .foregroundStyle(event == chosen ? Alpine.ink : .white)
                             .background(event == chosen ? Alpine.lime : .white.opacity(0.12),in:.capsule)
                     }.buttonStyle(.plain).accessibilityAddTraits(event == chosen ? .isSelected : [])
@@ -254,5 +316,139 @@ struct FinishPanel: View {
             if personalBest { Text("Nouveau record").font(.headline).foregroundStyle(Alpine.lime) }
             MedalTargets(reference:reference,jumping:jumping)
         }.monospacedDigit()
+    }
+}
+
+// MARK: - Commandes et gestes
+
+extension SkiControls.Mode {
+    var title: Text {
+        switch self {
+        case .arrows: Text("Deux flèches")
+        case .slide: Text("1 pouce")
+        case .stick: Text("Joystick")
+        case .tilt: Text("Inclinaison")
+        case .lanes: Text("Arcade")
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .arrows: "arrow.left.arrow.right"
+        case .slide: "hand.draw.fill"
+        case .stick: "l.joystick.fill"
+        case .tilt: "gyroscope"
+        case .lanes: "arrow.triangle.branch"
+        }
+    }
+    var summary: Text {
+        switch self {
+        case .arrows: Text("Un pouce de chaque côté de l’écran. Le plus simple pour commencer.")
+        case .slide: Text("Posez un pouce n’importe où et glissez pour orienter les skis.")
+        case .stick: Text("Pouce gauche pour orienter les skis, pouce droit sur − et +.")
+        case .tilt: Text("Penchez le téléphone pour tourner. Votre tenue au départ sert de repère.")
+        case .lanes: Text("Trois lignes, le skieur y va tout seul. Hors Top 10.")
+        }
+    }
+    var faster: Text {
+        self == .stick ? Text("Accélérer : tenez +, le skieur passe en schuss complet.") :
+            Text("Accélérer : ne freinez pas et tournez doucement, le skieur file en schuss.")
+    }
+    var carve: Text {
+        switch self {
+        case .arrows: Text("Tenez une flèche. La courbe se serre et la vitesse reste.")
+        case .slide, .stick: Text("Glissez le pouce d’un côté et tenez. La courbe se serre et la vitesse reste.")
+        case .tilt: Text("Penchez le téléphone et tenez. La courbe se serre et la vitesse reste.")
+        case .lanes: Text("Balayez ou touchez un côté.")
+        }
+    }
+    var skid: Text {
+        switch self {
+        case .arrows: Text("Tenez une flèche, puis posez l’autre pouce : les skis partent en travers.")
+        case .stick: Text("Tournez et appuyez sur − : les skis partent en travers.")
+        case .tilt: Text("Penchez le téléphone et touchez l’écran : les skis partent en travers.")
+        default: Text("Tournez et glissez vers le bas : les skis partent en travers.")
+        }
+    }
+    var brake: Text {
+        switch self {
+        case .arrows: Text("Posez les deux pouces en même temps.")
+        case .stick: Text("Tout droit, appuyez sur −.")
+        case .tilt: Text("Tout droit, touchez l’écran.")
+        default: Text("Tout droit, glissez vers le bas.")
+        }
+    }
+}
+
+struct ModePicker: View {
+    @Binding var mode: SkiControls.Mode
+    var body: some View {
+        HStack(spacing:6) {
+            ForEach(SkiControls.Mode.allCases.filter { $0 != .tilt || SkiMotion.available },id:\.self) { item in
+                let chosen = item == mode
+                Button { mode = item } label: {
+                    VStack(spacing:4) {
+                        Image(systemName:item.symbol).font(.headline).frame(height:22)
+                        item.title.font(.caption2.bold()).lineLimit(1).minimumScaleFactor(0.7)
+                    }.padding(.horizontal,3).frame(maxWidth:.infinity,minHeight:54)
+                        .foregroundStyle(chosen ? Alpine.ink : .white)
+                        .background(chosen ? Alpine.lime : .white.opacity(0.12),in:RoundedRectangle(cornerRadius:14))
+                }.buttonStyle(.plain).accessibilityAddTraits(chosen ? .isSelected : [])
+            }
+        }
+    }
+}
+
+/// Choix de la commande, et ce que chaque geste fait avec elle.
+struct ControlsGuide: View {
+    @Binding var mode: SkiControls.Mode
+    @Binding var sensitivity: SkiControls.Sensitivity
+    @Binding var training: Bool
+    /// Descente en cours : l'entraînement vaut pour toute la descente.
+    let locked: Bool
+    let learn: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    private func row(_ symbol: String,_ title: Text,_ detail: Text) -> some View {
+        HStack(alignment:.top,spacing:12) {
+            Image(systemName:symbol).font(.title3.bold()).foregroundStyle(Alpine.lime).frame(width:34)
+            VStack(alignment:.leading,spacing:2) {
+                title.font(.headline)
+                detail.font(.subheadline).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal:false,vertical:true)
+            }.frame(maxWidth:.infinity,alignment:.leading)
+        }.accessibilityElement(children:.combine)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment:.leading,spacing:16) {
+                    ModePicker(mode:$mode)
+                    mode.summary.font(.subheadline.bold()).foregroundStyle(Alpine.lime)
+                    row("gauge.with.dots.needle.67percent",Text("Aller plus vite"),mode.faster)
+                    row("arrow.turn.up.right",mode == .lanes ? Text("Changer de ligne") : Text("Virage carvé"),mode.carve)
+                    if mode != .lanes { row("wind",Text("Virage dérapé"),mode.skid) }
+                    row("exclamationmark.octagon.fill",Text("Freiner"),mode.brake)
+                    row("arrow.up.forward",Text("Sauter plus loin"),Text("Arrivez en schuss. Sur un tremplin ou juste avant une bosse, faites le geste de frein : c’est l’appel, il ne ralentit pas."))
+                    row("arrow.trianglehead.2.clockwise.rotate.90",Text("Figure"),Text("En l’air, appuyez tôt : gauche ou droite pour un 360, geste de frein pour un salto."))
+                    row("flag.fill",Text("Portes"),Text("Passez entre les fanions. En toucher un fait tomber, passer à côté coûte 3 s."))
+                    Button("Essayer dans le tutoriel",systemImage:"graduationcap.fill",action:learn).font(.headline)
+                        .frame(maxWidth:.infinity,minHeight:48).background(.white.opacity(0.14),in:.capsule)
+                    if mode != .lanes {
+                        VStack(alignment:.leading,spacing:6) {
+                            Text("Sensibilité des virages").font(.subheadline.bold())
+                            Picker("Sensibilité des virages",selection:$sensitivity) {
+                                Text("Douce").tag(SkiControls.Sensitivity.soft)
+                                Text("Normale").tag(SkiControls.Sensitivity.normal)
+                                Text("Directe").tag(SkiControls.Sensitivity.direct)
+                            }.pickerStyle(.segmented)
+                        }
+                    }
+                    Toggle("Entraînement",isOn:$training).font(.subheadline.bold()).tint(.green).disabled(locked)
+                    Text("Entraînement : vitesse limitée, piquets sans chute, hors Top 10.").font(.footnote).foregroundStyle(.white.opacity(0.7))
+                }.padding(16).frame(maxWidth:620).frame(maxWidth:.infinity)
+            }.background(Alpine.ink.ignoresSafeArea()).foregroundStyle(.white)
+                .navigationTitle("Commandes et gestes").navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement:.confirmationAction) { Button("OK") { dismiss() }.bold() } }
+        }.preferredColorScheme(.dark).tint(Alpine.lime)
     }
 }

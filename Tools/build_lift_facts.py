@@ -63,6 +63,11 @@ def export():
     result = {k:v for k,v in result.items() if v}
     from french_lifts import enrich
     enrich(result, OUTPUT, key)
+    # Constructeurs notés dans OpenStreetMap (balise manufacturer), par identifiant.
+    from pathlib import Path
+    makers = json.loads(Path(__file__).with_name('lift-makers.json').read_text())
+    for item in result.values():
+        if str(item.get('way')) in makers: item.setdefault('maker',makers[str(item['way'])])
     print(len(keys), 'map entries,', len(wanted), 'distinct keys,',len(result),'matched')
     print(Counter(k for v in result.values() for k in v))
     if len(result)<.95*len(wanted): sys.exit('Check map and source versions')

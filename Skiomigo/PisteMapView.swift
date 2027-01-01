@@ -16,7 +16,8 @@ struct PisteMapView: UIViewRepresentable {
     var threeD = false
     var snow = false
     var highlight: Piste?
-    var onTap: ((CLLocationCoordinate2D) -> Void)?
+    var frameSelection = 0
+    var onTap: ((CLLocationCoordinate2D, Double) -> Void)?
 
     final class Overlay: MKMultiPolyline {
         var color: UIColor = .systemGray
@@ -39,19 +40,24 @@ struct PisteMapView: UIViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    // La feuille d’exploration peut recevoir ses données avant la première mise en page.
-    final class ExplorationMap: MKMapView {
+    // La carte peut recevoir ses données avant la première mise en page.
+    final class ResortMapView: MKMapView {
+        var padding = UIEdgeInsets(top: 18, left: 18, bottom: 18, right: 18)
+        var pendingSelection = false
         var pendingBounds: MKMapRect? { didSet { setNeedsLayout() } }
         override func layoutSubviews() {
             super.layoutSubviews()
             guard bounds.width > 80, bounds.height > 80, let rect = pendingBounds else { return }
             pendingBounds = nil
-            setVisibleMapRect(rect, edgePadding: .init(top: 18, left: 18, bottom: 18, right: 18), animated: false)
+            let pad = min(0.23 * bounds.height, 190)
+            let insets = pendingSelection ? UIEdgeInsets(top: pad, left: 48, bottom: pad + 36, right: 48) : padding
+            pendingSelection = false
+            setVisibleMapRect(rect, edgePadding: insets, animated: false)
         }
     }
 
     func makeUIView(context: Context) -> MKMapView {
-        let view = exploration == nil ? MKMapView() : ExplorationMap()
+        let view = ResortMapView()
         view.delegate = context.coordinator
         view.applyStyle(snow: false, around: nil)
         view.showsUserLocation = showsUser
@@ -79,24 +85,30 @@ struct PisteMapView: UIViewRepresentable {
         if coordinator.mapID != mapID || coordinator.recenter != recenter {
             coordinator.mapID = mapID
             coordinator.recenter = recenter
+            view.setUserTrackingMode(.none, animated: false)
             coordinator.focused = false
             coordinator.runs = map?.runs ?? []
+            coordinator.lifts = exploration == nil ? map?.lifts ?? [] : []
+            view.removeAnnotations(view.annotations.filter { $0 is NameLabel })
             view.removeOverlays(view.overlays.filter { $0 is Overlay })
             if let map {
                 let overlays = Self.makeOverlays(map, exploration: exploration)
                 view.addOverlays(overlays, level: .aboveRoads)
                 if track.isEmpty, let first = overlays.first {
                     let rect = overlays.reduce(first.boundingMapRect) { $0.union($1.boundingMapRect) }
-                    if let explorationMap = view as? ExplorationMap {
-                        explorationMap.pendingBounds = rect
-                    } else {
-                        view.setVisibleMapRect(rect, edgePadding: .init(top: 60, left: 30, bottom: 60, right: 30), animated: false)
+                    if let plan = view as? ResortMapView {
+                        if exploration == nil {
+                            plan.padding = .init(top: 60, left: 30, bottom: 60, right: 30)
+                        }
+                        plan.pendingSelection = false
+                        plan.pendingBounds = rect
                     }
                 }
             }
         }
 
         if let focus, !coordinator.focused {
+            (view as? ResortMapView)?.pendingBounds = nil
             coordinator.focused = true
             view.setRegion(MKCoordinateRegion(center: focus, latitudinalMeters: 1800, longitudinalMeters: 1800), animated: false)
             view.userTrackingMode = .follow
@@ -123,6 +135,17 @@ struct PisteMapView: UIViewRepresentable {
             view.removeOverlays(view.overlays.filter { $0 is SelectedLine })
             if let coords = highlight?.coordinates, coords.count > 1 {
                 view.addOverlay(SelectedLine(coordinates: coords, count: coords.count), level: .aboveRoads)
+            }
+        }
+        if coordinator.frameSelection != frameSelection {
+            coordinator.frameSelection = frameSelection
+            if let coords = highlight?.coordinates, coords.count > 1 {
+                let box = MKPolyline(coordinates: coords, count: coords.count).boundingMapRect
+                view.setUserTrackingMode(.none, animated: false)
+                if let plan = view as? ResortMapView {
+                    plan.pendingSelection = true
+                    plan.pendingBounds = box.insetBy(dx: -100, dy: -100)
+                }
             }
         }
         // Tronçons de 128 points. À chaque relevé, seul le dernier tronçon change.
@@ -198,12 +221,13 @@ struct PisteMapView: UIViewRepresentable {
         }
         let runs = Dictionary(grouping: map.runs) { Difficulty($0.d) }
         var overlays = Difficulty.allCases.compactMap { overlay(runs[$0] ?? [], color: $0.color, width: 3) }
-        if let lifts = overlay(map.lifts, color: .darkGray, width: 1.2, dashed: true) { overlays.append(lifts) }
+        if let lifts = overlay(map.lifts, color: .darkGray, width: 2, dashed: true) { overlays.append(lifts) }
         return overlays
     }
 
     final class Coordinator: NSObject, MKMapViewDelegate {
         var mapID = ""
+        var frameSelection = 0
         var selected: [Double]?
         var partial: [TrackLine] = []
         var trackStart: Date?
@@ -213,11 +237,24 @@ struct PisteMapView: UIViewRepresentable {
         var style = ""
         var tilted: Bool?
         var runs: [Piste] = []
-        var onTap: ((CLLocationCoordinate2D) -> Void)?
+        var lifts: [Piste] = []
+        var onTap: ((CLLocationCoordinate2D, Double) -> Void)?
 
         @objc func tapped(_ gesture: UITapGestureRecognizer) {
             guard let view = gesture.view as? MKMapView else { return }
-            onTap?(view.convert(gesture.location(in: view), toCoordinateFrom: view))
+            let point = gesture.location(in: view)
+            // Le nom peut dépasser largement le tracé. Toute son étiquette est tactile.
+            if let label = view.annotations.compactMap({ $0 as? NameLabel }).first(where: {
+                guard let marker = view.view(for: $0), !marker.isHidden, marker.alpha > 0.1 else { return false }
+                return marker.bounds.contains(marker.convert(point, from: view))
+            }) {
+                onTap?(label.coordinate, 12)
+                return
+            }
+            let center = view.convert(point, toCoordinateFrom: view)
+            let edge = view.convert(CGPoint(x: point.x + 18, y: point.y), toCoordinateFrom: view)
+            let radius = Geo.distance(center.latitude, center.longitude, edge.latitude, edge.longitude)
+            onTap?(center, min(160, max(8, radius)))
         }
 
         /// Une fois zoomé, affiche le nom des pistes visibles.
@@ -227,18 +264,22 @@ struct PisteMapView: UIViewRepresentable {
             let span = mapView.region.span.latitudeDelta
             if mapView.region.span.latitudeDelta < 0.035 {
                 let visible = mapView.visibleMapRect
-                for run in runs where !run.n.isEmpty && wanted[run.n] == nil {
-                    let coordinates = run.coordinates
-                    guard !coordinates.isEmpty else { continue }
-                    let middle = coordinates[coordinates.count / 2]
-                    if visible.contains(MKMapPoint(middle)) {
-                        let point = mapView.convert(middle, toPointTo: mapView)
-                        let width = min(200, 22 + CGFloat(run.n.count) * 7)
-                        let height: CGFloat = span > 0.016 ? 54 : 31
-                        let rect = CGRect(x: point.x - width/2, y: point.y - height/2, width: width, height: height)
-                        guard mapView.bounds.contains(rect), !occupied.contains(where: { $0.intersects(rect) }) else { continue }
-                        occupied.append(rect)
-                        wanted[run.n] = NameLabel(run.n, color: Difficulty(run.d).color, at: middle)
+                for (isLift, lines) in [(true, lifts), (false, runs)] {
+                    for run in lines where !run.n.isEmpty {
+                        let title = isLift ? "↑ " + run.n : run.n
+                        guard wanted[title] == nil else { continue }
+                        let coordinates = run.coordinates
+                        guard !coordinates.isEmpty else { continue }
+                        let middle = coordinates[coordinates.count / 2]
+                        if visible.contains(MKMapPoint(middle)) {
+                            let point = mapView.convert(middle, toPointTo: mapView)
+                            let width = min(200, 22 + CGFloat(run.n.count) * 7)
+                            let height: CGFloat = span > 0.016 ? 54 : 31
+                            let rect = CGRect(x: point.x - width/2, y: point.y - height/2, width: width, height: height)
+                            guard mapView.bounds.contains(rect), !occupied.contains(where: { $0.intersects(rect) }) else { continue }
+                            occupied.append(rect)
+                            wanted[title] = NameLabel(title, color: isLift ? .darkGray : Difficulty(run.d).color, at: middle)
+                        }
                     }
                 }
             }
@@ -252,8 +293,8 @@ struct PisteMapView: UIViewRepresentable {
             guard let name = annotation as? NameLabel else { return nil }
             let view = MKAnnotationView(annotation: name, reuseIdentifier: nil)
             let label = UILabel()
-            label.text = " \(name.name) "
-            label.font = .systemFont(ofSize: 11, weight: .semibold)
+            label.text = "  \(name.name)  "
+            label.font = .systemFont(ofSize: 12, weight: .bold)
             label.textColor = name.color == .systemGreen ? .black : .white
             label.backgroundColor = name.color == .label ? .black : name.color
             label.layer.cornerRadius = 5

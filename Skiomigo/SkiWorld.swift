@@ -97,12 +97,14 @@ struct SkiWorld {
     }
 
     let saintSorlin: Bool
+    let powder: Bool
     var finishDark = Mesh(), raceWhite = Mesh()
     var timber = Mesh(), roofs = Mesh(), windows = Mesh(), eaves = Mesh()
     let frames: [Frame]
     let length: Double
     var terrain = Mesh(), snow = Mesh(), shoulder = Mesh(), nets = Mesh(), dye = Mesh(), ramps = Mesh(), forest = Mesh()
-    var liftSteel = Mesh(), cabins = Mesh(), groomed = Mesh()
+    var liftSteel = Mesh(), liftLight = Mesh(), cabins = Mesh(), groomed = Mesh()
+    private(set) var place = FinishPlace.wild
     var markers = Mesh(), orange = Mesh()
     let marking: (String,Difficulty)
     let markerCount: Int
@@ -117,7 +119,7 @@ struct SkiWorld {
     var red = Mesh(), blue = Mesh(), edge = Mesh()
 
     var triangles: Int {
-        [terrain,snow,shoulder,ramps,nets,dye,forest,liftSteel,cabins,groomed,markers,orange,red,blue,edge,
+        [terrain,snow,shoulder,ramps,nets,dye,forest,liftSteel,liftLight,cabins,groomed,markers,orange,red,blue,edge,
          timber,roofs,windows,eaves,finishDark,raceWhite].reduce(0) { $0+$1.positions.count/3 }
     }
 
@@ -128,7 +130,7 @@ struct SkiWorld {
         return Frame(center: a.center+(b.center-a.center)*t, right: a.right+(b.right-a.right)*t)
     }
 
-    init?(course: SkiCourse, lifts: [Piste], marking: (String,Difficulty)) {
+    init?(course: SkiCourse, lifts: [Piste], facts: [String: LiftFacts] = [:], marking: (String,Difficulty)) {
         self.marking = marking
         markerCount = course.markerCount
         let dem = SkiTerrain(course.track[0])
@@ -138,6 +140,7 @@ struct SkiWorld {
         let startPoint = course.track[0]
         let village = abs(startPoint.lat-45.226) < 0.032 && abs(startPoint.lon-6.222) < 0.047
         saintSorlin = village
+        powder = course.powder
         length = course.length
         let centers = dem.pisteCenters(course,base: base)
         let count = centers.count-1
@@ -257,18 +260,31 @@ struct SkiWorld {
         var buildings = [Int: [MountainPoint]]()
         var sizes = [MountainPoint]()
         var heights = [Float]()
-        if village, let url = Bundle.main.url(forResource: "saint-sorlin", withExtension: "json"),
-           let data = try? Data(contentsOf: url),
-           let rows = try? JSONDecoder().decode([[Double]].self, from: data) {
-            let scale = 111320 * cos(startPoint.lat * .pi / 180)
-            for r in rows where r.count == 6 {
-                let x = Float((r[1]-startPoint.lon)*scale), z = Float((startPoint.lat-r[0])*110540)
-                guard let i = xx.firstIndex(where: { $0 >= x }),
-                      let j = zz.firstIndex(where: { $0 >= z }), i > 0, j > 0 else { continue }
-                buildings[j*xx.count+i,default: []].append([x,Float(sizes.count),z])
-                sizes.append([Float(r[2]),Float(r[3]),Float(r[4])])
-                heights.append(Float(r[5]))
+        // Vrais bâtiments, les plus proches de la piste d'abord. Hauteur courante
+        // d'un chalet quand elle n'est pas connue.
+        let reach = MountainPoint(1000,0,1000), lowest = MountainPoint(xs.min()!,0,zs.min()!)-reach, highest = MountainPoint(xs.max()!,0,zs.max()!)+reach
+        let axes = stride(from: 0,to: centers.count,by: 12).map { SIMD2(centers[$0].x,centers[$0].z) }
+        let east = 111320*cos(startPoint.lat * .pi/180)
+        var gares = [SIMD2<Float>]()
+        for lift in lifts {
+            for end in [lift.coordinates.first,lift.coordinates.last].compactMap({ $0 }) {
+                gares.append([Float((end.longitude-startPoint.lon)*east),Float((startPoint.lat-end.latitude)*110540)])
             }
+        }
+        var real = [(building: SkiTerrain.Building,away: Float)]()
+        for b in dem.buildings([Double(lowest.x),Double(lowest.z)],[Double(highest.x),Double(highest.z)]) {
+            let spot = SIMD2<Float>(b.east,b.south)
+            // La gare est déjà dessinée avec sa remontée.
+            if gares.contains(where: { simd_distance($0,spot) < 16 }) { continue }
+            real.append((b,axes.reduce(Float.infinity) { min($0,simd_distance_squared($1,spot)) }))
+        }
+        real.sort { $0.away < $1.away }
+        for (b,_) in real.prefix(900) {
+            guard let i = xx.firstIndex(where: { $0 >= b.east }),
+                  let j = zz.firstIndex(where: { $0 >= b.south }), i > 0, j > 0 else { continue }
+            buildings[j*xx.count+i,default: []].append([b.east,Float(sizes.count),b.south])
+            sizes.append([b.length,b.width,b.turn])
+            heights.append(b.height > 0 ? b.height : min(8,4+b.width*0.25))
         }
         var previous = [MountainPoint]()
         var seed: UInt64 = 37
@@ -280,9 +296,20 @@ struct SkiWorld {
         // déterministes. Limiter le nombre de sapins des très longs parcours.
         let treeLine = Float(2130 - max(0,startPoint.lat-46)*93)
         var trees = 0
+        // Une piste tout entière au-dessus de la forêt n'a aucun sapin. Plus bas,
+        // les derniers arbres sont petits et clairsemés, pas une futaie.
+        let bare = course.vertices.allSatisfy { $0.altitude > 2050 }
+        func cover(_ p: MountainPoint) -> Float { bare ? 0 : min(1,max(0,(2150-p.y-Float(base))/350)) }
+        // Vraie forêt : dense au bord de la piste, éclaircie au loin pour tenir
+        // un nombre d'arbres que le téléphone dessine sans chauffer.
+        var groves = 0
+        for z in zz where z > lowest.z+800 && z < highest.z-800 {
+            for x in xx where x > lowest.x+800 && x < highest.x-800 && dem.forest(Double(x),Double(z)) { groves += 1 }
+        }
+        let thinning = min(1,3000/max(1,Float(groves)*0.48))
         func wooded(_ p: MountainPoint, _ a: MountainPoint, _ b: MountainPoint) -> Bool {
-            if !course.profiled { return dem.forest(Double(p.x),Double(p.z)) }
-            guard trees < 3400, p.y+Float(base) < treeLine+65*sin(p.x*0.017),
+            if dem.surveyed(Double(p.x),Double(p.z)) { return dem.forest(Double(p.x),Double(p.z)) }
+            guard course.profiled, trees < 3400, p.y+Float(base) < treeLine+65*sin(p.x*0.017),
                   abs(p.y-a.y) < (p.z-a.z)*0.82, abs(p.y-b.y) < (p.x-b.x)*0.82 else { return false }
             let grove = sin(0.041*p.x+0.013*p.z) + cos(0.019*p.x-0.037*p.z)
             return grove+0.66*sin(0.083*p.z+0.091*p.x) > -0.19
@@ -301,8 +328,11 @@ struct SkiWorld {
                 if i > 0, !previous.isEmpty {
                     let a = previous[i-1], b = previous[i], c = row[i-1]
                     // Ancrer chaque volume sur le triangle réellement affiché.
-                    if nearest > 600, let houses = buildings[j*xx.count+i] {
+                    if let houses = buildings[j*xx.count+i] {
                         for house in houses {
+                            // Aucun mur sur la piste du jeu, plus large que la vraie.
+                            let size = sizes[Int(house.y)]
+                            guard (axis(house.x,house.z)?.distance ?? 100) > 15+max(size.x,size.y)/2 else { continue }
                             let u = (house.x-a.x)/(b.x-a.x), v = (house.z-a.z)/(c.z-a.z)
                             let y = u > v ? a.y+(b.y-a.y)*u+(p.y-b.y)*v : a.y+(c.y-a.y)*v+(p.y-c.y)*u
                             let k = Int(house.y)
@@ -311,12 +341,12 @@ struct SkiWorld {
                     }
                     terrain.quad(a,c,p,b)
                     if nearest > 484, p.z-b.z < 22, p.x-c.x < 22, p.z-b.z > 3, p.x-c.x > 3,
-                       random() < 0.48, wooded(p,b,c) {
+                       random() < 0.48*cover(p)*(nearest < 10000 ? 1 : thinning), wooded(p,b,c) {
                         trees += 1
-                        let height = 6+random()*11
+                        let height = (6+random()*11)*(0.35+0.65*cover(p))
                         // Éviter les alignements tout en restant sur la face du maillage.
                         let root = p+(a-p)*(random()*0.22)+(b-p)*(random()*0.19)-MountainPoint(0,1.3,0)
-                        if nearest < 6400 {
+                        if nearest < 1900 {
                             // Silhouette détaillée près de la piste.
                             let turn = random()*6
                             timber.beam(root,root+MountainPoint(0,height*0.3,0),height*0.018)
@@ -379,7 +409,8 @@ struct SkiWorld {
                     groomed.uv += [CGPoint(x:l,y:near),CGPoint(x:r,y:far),CGPoint(x:l,y:far)]
                 }
             }
-            for side in [-1.0,1.0] {
+            // Pas de bourrelet de dameuse sur une piste en neige profonde.
+            for side in course.powder ? [] : [-1.0,1.0] {
                 let outside = side*1.22
                 func crest(_ f: Frame, _ index: Int) -> MountainPoint {
                     let h = 0.28+0.12*sin(Float(index)*0.63+Float(side))
@@ -424,11 +455,13 @@ struct SkiWorld {
                     let low = frame(start+SkiCourse.Ramp.length*Double(i)/Double(steps)).lane(gate.offset+side*(half+0.035))-vertical*0.1
                     let next = frame(start+SkiCourse.Ramp.length*Double(i+1)/Double(steps)).lane(gate.offset+side*(half+0.035))-vertical*0.1
                     ramps.quad(low,at(i,side*half),at(i+1,side*half),next)
-                    dye.quad(at(i,side*half,0.02),at(i,side*(half-0.014),0.02),at(i+1,side*(half-0.014),0.02),at(i+1,side*half,0.02))
+                    if !course.powder { dye.quad(at(i,side*half,0.02),at(i,side*(half-0.014),0.02),at(i+1,side*(half-0.014),0.02),at(i+1,side*half,0.02)) }
                 }
             }
             let lip = frame(start+SkiCourse.Ramp.length)
             ramps.quad(at(steps,-half),at(steps,half),lip.lane(gate.offset+half)-vertical*0.1,lip.lane(gate.offset-half)-vertical*0.1)
+            // Une bosse naturelle n'a ni traits bleus ni jalons.
+            if course.powder { continue }
             for k in 0..<2 {
                 let a = SkiCourse.Ramp.length-0.35-Double(k)*0.9
                 func bar(_ d: Double, _ x: Double) -> MountainPoint {
@@ -441,8 +474,24 @@ struct SkiWorld {
                 orange.beam(foot-vertical*0.9,foot+vertical*0.75,0.03)
             }
         }
+        // Bosses naturelles : la cassure du relief, soulignée en travers comme
+        // le font les traceurs, pour la voir venir à temps.
+        for bump in course.powder ? [] : course.bumps {
+            for back in [0.4,1.3] {
+                for k in -6..<6 {
+                    let x = Double(k)*0.14
+                    func spot(_ d: Double, _ x: Double) -> MountainPoint { frame(d).lane(x)+vertical*0.03 }
+                    let d = bump.distance-back
+                    dye.quad(spot(d,x),spot(d,x+0.14),spot(d+0.35,x+0.14),spot(d+0.35,x))
+                }
+            }
+            for side in [-1.0,1.0] {
+                let foot = frame(bump.distance).lane(side*0.88)
+                orange.beam(foot,foot+vertical*1.3,0.04)
+            }
+        }
         // Filets de sécurité dans les murs et à l'extérieur des lacets.
-        for i in stride(from: 3,to: count-3,by: 2) {
+        for i in stride(from: 3,to: course.powder ? 3 : count-3,by: 2) {
             let a = frames[i-1], b = frames[i+1], ahead = frames[i+3].center-frames[i-3].center
             let fall = -ahead.y/max(0.1,hypot(ahead.x,ahead.z))
             let bend = simd_cross(frames[i-3].right,frames[i+3].right).y
@@ -461,23 +510,6 @@ struct SkiWorld {
                 red.beam(p-vertical*0.3,p+vertical*1.85,0.022)
             }
         }
-        if length > 45 {
-            for side in [-1.0,1.0] {
-                let foot = finish.lane(side*0.99)
-                finishDark.beam(foot,foot+vertical*4.85,0.18)
-                red.beam(foot,foot+vertical*1.6,0.24)
-            }
-            for column in 0..<36 {
-                let x = Double(column)*0.055-0.99
-                for row in 0..<2 {
-                    let a = finish.lane(x)+vertical*(3.85+Float(row)*0.495)
-                    let b = finish.lane(x+0.055)+vertical*(3.85+Float(row)*0.495)
-                    let h = vertical*0.495
-                    if (row+column).isMultiple(of:2) { finishDark.quad(a,b,b+h,a+h) }
-                    else { raceWhite.quad(a,b,b+h,a+h) }
-                }
-            }
-        }
         for n in 0..<Int(ceil(length/20)) {
             let f = frame(Double(n)*20)
             for side in [-1.0,1.0] {
@@ -491,7 +523,7 @@ struct SkiWorld {
             let f = frame(gate.distance)
             for side in [-1.0,1.0] {
                 let foot = f.lane(gate.offset+side*gate.half)
-                let flag = f.right*Float(side)*0.82
+                let flag = f.right*Float(side*SkiCourse.Gate.panel)
                 // Slalom : piquets seuls, sans fanion.
                 if course.event == .slalom {
                     if i.isMultiple(of: 2) { red.beam(foot,foot+vertical*1.85,0.032) }
@@ -522,62 +554,42 @@ struct SkiWorld {
 
             }
         }
-        // Position des lignes issue du plan du domaine. Les pylônes et les
-        // véhicules sont illustratifs, pas un inventaire des installations.
+        // Position et type des lignes issus du plan du domaine. Pylônes,
+        // véhicules et gares sont illustratifs, pas un inventaire technique.
         let origin = course.track[0]
         let scale = cos(origin.lat * .pi / 180)*111320
-        let minX = xs.min()!-500, maxX = xs.max()!+500
-        let minZ = zs.min()!-500, maxZ = zs.max()!+500
-        let up = MountainPoint(0,1,0)
-        for lift in lifts {
-            var last: MountainPoint?
-            for coordinate in lift.coordinates {
-                let x = Float((coordinate.longitude-origin.lon)*scale)
-                let z = Float((origin.lat-coordinate.latitude)*110540)
-                let end = MountainPoint(x,0,z)
-                defer { last = end }
-                guard let last, max(last.x,x) >= minX, min(last.x,x) <= maxX,
-                      max(last.z,z) >= minZ, min(last.z,z) <= maxZ else { continue }
-                let length = simd_distance(last,end)
-                guard length > 2 else { continue }
-                let cross = simd_normalize(simd_cross(end-last,up))
-                let spans = max(1,Int(ceil(length/85)))
-                var prev: MountainPoint?
-                for j in 0...spans {
-                    let foot = last+(end-last)*Float(j)/Float(spans)
-                    guard let alt = dem.height(Double(foot.x),Double(foot.z)) else { continue }
-                    let anchor = foot+up*Float(alt-base+15)
-                    let close = (axis(foot.x,foot.z)?.distance ?? 100) < 14
-                    if !close {
-                        liftSteel.beam(anchor-up*19, anchor,0.33)
-                        liftSteel.beam(anchor-cross*3,anchor+cross*3,0.27)
-                    }
-                    if let prev {
-                        for sign: Float in [-1,1] {
-                            let lateral = cross*sign*2.6
-                            liftSteel.beam(prev+lateral,anchor+lateral,0.067)
-                            if simd_distance(prev,anchor) > 20 {
-                                let joint = (prev+anchor)/2+lateral
-                                liftSteel.beam(joint,joint-up*2,0.08)
-                                cabins.beam(joint-up*1.6,joint-up*3.2,0.98)
-                                liftSteel.beam(joint-up*1.85,joint-up*2.65,1.01)
-                            }
-                        }
-                    }
-                    prev = anchor
-                }
-            }
+        let ground = Ground(height: { x,z in
+            dem.height(Double(x),Double(z)) == nil ? nil : surface(x,z,axis(x,z))
+        },axis: { x,z in
+            guard let near = axis(x,z) else { return nil }
+            let c = road[key(x,z)]!.min { simd_distance_squared(SIMD2(full[$0].center.x,full[$0].center.z),SIMD2(x,z)) <
+                simd_distance_squared(SIMD2(full[$1].center.x,full[$1].center.z),SIMD2(x,z)) }!
+            return (near.distance,full[c].center,full[c].right)
+        })
+        let lines = lifts.map { lift in
+            (name: lift.n,kind: LiftKind(lift.t),look: LiftLook(facts[lift.liftKey],kind: LiftKind(lift.t),length: Double(lift.mapLength)),path: lift.coordinates.map {
+                MountainPoint(Float(($0.longitude-origin.lon)*scale),0,Float((origin.lat-$0.latitude)*110540))
+            })
         }
+        let starts = install(lines,ground: ground,low: [xs.min()!-500,0,zs.min()!-500],high: [xs.max()!+500,0,zs.max()!+500])
+        let near = starts.filter { hypot($0.x-finish.center.x,$0.z-finish.center.z) < 260 }
+        // Les vrais bâtiments disent si l'arrivée est au village.
+        let houses = buildings.values.joined().filter { hypot($0.x-finish.center.x,$0.z-finish.center.z) < 260 }.count
+        place = houses >= 5 ? .front : FinishPlace(starts: near.count)
+        let tail = Array(full.suffix(12))
+        self.finish(place,line: finish,runout: full.count > ribbon.count ? [finish]+tail : [],
+                    approach: Array(frames.suffix(min(frames.count,10)).dropLast()),ground: ground,stations: starts,
+                    built: !real.isEmpty || dem.surveyed(Double(finish.center.x),Double(finish.center.z)))
     }
 
-    private mutating func chalet(_ ground: MountainPoint, _ size: MountainPoint, _ height: Float) {
+    mutating func chalet(_ ground: MountainPoint, _ size: MountainPoint, _ height: Float, detailed: Bool = false) {
         let up = MountainPoint(0,1,0)
         let x = MountainPoint(cos(size.z),0,sin(size.z)) * (size.x/2)
         let z = MountainPoint(-sin(size.z),0,cos(size.z)) * (size.y/2)
         let eave = ground+up*max(3,height)
         let peak = eave+up*min(4,size.y*0.25)
         let drop = up*(height+8)
-        if simd_length(ground) < 2800 {
+        if detailed || simd_length(ground) < 2800 {
             let chimney = peak+x*0.46+z*0.27
             timber.beam(chimney-up*2,chimney+up*0.75,0.39)
             roofs.beam(chimney+up*0.75,chimney+up*0.93,0.49)
@@ -592,7 +604,7 @@ struct SkiWorld {
             roofs.quad(eave+gable+overhang,peak+gable,peak-gable,eave-gable+overhang)
             eaves.quad(eave+gable+overhang,eave-gable+overhang,
                        eave-gable+overhang-up*0.36,eave+gable+overhang-up*0.36)
-            if simd_length(ground) < 2800 {
+            if detailed || simd_length(ground) < 2800 {
                 for j in -1...1 {
                     let center = eave+z*sign*1.012+x*(Float(j)*0.54)-up*1.65
                     let w = x*min(0.13,0.78/simd_length(x))

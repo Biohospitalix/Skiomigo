@@ -26,6 +26,8 @@ struct SkiScene: UIViewRepresentable {
         // Angle de pente vu par la caméra, en radians, avec un léger retard.
         var incline: Float = 0
         var lean: Float = 0
+        // Position latérale suivie par la caméra, avec un léger retard.
+        var side = 0.0
         // Rapprochement de la caméra pendant une chute.
         var near: Float = 0
         var rival = SkiRider(ghost: true)
@@ -66,6 +68,7 @@ struct SkiScene: UIViewRepresentable {
         root.addChildNode(forest)
         SkiMarking.install(world,on: root)
         root.addChildNode(world.liftSteel.node(.darkGray))
+        root.addChildNode(world.liftLight.node(UIColor(red: 0.66,green: 0.7,blue: 0.74,alpha: 1)))
         root.addChildNode(world.cabins.node(.systemRed))
         root.addChildNode(world.timber.node(UIColor(red: 0.39,green: 0.24,blue: 0.17,alpha: 1)))
         root.addChildNode(world.roofs.node(.white))
@@ -191,7 +194,7 @@ struct SkiScene: UIViewRepresentable {
         // Extension quand la neige se dérobe, flexion dans les creux.
         // En vol, ramener les genoux, puis tendre les jambes avant de toucher.
         let terrain = round.fall != nil ? 0.3 : round.airborne ? Float(round.rise > -2.5 ? 0.45 : -0.1) : Float(round.load-1/hypot(1,round.grade))*0.5
-        rig.pose.update(dt: dt,speed: Float(round.glide),steering: Float(round.target-round.lane),
+        rig.pose.update(dt: dt,speed: Float(round.glide),steering: Float(round.steer*0.56),
                         lateral: Float(round.lateralSpeed),bend: bend*1.35,terrain: terrain,
                         distance: Float(round.distance),tuck: Float(round.tuck))
         let heading = rig.heading + (facing-rig.heading)*(1-exp(-10*dt))
@@ -199,6 +202,8 @@ struct SkiScene: UIViewRepresentable {
         let spot = place(round.distance,lane: round.lane,lateral: round.lateralSpeed,speed: round.glide,facing: facing)
         let normal = spot.normal, right = spot.right
         view.isPlaying = round.playing
+        let pace = SkiClock.framesPerSecond
+        if view.preferredFramesPerSecond != pace { view.preferredFramesPerSecond = pace }
         SCNTransaction.begin()
         // Du portrait de départ à la poursuite, en un seul mouvement.
         let sweep = rig.showcase && !showcase
@@ -209,8 +214,20 @@ struct SkiScene: UIViewRepresentable {
         let visibility = world.sunlight(at:round.distance,evening:sky == .evening)
         rig.sun.light?.intensity = (rig.ridgeSun.light?.intensity ?? 0)*visibility
         let rider = rig.skier.root
-        rider.simdPosition = spot.position+MountainPoint(0,Float(round.lift),0)
+        // En poudreuse, les skis disparaissent sous la surface.
+        let sunk: Float = world.powder && !round.airborne ? 0.13 : 0
+        rider.simdPosition = spot.position+MountainPoint(0,Float(round.lift),0)-normal*sunk
         rider.simdOrientation = spot.orientation*simd_quatf(angle: Float(round.attitude),axis: [1,0,0])
+        if round.skid > 0.02 {
+            // Skis en travers de la trajectoire : le dérapage se voit.
+            rider.simdOrientation = rider.simdOrientation*simd_quatf(angle: -Float(copysign(round.skid*0.55,round.heading)),axis: [0,1,0])
+        }
+        if round.spin != 0 || round.flip != 0 {
+            // Tourner autour du bassin, pas autour des skis.
+            let waist = MountainPoint(0,0.72,0), from = rider.simdOrientation.act(waist)
+            rider.simdOrientation = rider.simdOrientation*simd_quatf(angle: -Float(round.spin),axis: [0,1,0])*simd_quatf(angle: Float(round.flip),axis: [1,0,0])
+            rider.simdPosition += from-rider.simdOrientation.act(waist)
+        }
         var tumble: SkiRider.Tumble?
         if let fall = round.fall {
             // Une roulade, une glissade sur le flanc, puis on se relève.
@@ -229,7 +246,7 @@ struct SkiScene: UIViewRepresentable {
         }
         if rig.flying != round.airborne { rig.flying = round.airborne; rig.skier.settle() }
         // À la réception, les deux skis soulèvent une gerbe.
-        rig.skier.apply(rig.pose,moving: round.playing && !round.airborne,brake: Float(max(round.brake,round.impact*1.3)),speed: Float(round.glide),travel: Float(round.distance),tumble: tumble)
+        rig.skier.apply(rig.pose,moving: round.playing && !round.airborne,brake: Float(max(round.brake,round.skid*1.2,round.impact*1.3)),speed: Float(round.glide),travel: Float(round.distance),tumble: tumble,deep: world.powder)
         if reset { rig.tracks.clear() }
         rig.tracks.shade(Float(visibility),evening: sky == .evening)
         if round.airborne { rig.tracks.lift() }
@@ -239,10 +256,10 @@ struct SkiScene: UIViewRepresentable {
             else { rig.tracks.lift() }
         }
         else if delta > 0 && !reset {
-            rig.tracks.add(center: rider.simdPosition+normal*(0.014-SkiPose.clearance),across: rider.simdOrientation.act([1,0,0]),
+            rig.tracks.add(center: rider.simdPosition+normal*(0.014+sunk-SkiPose.clearance),across: rider.simdOrientation.act([1,0,0]),
                            spread: round.avatar == .snowboard ? 0.1 : round.avatar == .monoski ? 0.13 :
                             0.154 + rig.pose.compression*0.056,
-                           edge: abs(rig.pose.turn)*0.09+Float(round.brake)*0.16)
+                           edge: abs(rig.pose.turn)*0.09+Float(max(round.brake,round.skid*1.5))*0.16+(world.powder ? 0.11 : 0))
         }
         // Le fantôme s'efface au contact pour ne jamais masquer la ligne.
         if let rival = ghost?.sample(at: round.elapsed), round.distance > 0 || round.playing {
@@ -273,16 +290,19 @@ struct SkiScene: UIViewRepresentable {
         rig.incline = reset ? incline : rig.incline+(incline-rig.incline)*(1-exp(-3.2*dt))
         rig.lean += (rig.pose.turn*0.045-rig.lean)*(1-exp(-5*dt))
         let viewPitch = 0.07 + max(-0.2,min(0.75,rig.incline))*0.62
-        rig.camera.camera?.fieldOfView = Self.lens + max(0,round.glide-10)*0.25
+        rig.camera.camera?.fieldOfView = Self.lens + min(9,max(0,round.glide-8)*0.5)
         let flat = simd_normalize(MountainPoint(rig.heading.x,0,rig.heading.z))
         // Passer devant la porte enfourchée pour que son fanion ne cache pas la chute.
         rig.near = reset ? 0 : rig.near+((tumble.map { $0.progress < 0.8 } == true ? 1 : 0)-rig.near)*(1-exp(-3.5*dt))
         let back = 8.1-3.7*rig.near
-        var eye = f.lane(round.lane*0.88)-rig.heading*back+MountainPoint(0,2.25,0)
-        eye.y = max(eye.y,world.frame(round.distance-Double(back)).lane(round.lane*0.88).y+1.3)
+        // Laisser le skieur se décaler à l'écran avant de le rejoindre : le
+        // virage se voit dès la première image.
+        rig.side = reset ? round.lane : rig.side+(round.lane-rig.side)*Double(1-exp(-4.5*dt))
+        var eye = f.lane(rig.side*0.88)-rig.heading*back+MountainPoint(0,2.25,0)
+        eye.y = max(eye.y,world.frame(round.distance-Double(back)).lane(rig.side*0.88).y+1.3)
         // Suivre une partie du vol : le skieur monte dans l’image et son ombre reste au sol.
         eye.y += Float(round.lift)*0.5
-        var focus = eye+flat*10-MountainPoint(0,10*tan(viewPitch+0.16*rig.near),0)-right*Float(round.lane*1.1)
+        var focus = eye+flat*10-MountainPoint(0,10*tan(viewPitch+0.16*rig.near),0)-right*Float(rig.side*1.1)
         var up = simd_normalize(MountainPoint(0,1,0)+right*rig.lean)
         if showcase {
             // Plan rapproché, skieur dans la moitié haute au-dessus des réglages.

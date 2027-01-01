@@ -8,10 +8,10 @@ enum SkiStyle: String, CaseIterable, Codable {
     /// Accroche, vivacité du changement de carre, traînée, impulsion de saut, vitesse mini.
     var handling: (grip: Double, response: Double, drag: Double, pop: Double, push: Double) {
         switch self {
-        case .alpine: (1,1,1,1.5,5)
-        case .telemark: (0.95,0.86,1.03,1.2,5.5)
-        case .monoski: (1.05,0.82,0.98,1.3,4.2)
-        case .snowboard: (1.08,0.88,1.05,2.1,4)
+        case .alpine: (1,1,1,1.5,7)
+        case .telemark: (0.95,0.86,1.03,1.2,7.5)
+        case .monoski: (1.05,0.82,0.98,1.3,6.3)
+        case .snowboard: (1.08,0.88,1.05,2.1,6.2)
         }
     }
     var singleDeck: Bool { self == .monoski || self == .snowboard }
@@ -47,7 +47,7 @@ struct SkiPose {
     mutating func update(dt: Float, speed: Float, steering: Float, lateral: Float,
                          bend: Float, terrain: Float, distance: Float, tuck crouch: Float = 0) {
         guard dt > 0 else { return }
-        let response = 1 - exp(-10 * dt)
+        let response = 1 - exp(-15 * dt)
         // Les skis peuvent encore traverser à gauche alors que le corps se
         // déplace déjà à droite. L'appui dépend de la courbure du virage.
         let change = (lateral-previousLateral)/dt
@@ -69,7 +69,7 @@ struct SkiPose {
         }
 
         let old = turn
-        turn += (desired-turn)*(1-exp(-4.6*dt))
+        turn += (desired-turn)*(1-exp(-8*dt))
         slip += (max(-0.17,min(0.17,(turn-old)/dt*0.075))-slip)*(1-exp(-9*dt))
         // Le changement de pied se fait pendant la transition, sans pause.
         lead += (tanh(turn*3.2)-lead)*(1-exp(-7*dt))

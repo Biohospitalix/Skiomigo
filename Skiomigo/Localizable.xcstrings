@@ -253,6 +253,34 @@
         }
       }
     },
+    "1 pouce": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Daumen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 thumb"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 pollice"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 duim"
+          }
+        }
+      }
+    },
     "30 à 60 secondes · Jusqu’à 16 moments répartis sur la journée": {
       "localizations": {
         "de": {
@@ -305,6 +333,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beperkte toegang: alleen de in Instellingen toegestane foto's worden getoond."
+          }
+        }
+      }
+    },
+    "Accélérer : ne freinez pas et tournez doucement, le skieur file en schuss.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschleunigen: nicht bremsen und sanft lenken, der Fahrer geht in die Hocke."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed up: don’t brake and turn gently, the skier tucks."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accelerare: non frenare e curva dolcemente, lo sciatore va a uovo."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versnellen: niet remmen en rustig sturen, de skiër gaat in schuss."
+          }
+        }
+      }
+    },
+    "Accélérer : tenez +, le skieur passe en schuss complet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschleunigen: + halten für die volle Hocke."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed up: hold + for a full tuck."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accelerare: tieni + per la posizione a uovo completa."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versnellen: houd + vast voor volledige schuss."
           }
         }
       }
@@ -501,6 +585,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toevoegen aan Gezondheid"
+          }
+        }
+      }
+    },
+    "Aller plus vite": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schneller fahren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go faster"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andare più veloci"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sneller gaan"
           }
         }
       }
@@ -949,6 +1061,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ankerlift"
+          }
+        }
+      }
+    },
+    "Arcade": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arcade"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arcade"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arcade"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arcade"
+          }
+        }
+      }
+    },
+    "Arrivez en schuss et faites le geste de frein sur la bosse ou le tremplin. Jouez à l’arrêt.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Hocke anfahren und auf Welle oder Schanze die Bremsgeste machen. Nur im Stand spielen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrive tucked and make the brake move on the bump or ramp. Play only when stationary."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arriva a uovo e fai il gesto del freno sul dosso o sul trampolino. Gioca solo da fermo."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kom aan in schuss en maak de rembeweging op de bult of schans. Speel alleen als je stilstaat."
+          }
+        }
+      }
+    },
+    "Arrivez en schuss. Sur un tremplin ou juste avant une bosse, faites le geste de frein : c’est l’appel, il ne ralentit pas.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Hocke anfahren. Auf einer Schanze oder kurz vor einer Welle die Bremsgeste machen: das ist der Absprung und bremst nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrive tucked. On a ramp or just before a bump, make the brake move: it’s the take-off push and doesn’t slow you."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arriva a uovo. Su un trampolino o poco prima di un dosso fai il gesto del freno: è lo stacco, non rallenta."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kom aan in schuss. Maak op een schans of vlak voor een bult de rembeweging: dat is de afzet, je remt niet af."
           }
         }
       }
@@ -1625,6 +1821,62 @@
         }
       }
     },
+    "Balayez ou touchez un côté.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu einer Seite wischen oder tippen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe or tap one side."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorri o tocca un lato."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veeg of tik op een kant."
+          }
+        }
+      }
+    },
+    "Balayez à gauche, puis à droite.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wische nach links, dann nach rechts."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe left, then right."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorri a sinistra, poi a destra."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veeg naar links, dan naar rechts."
+          }
+        }
+      }
+    },
     "Bleue": {
       "localizations": {
         "de": {
@@ -1649,6 +1901,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Blauw"
+          }
+        }
+      }
+    },
+    "Bravo, à vous de jouer !": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gut gemacht, jetzt bist du dran!"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Well done, over to you!"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bravo, ora tocca a te!"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goed gedaan, nu jij!"
           }
         }
       }
@@ -1793,6 +2073,34 @@
         }
       }
     },
+    "Cette piste ne peut pas être jouée.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Piste ist im Spiel nicht verfügbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This run is unavailable in the game."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa pista non è disponibile nel gioco."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze piste is niet beschikbaar in het spel."
+          }
+        }
+      }
+    },
     "Cette saison": {
       "localizations": {
         "de": {
@@ -1817,6 +2125,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dit seizoen"
+          }
+        }
+      }
+    },
+    "Changer de ligne": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linie wechseln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change line"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiare linea"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Van lijn wisselen"
+          }
+        }
+      }
+    },
+    "Changer de station": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skigebiet wechseln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change resort"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia località"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ander skigebied"
           }
         }
       }
@@ -2013,6 +2377,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gevallen!"
+          }
+        }
+      }
+    },
+    "Commandes et gestes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steuerung und Gesten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controls and moves"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comandi e gesti"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besturing en bewegingen"
           }
         }
       }
@@ -2241,6 +2633,34 @@
         }
       }
     },
+    "Course ou ski libre": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rennen oder freies Fahren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Race or free ski"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gara o sci libero"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Race of vrij skiën"
+          }
+        }
+      }
+    },
     "Couvert": {
       "localizations": {
         "de": {
@@ -2349,6 +2769,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maak een herinneringskaart"
+          }
+        }
+      }
+    },
+    "Dans la porte !": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ins Tor!"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Into the gate!"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nella porta!"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In de poort!"
           }
         }
       }
@@ -2689,6 +3137,90 @@
         }
       }
     },
+    "Deux flèches": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwei Pfeile"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two arrows"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due frecce"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twee pijlen"
+          }
+        }
+      }
+    },
+    "Directe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direkt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diretta"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct"
+          }
+        }
+      }
+    },
+    "Direction": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lenkung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steering"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sterzo"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besturing"
+          }
+        }
+      }
+    },
     "Distance sur la carte": {
       "localizations": {
         "de": {
@@ -2881,6 +3413,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Technische gegevens niet beschikbaar."
+          }
+        }
+      }
+    },
+    "Douce": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sanft"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gentle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolce"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rustig"
           }
         }
       }
@@ -3333,6 +3893,34 @@
         }
       }
     },
+    "En l’air, appuyez tôt : gauche ou droite pour un 360, geste de frein pour un salto.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Luft früh drücken: links oder rechts für einen 360, Bremsgeste für einen Salto."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the air, press early: left or right for a 360, brake move for a flip."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In aria premi presto: sinistra o destra per un 360, gesto del freno per un salto."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Druk vroeg in de lucht: links of rechts voor een 360, rembeweging voor een salto."
+          }
+        }
+      }
+    },
     "En pause": {
       "localizations": {
         "de": {
@@ -3357,34 +3945,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gepauzeerd"
-          }
-        }
-      }
-    },
-    "Enfourché !": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eingefädelt!"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Straddled!"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inforcata!"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ingehaakt!"
           }
         }
       }
@@ -3585,6 +4145,62 @@
         }
       }
     },
+    "Entraînement": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allenamento"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training"
+          }
+        }
+      }
+    },
+    "Entraînement : vitesse limitée, piquets sans chute, hors Top 10.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training: begrenztes Tempo, keine Stürze an Stangen, nicht in den Top 10."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training: limited speed, no falls on poles, not in the Top 10."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allenamento: velocità limitata, nessuna caduta sui paletti, fuori dalla Top 10."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training: beperkte snelheid, geen val bij paaltjes, niet in de Top 10."
+          }
+        }
+      }
+    },
     "Envoi en attente": {
       "localizations": {
         "de": {
@@ -3609,6 +4225,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Overdracht in afwachting"
+          }
+        }
+      }
+    },
+    "Essayer dans le tutoriel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Tutorial ausprobieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try it in the tutorial"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova nel tutorial"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proberen in de uitleg"
           }
         }
       }
@@ -3725,6 +4369,34 @@
         }
       }
     },
+    "Explorez les stations et les remontées, puis rejouez les pistes en 3D.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entdecke Skigebiete und Lifte und fahre die Pisten in 3D."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explore resorts and lifts, then ski the runs in 3D."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esplora le stazioni e gli impianti, poi scia sulle piste in 3D."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontdek skigebieden en liften en ski daarna de pistes in 3D."
+          }
+        }
+      }
+    },
     "Fermer": {
       "localizations": {
         "de": {
@@ -3777,6 +4449,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pagina van de fabrikant"
+          }
+        }
+      }
+    },
+    "Figure": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trick"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trick"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Figura"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Truc"
           }
         }
       }
@@ -3893,6 +4593,34 @@
         }
       }
     },
+    "Freiner": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bremsen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brake"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frenare"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remmen"
+          }
+        }
+      }
+    },
     "Funiculaire": {
       "localizations": {
         "de": {
@@ -3973,6 +4701,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gps geweigerd"
+          }
+        }
+      }
+    },
+    "Gardez + appuyé et tournez doucement : le skieur reste groupé et file.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte + gedrückt und lenke sanft: Der Skifahrer bleibt in der Hocke und wird schnell."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep + pressed and turn gently: the skier stays tucked and flies along."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni premuto + e curva dolcemente: lo sciatore resta a uovo e fila."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Houd + ingedrukt en stuur rustig: de skiër blijft in schuss en schiet vooruit."
           }
         }
       }
@@ -4117,6 +4873,62 @@
         }
       }
     },
+    "Glissez le pouce d’un côté et tenez. La courbe se serre et la vitesse reste.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daumen zur Seite schieben und halten. Der Schwung wird enger, das Tempo bleibt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide your thumb to one side and hold. The turn tightens and you keep your speed."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorri il pollice di lato e tieni. La curva si stringe e la velocità resta."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schuif je duim opzij en houd vast. De bocht wordt krapper en je houdt je snelheid."
+          }
+        }
+      }
+    },
+    "Glissez le pouce à gauche, puis à droite. La vitesse reste.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schiebe den Daumen nach links, dann nach rechts. Das Tempo bleibt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide your thumb left, then right. You keep your speed."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorri il pollice a sinistra, poi a destra. La velocità resta."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schuif je duim naar links, dan naar rechts. Je houdt je snelheid."
+          }
+        }
+      }
+    },
     "Glissez pour passer entre les fanions. Jouez uniquement en sécurité, loin de l’embarquement et du débarquement.": {
       "localizations": {
         "de": {
@@ -4141,62 +4953,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Veeg om tussen de vlaggen te skiën. Speel alleen als het veilig is, niet bij het in- of uitstappen."
-          }
-        }
-      }
-    },
-    "Glissez pour tourner. Inclinez l’appareil vers l’avant pour accélérer, vers vous pour freiner.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zum Lenken wischen. Gerät nach vorn neigen zum Beschleunigen, zu dir zum Bremsen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drag to turn. Tilt the device forward to speed up, toward you to brake."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scorri per girare. Inclina il dispositivo in avanti per accelerare, verso di te per frenare."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Veeg om te sturen. Kantel het apparaat naar voren om te versnellen, naar je toe om te remmen."
-          }
-        }
-      }
-    },
-    "Glissez pour tourner. Vers le bas pour freiner, vers le haut pour aller plus vite.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zum Lenken wischen. Nach unten bremsen, nach oben schneller fahren."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drag to turn. Pull down to brake, push up to go faster."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scorri per girare. In basso per frenare, in alto per andare più veloce."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Veeg om te sturen. Omlaag om te remmen, omhoog om sneller te gaan."
           }
         }
       }
@@ -4281,34 +5037,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Grijs is onontdekt, gestippeld is gedeeltelijk en vol is minstens 80% afgelegd. GPS-schatting per naam, zonder naamloze stukken."
-          }
-        }
-      }
-    },
-    "Groupez-vous sur le tremplin, puis relâchez avant la lèvre. Jouez à l’arrêt.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf der Schanze in die Hocke, vor der Kante loslassen. Nur im Stand spielen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Push up to tuck on the ramp, then let go before the lip. Play only when stationary."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Raccogliti sulla rampa, poi rilascia prima del bordo. Gioca solo da fermo."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Duik in elkaar op de schans en laat los vlak voor de rand. Speel alleen als je stilstaat."
           }
         }
       }
@@ -4453,30 +5181,30 @@
         }
       }
     },
-    "Incliner pour accélérer et freiner": {
+    "Inclinaison": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neigen zum Beschleunigen und Bremsen"
+            "value": "Neigung"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tilt to speed up and brake"
+            "value": "Tilt"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inclina per accelerare e frenare"
+            "value": "Inclinazione"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kantelen om te versnellen en te remmen"
+            "value": "Kantelen"
           }
         }
       }
@@ -4565,6 +5293,34 @@
         }
       }
     },
+    "Jouer en 3D": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 3D spielen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play in 3D"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gioca in 3D"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speel in 3D"
+          }
+        }
+      }
+    },
     "Journal": {
       "localizations": {
         "de": {
@@ -4589,6 +5345,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Logboek"
+          }
+        }
+      }
+    },
+    "Joystick": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joystick"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joystick"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joystick"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joystick"
           }
         }
       }
@@ -5657,6 +6441,34 @@
         }
       }
     },
+    "Normale": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normale"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normaal"
+          }
+        }
+      }
+    },
     "Nouveau record": {
       "localizations": {
         "de": {
@@ -6021,6 +6833,90 @@
         }
       }
     },
+    "Pas de piste assez longue et pentue pour une course ici.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier ist keine Piste lang und steil genug für ein Rennen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No run here is long and steep enough for a race."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui nessuna pista è abbastanza lunga e ripida per una gara."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier is geen piste lang en steil genoeg voor een race."
+          }
+        }
+      }
+    },
+    "Passer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überspringen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overslaan"
+          }
+        }
+      }
+    },
+    "Passez entre les fanions. En toucher un fait tomber, passer à côté coûte 3 s.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwischen den Flaggen durchfahren. Berühren heißt Sturz, daneben kostet 3 s."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go between the flags. Touching one makes you fall, going around costs 3 s."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passa tra le bandierine. Toccarne una fa cadere, passare fuori costa 3 s."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga tussen de vlaggen door. Aanraken is vallen, ernaast kost 3 s."
+          }
+        }
+      }
+    },
     "Pause": {
       "localizations": {
         "de": {
@@ -6073,6 +6969,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "Automatisch pauzeren"
+          }
+        }
+      }
+    },
+    "Pays": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Land"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Country"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paese"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Land"
+          }
+        }
+      }
+    },
+    "Penchez le téléphone et tenez. La courbe se serre et la vitesse reste.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon neigen und halten. Der Schwung wird enger, das Tempo bleibt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilt the phone and hold. The turn tightens and you keep your speed."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclina il telefono e tieni. La curva si stringe e la velocità resta."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kantel de telefoon en houd vast. De bocht wordt krapper en je houdt je snelheid."
+          }
+        }
+      }
+    },
+    "Penchez le téléphone et touchez l’écran : les skis partent en travers.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neige das Telefon und berühre den Bildschirm: Die Ski stellen sich quer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilt the phone and touch the screen: the skis swing sideways."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclina il telefono e tocca lo schermo: gli sci si mettono di traverso."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kantel de telefoon en raak het scherm aan: de ski’s gaan dwars."
+          }
+        }
+      }
+    },
+    "Penchez le téléphone pour tourner. Votre tenue au départ sert de repère.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon neigen zum Lenken. Die Haltung beim Start ist der Bezugspunkt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilt the phone to turn. How you hold it at the start is the reference."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclina il telefono per curvare. La posizione alla partenza fa da riferimento."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kantel de telefoon om te sturen. Je houding bij de start is het uitgangspunt."
+          }
+        }
+      }
+    },
+    "Penchez le téléphone à gauche, puis à droite. La vitesse reste.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neige das Telefon nach links, dann nach rechts. Das Tempo bleibt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilt the phone left, then right. You keep your speed."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclina il telefono a sinistra, poi a destra. La velocità resta."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kantel de telefoon naar links, dan naar rechts. Je houdt je snelheid."
           }
         }
       }
@@ -6189,6 +7225,34 @@
         }
       }
     },
+    "Piquet touché !": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stange berührt!"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pole hit!"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palo toccato!"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paal geraakt!"
+          }
+        }
+      }
+    },
     "Piste sans nom": {
       "localizations": {
         "de": {
@@ -6245,6 +7309,34 @@
         }
       }
     },
+    "Pistes et remontées": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pisten und Lifte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs and lifts"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piste e impianti"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pistes en liften"
+          }
+        }
+      }
+    },
     "Places par véhicule": {
       "localizations": {
         "de": {
@@ -6269,6 +7361,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plaatsen per voertuig"
+          }
+        }
+      }
+    },
+    "Plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mappa"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaart"
+          }
+        }
+      }
+    },
+    "Plans": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maps"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mappe"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaarten"
           }
         }
       }
@@ -6357,30 +7505,30 @@
         }
       }
     },
-    "Porte manquée : 3 s. Piquet enfourché : chute ! Jouez à l’arrêt.": {
+    "Porte manquée : 3 s. Piquet ou fanion touché : chute ! Jouez à l’arrêt.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tor verpasst: 3 s. Wer einfädelt, stürzt! Nur im Stand spielen."
+            "value": "Tor verpasst: 3 s. Stange oder Flagge berührt: Sturz! Nur im Stand spielen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Missed gate: 3 s. Straddle a pole and you crash! Play only when stationary."
+            "value": "Missed gate: 3 s. Hit a pole or flag: you fall! Play while stopped."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porta saltata: 3 s. Se inforchi un palo, cadi! Gioca solo da fermo."
+            "value": "Porta mancata: 3 s. Palo o bandierina toccati: caduta! Gioca da fermo."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poort gemist: 3 s. Paaltje tussen je ski’s? Dan val je! Speel alleen als je stilstaat."
+            "value": "Gemiste poort: 3 s. Paal of vlag geraakt: val! Speel als je stilstaat."
           }
         }
       }
@@ -6409,6 +7557,118 @@
           "stringUnit": {
             "state": "translated",
             "value": "Poortjes"
+          }
+        }
+      }
+    },
+    "Posez les deux pouces en même temps.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege beide Daumen gleichzeitig auf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press with both thumbs at once."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appoggia i due pollici insieme."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet beide duimen tegelijk neer."
+          }
+        }
+      }
+    },
+    "Posez un pouce n’importe où et glissez pour orienter les skis.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daumen beliebig auflegen und schieben, um die Ski zu lenken."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest a thumb anywhere and slide to aim the skis."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appoggia un pollice ovunque e scorri per orientare gli sci."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leg een duim ergens neer en schuif om de ski’s te richten."
+          }
+        }
+      }
+    },
+    "Pouce gauche pour orienter les skis, pouce droit sur − et +.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linker Daumen lenkt die Ski, rechter Daumen auf − und +."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left thumb aims the skis, right thumb on − and +."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pollice sinistro per orientare gli sci, destro su − e +."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linkerduim richt de ski’s, rechterduim op − en +."
+          }
+        }
+      }
+    },
+    "Poudreuse": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiefschnee"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Powder"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neve fresca"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poedersneeuw"
           }
         }
       }
@@ -6465,6 +7725,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eenmalige, vrijwillige fooi. Alle functies zijn al inbegrepen."
+          }
+        }
+      }
+    },
+    "Prenez un tremplin. Dès que vous volez, appuyez à gauche ou à droite : 360 !": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimm eine Schanze. Sobald du fliegst, drücke links oder rechts: 360!"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a jump. As soon as you’re in the air, press left or right: 360!"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendi un salto. Appena sei in aria, premi a sinistra o a destra: 360!"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neem een schans. Druk zodra je vliegt links of rechts: 360!"
           }
         }
       }
@@ -6665,6 +7953,34 @@
         }
       }
     },
+    "Recentrer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zentrieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recenter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricentra"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centreren"
+          }
+        }
+      }
+    },
     "Recherche GPS…": {
       "localizations": {
         "de": {
@@ -6717,6 +8033,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zoeken op RM.net via Google"
+          }
+        }
+      }
+    },
+    "Rechercher une piste": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piste suchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search runs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca una pista"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoek een piste"
           }
         }
       }
@@ -7421,6 +8765,34 @@
         }
       }
     },
+    "Réglages du jeu": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spieleinstellungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game settings"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni di gioco"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spelinstellingen"
+          }
+        }
+      }
+    },
     "Répertoriées": {
       "localizations": {
         "de": {
@@ -7645,6 +9017,34 @@
         }
       }
     },
+    "Sauter plus loin": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter springen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump further"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltare più lontano"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verder springen"
+          }
+        }
+      }
+    },
     "Sauts": {
       "localizations": {
         "de": {
@@ -7669,6 +9069,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sprongen"
+          }
+        }
+      }
+    },
+    "Sensibilité des virages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lenkempfindlichkeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steering sensitivity"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensibilità di sterzata"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuurgevoeligheid"
           }
         }
       }
@@ -8149,6 +9577,62 @@
         }
       }
     },
+    "Suivi": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracking"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traccia"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volgen"
+          }
+        }
+      }
+    },
+    "Suivi GPS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS-Tracking"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS tracking"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracciamento GPS"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS-tracking"
+          }
+        }
+      }
+    },
     "Suivre le skieur": {
       "localizations": {
         "de": {
@@ -8345,6 +9829,34 @@
         }
       }
     },
+    "Sélection": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfehlungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top picks"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In evidenza"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aanraders"
+          }
+        }
+      }
+    },
     "TABLEAU INDISPONIBLE": {
       "localizations": {
         "de": {
@@ -8509,6 +10021,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tijd zonder beweging voordat de opname pauzeert of stopt. Geldt ook voor de watch."
+          }
+        }
+      }
+    },
+    "Tenez la flèche gauche, puis la droite. La vitesse reste.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte den linken Pfeil, dann den rechten. Das Tempo bleibt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the left arrow, then the right. You keep your speed."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni la freccia sinistra, poi la destra. La velocità resta."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Houd de linkerpijl vast, dan de rechter. Je houdt je snelheid."
+          }
+        }
+      }
+    },
+    "Tenez une flèche, puis posez l’autre pouce : les skis partent en travers.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte einen Pfeil, dann den anderen Daumen dazu: Die Ski stellen sich quer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold an arrow, then add the other thumb: the skis swing sideways."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni una freccia, poi appoggia l’altro pollice: gli sci si mettono di traverso."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Houd een pijl vast en zet je andere duim erbij: de ski’s gaan dwars."
+          }
+        }
+      }
+    },
+    "Tenez une flèche. La courbe se serre et la vitesse reste.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pfeil halten. Der Schwung wird enger, das Tempo bleibt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold an arrow. The turn tightens and you keep your speed."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni una freccia. La curva si stringe e la velocità resta."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Houd een pijl vast. De bocht wordt krapper en je houdt je snelheid."
           }
         }
       }
@@ -8709,6 +10305,146 @@
         }
       }
     },
+    "Tournez doucement, sans insister : le skieur reste groupé et file.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lenke sanft und kurz: Der Skifahrer bleibt in der Hocke und wird schnell."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn gently, with short presses: the skier stays tucked and flies along."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curva dolcemente, senza insistere: lo sciatore resta a uovo e fila."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuur rustig en kort: de skiër blijft in schuss en schiet vooruit."
+          }
+        }
+      }
+    },
+    "Tournez et appuyez sur − : les skis partent en travers.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lenke und drücke −: Die Ski stellen sich quer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn and press −: the skis swing sideways."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curva e premi −: gli sci si mettono di traverso."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuur en druk op −: de ski’s gaan dwars."
+          }
+        }
+      }
+    },
+    "Tournez et glissez vers le bas : les skis partent en travers.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lenke und ziehe nach unten: Die Ski stellen sich quer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn and drag down: the skis swing sideways."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curva e scorri verso il basso: gli sci si mettono di traverso."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuur en schuif omlaag: de ski’s gaan dwars."
+          }
+        }
+      }
+    },
+    "Tous les gestes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Gesten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All moves"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti i gesti"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle bewegingen"
+          }
+        }
+      }
+    },
+    "Tous les pays": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Länder"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All countries"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti i paesi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle landen"
+          }
+        }
+      }
+    },
     "Tout": {
       "localizations": {
         "de": {
@@ -8733,6 +10469,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alles"
+          }
+        }
+      }
+    },
+    "Tout droit, appuyez sur −.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geradeaus: drücke −."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Going straight, press −."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In linea retta, premi −."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechtdoor: druk op −."
+          }
+        }
+      }
+    },
+    "Tout droit, glissez vers le bas.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geradeaus: ziehe nach unten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Going straight, drag down."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In linea retta, scorri verso il basso."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechtdoor: schuif omlaag."
+          }
+        }
+      }
+    },
+    "Tout droit, touchez l’écran.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geradeaus: berühre den Bildschirm."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Going straight, touch the screen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In linea retta, tocca lo schermo."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechtdoor: raak het scherm aan."
           }
         }
       }
@@ -8905,6 +10725,62 @@
         }
       }
     },
+    "Trois lignes, le skieur y va tout seul. Hors Top 10.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drei Linien, der Skifahrer fährt selbst hin. Nicht in den Top 10."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three lanes, the skier gets there alone. Not in the Top 10."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tre linee, lo sciatore ci va da solo. Fuori dalla Top 10."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drie lijnen, de skiër gaat er zelf heen. Niet in de Top 10."
+          }
+        }
+      }
+    },
+    "Tronçon": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abschnitt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Section"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tratto"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gedeelte"
+          }
+        }
+      }
+    },
     "Tronçon %lld": {
       "localizations": {
         "de": {
@@ -8929,6 +10805,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Traject %lld"
+          }
+        }
+      }
+    },
+    "Tutoriel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutorial"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutorial"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutorial"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitleg"
           }
         }
       }
@@ -9185,6 +11089,34 @@
         }
       }
     },
+    "Un pouce de chaque côté de l’écran. Le plus simple pour commencer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Daumen auf jeder Seite. Am einfachsten für den Anfang."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One thumb on each side of the screen. The easiest way to start."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un pollice per lato dello schermo. Il più semplice per iniziare."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eén duim aan elke kant van het scherm. Het makkelijkst om te beginnen."
+          }
+        }
+      }
+    },
     "VOTRE PSEUDO": {
       "localizations": {
         "de": {
@@ -9377,6 +11309,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "Video om te delen"
+          }
+        }
+      }
+    },
+    "Virage carvé": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gecarvter Schwung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carved turn"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curva in conduzione"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gecarvede bocht"
+          }
+        }
+      }
+    },
+    "Virage dérapé": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gedrifteter Schwung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skidded turn"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curva in derapata"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slippende bocht"
+          }
+        }
+      }
+    },
+    "Virage en schuss": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwung in der Hocke"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tucked turn"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curva a uovo"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bocht in schuss"
           }
         }
       }
@@ -9605,6 +11621,34 @@
         }
       }
     },
+    "Voir la fiche": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View details"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dettagli"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        }
+      }
+    },
     "Voir les contributeurs": {
       "localizations": {
         "de": {
@@ -9825,6 +11869,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "max. %@"
+          }
+        }
+      }
+    },
+    "max %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "max. %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "max %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "max %lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "max %lld"
+          }
+        }
+      }
+    },
+    "À proximité": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Nähe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nearby"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui vicino"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In de buurt"
           }
         }
       }

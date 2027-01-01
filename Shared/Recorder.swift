@@ -45,6 +45,10 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         manager.delegate = self
     }
 
+    var locationAuthorized: Bool {
+        manager.authorizationStatus == .authorizedAlways || manager.authorizationStatus == .authorizedWhenInUse
+    }
+
     func requestAuthorization() {
         manager.requestWhenInUseAuthorization()
     }

@@ -175,6 +175,18 @@ final class PisteStore {
         resorts.min { $0.distance(to: coordinate) < $1.distance(to: coordinate) }
     }
 
+    // Une grande emprise peut inclure des vallées entières entre les pistes.
+    func station(near point: CLLocationCoordinate2D, preferred: String) -> Resort? {
+        let lat = point.latitude, lon = point.longitude
+        let areas = resorts.filter { $0.contains(lat:lat, lon:lon, margin:0.025) }
+            .sorted { ($0.id == preferred ? -1 : $0.runCount) < ($1.id == preferred ? -1 : $1.runCount) }
+        return areas.first { area in
+            let plan = map(for:area)
+            return plan.runs.contains { $0.distance(lat:lat, lon:lon) < 900 } ||
+                plan.lifts.contains { $0.distance(lat:lat, lon:lon) < 900 }
+        }
+    }
+
     /// Le plus grand domaine qui couvre la position.
     func resort(at coordinate: CLLocationCoordinate2D) -> Resort? {
         resorts.filter { $0.contains(lat: coordinate.latitude, lon: coordinate.longitude) }

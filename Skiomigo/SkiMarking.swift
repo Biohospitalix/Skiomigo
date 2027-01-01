@@ -63,14 +63,16 @@ enum SkiMarking {
 
     static func install(_ world: SkiWorld, on root: SCNNode) {
         let piste = world.groomed.node(.white)
-        if let texture = piste.geometry?.firstMaterial?.diffuse {
+        if world.powder {
+            piste.geometry?.firstMaterial?.diffuse.contents = UIColor(red: 0.93,green: 0.965,blue: 1,alpha: 1)
+        } else if let texture = piste.geometry?.firstMaterial?.diffuse {
             texture.contents = corduroy
             texture.wrapS = .repeat
             texture.wrapT = .repeat
             texture.mipFilter = .linear
             texture.maxAnisotropy = 4
         }
-        piste.geometry?.firstMaterial?.shaderModifiers = [.surface: SkiSky.groomShader]
+        piste.geometry?.firstMaterial?.shaderModifiers = [.surface: world.powder ? SkiSky.powderShader : SkiSky.groomShader]
         root.addChildNode(piste)
         let dye = world.dye.node(UIColor(red: 0.0,green: 0.3,blue: 1,alpha: 0.62))
         dye.castsShadow = false
