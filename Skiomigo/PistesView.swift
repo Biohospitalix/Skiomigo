@@ -7,6 +7,9 @@ struct PistesView: View {
     @AppStorage("resort") private var resortID = ""
     @AppStorage("defaultResort") private var defaultID = ""
     @Environment(\.scenePhase) private var scenePhase
+    @State private var games = false
+    @State private var exploration: Resort?
+    @State private var liftSelection: LiftSelection?
     @State private var webcams: Resort?
     /// Colonne montrée sur écran étroit : la carte d'abord.
     @State private var column = NavigationSplitViewColumn.detail
@@ -56,14 +59,32 @@ struct PistesView: View {
                              focus: browsing ? nil : here, recenter: recenter,
                              threeD: threeD, snow: snow, highlight: hideRun ? nil : tapped ?? currentPiste) { coordinate in
                     guard let resort else { return }
-                    let candidates = pistes.map(for: resort).runs.map { ($0, $0.distance(lat: coordinate.latitude, lon: coordinate.longitude)) }
+                    let plan = pistes.map(for: resort)
+                    let candidates = plan.runs.map { ($0, $0.distance(lat: coordinate.latitude, lon: coordinate.longitude)) }
                         .filter { $0.1 <= 60 }.sorted { $0.1 < $1.1 }
+                    if let index = plan.closestLift(to: coordinate, closerThan: candidates.first?.1 ?? 60) {
+                        liftSelection = LiftSelection(resort: resort, index: index)
+                        return
+                    }
                     var names = Set<String>()
                     nearby = candidates.map { $0.0 }.filter { !$0.n.isEmpty && names.insert($0.n).inserted }
                     tapped = nearby.first ?? candidates.first?.0
                     hideRun = false
                 }
                 .ignoresSafeArea(edges: .bottom)
+                .overlay(alignment: .topLeading) {
+                    if let resort {
+                        HStack {
+                            Button { exploration = resort } label: {
+                                Label("Exploration", systemImage: "flag.checkered")
+                            }
+                            Button { games = true } label: {
+                                Label("Jouer", systemImage: "gamecontroller.fill")
+                            }
+                        }.font(.subheadline.bold()).padding(12)
+                            .background(.regularMaterial, in: .capsule).padding()
+                    }
+                }
                 .overlay(alignment: .bottomLeading) { MapStyleButtons(threeD: $threeD, snow: $snow).padding(.bottom, 56) }
 
                 if !hideRun, let tapped = tapped ?? currentPiste {
@@ -96,12 +117,24 @@ struct PistesView: View {
                     recenter += 1
                 }
                 if let resort {
+                    if resort.liftCount > 0 {
+                        Button("Remontées mécaniques", systemImage: "cablecar") {
+                            liftSelection = LiftSelection(resort: resort, index: nil)
+                        }
+                    }
                     Button("Webcams", systemImage: "web.camera") { webcams = resort }
                     Button(defaultID == resort.id ? String(localized: "Station par défaut") : String(localized: "Définir comme station par défaut"),
                            systemImage: defaultID == resort.id ? "star.fill" : "star") {
                         defaultID = defaultID == resort.id ? "" : resort.id
                     }
                 }
+            }
+            .sheet(isPresented: $games) { CoursePicker(initial: resort, tapped: tapped) }
+            .sheet(item: $exploration) { resort in
+                ExplorationView(resort: resort, map: pistes.map(for: resort))
+            }
+            .sheet(item: $liftSelection) { selection in
+                LiftDirectory(selection: selection, lifts: pistes.map(for: selection.resort).lifts)
             }
             .sheet(item: $webcams) { WebcamsView(resort: $0) }
             // En revenant dans l'appli, on suit de nouveau la position.
@@ -110,6 +143,12 @@ struct PistesView: View {
                 if scenePhase == .active { followPosition() }
             }
             .onAppear {
+                #if DEBUG
+                if UserDefaults.standard.bool(forKey: "demo"), UserDefaults.standard.bool(forKey: "previewExploration") {
+                    exploration = resort
+                    return
+                }
+                #endif
                 recorder.startLocating()
                 followPosition()
                 if resort == nil, recorder.location == nil { column = .sidebar }
@@ -128,6 +167,7 @@ struct ResortList: View {
     @Environment(PisteStore.self) private var pistes
     @Environment(Recorder.self) private var recorder
     @State private var search = ""
+    @State private var games = false
     let selected: String
     @Binding var favorite: String
     let select: (Resort) -> Void
@@ -135,7 +175,7 @@ struct ResortList: View {
     private var results: [Resort] {
         var list = pistes.resorts
         if !search.isEmpty {
-            list = list.filter { $0.name.localizedStandardContains(search) || $0.region.localizedStandardContains(search) }
+            list = list.filter { $0.name.localizedStandardContains(search) || $0.region.localizedStandardContains(search) || $0.countryName.localizedStandardContains(search) }
         }
         if let here = recorder.location?.coordinate {
             list.sort { $0.distance(to: here) < $1.distance(to: here) }
@@ -157,7 +197,7 @@ struct ResortList: View {
                         HStack {
                             VStack(alignment: .leading) {
                                 Text(resort.name).foregroundStyle(Color.primary)
-                                Text("\(resort.region) · \(resort.runCount) tronçons · \(resort.liftCount) remontées")
+                                Text("\(resort.locationLabel) · \(resort.runCount) tronçons · \(resort.liftCount) remontées")
                                     .font(.caption).foregroundStyle(Color.secondary)
                             }
                             Spacer()
@@ -176,11 +216,13 @@ struct ResortList: View {
                     }
                 }
             } footer: {
-                Text("Données du \(pistes.generated) © contributeurs OpenStreetMap (ODbL), via OpenSkiData / OpenSkiMap.org.")
+                Text(verbatim: Resort.attribution)
             }
         }
         .snowBackground()
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Station ou département")
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Station, région ou pays")
         .navigationTitle("Stations")
+        .toolbar { Button("Jouer", systemImage: "gamecontroller.fill") { games = true } }
+        .sheet(isPresented: $games) { CoursePicker() }
     }
 }

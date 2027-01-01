@@ -59,6 +59,10 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scene
     @Environment(Recorder.self) private var recorder
     @Environment(LiveLink.self) private var link
+    #if DEBUG
+    @State private var gamePreview: SkiGameDay?
+    @Environment(PisteStore.self) private var pistes
+    #endif
     @State private var coffee = Coffee()
     @Environment(SessionStore.self) private var store
     @State private var tab = UserDefaults.standard.string(forKey: "tab") ?? "ski"
@@ -71,6 +75,23 @@ struct RootView: View {
                 tabs.onAppear { welcomed = true }
             }
         }
+        #if DEBUG
+        .onAppear {
+            if UserDefaults.standard.bool(forKey: "demo"),
+               let id = UserDefaults.standard.string(forKey: "previewDomain"),
+               let resort = pistes.resorts.first(where: { $0.id == id }) {
+                let rows = SkiCatalogue.entries(pistes.map(for: resort), heights: resort.offset != nil ? [] : SkiCatalogue.profiles[id] ?? [])
+                let name = UserDefaults.standard.string(forKey: "previewRun") ?? ""
+                if let entry = rows.first(where: { $0.name == name }) ?? rows.max(by: { $0.course.length < $1.course.length }) {
+                    gamePreview = SkiGameDay(course: entry.course)
+                }
+            } else if UserDefaults.standard.bool(forKey: "demo"), UserDefaults.standard.bool(forKey: "previewGame"),
+               let item = store.sessions.first(where: { $0.source == "Démo" }), let demo = store.detail(item.id) {
+                gamePreview = SkiGameDay(points: demo.points, segments: demo.segments)
+            }
+        }
+        .fullScreenCover(item: $gamePreview) { SkiGameView(day: $0) }
+        #endif
         .onChange(of: scene) { if scene == .background { recorder.checkpoint() } }
     }
 

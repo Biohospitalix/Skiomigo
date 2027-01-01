@@ -29,6 +29,62 @@
         }
       }
     },
+    "%@ m/s": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ m/s"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ m/s"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ m/s"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ m/s"
+          }
+        }
+      }
+    },
+    "%@ pers./h": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Pers./h"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ people/h"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pers./h"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pers./u"
+          }
+        }
+      }
+    },
     "%@ · %lld tronçons · %lld remontées": {
       "localizations": {
         "de": {
@@ -85,6 +141,34 @@
         }
       }
     },
+    "%lld PTS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld PKT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld PTS"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld PTI"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld PTN"
+          }
+        }
+      }
+    },
     "%lld descentes": {
       "localizations": {
         "de": {
@@ -137,6 +221,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld afdalingen · %2$@ m · max %3$@ km/h · %4$@"
+          }
+        }
+      }
+    },
+    "%lld pts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Pkt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pts"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pti"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ptn"
           }
         }
       }
@@ -393,6 +505,34 @@
         }
       }
     },
+    "Alpin": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alpin"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alpine"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alpino"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alpine"
+          }
+        }
+      }
+    },
     "Altitude": {
       "localizations": {
         "de": {
@@ -477,6 +617,62 @@
         }
       }
     },
+    "Altitude basse estimée": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschätzte Höhe Talstation"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated bottom elevation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quota inferiore stimata"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschatte hoogte dalstation"
+          }
+        }
+      }
+    },
+    "Altitude haute estimée": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschätzte Höhe Bergstation"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated top elevation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quota superiore stimata"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschatte hoogte bergstation"
+          }
+        }
+      }
+    },
     "Altitude max": {
       "localizations": {
         "de": {
@@ -529,6 +725,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Een vertaling verbeteren"
+          }
+        }
+      }
+    },
+    "Analyse des sorties…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touren werden ausgewertet…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyzing outings…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analisi delle uscite…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tochten analyseren…"
           }
         }
       }
@@ -617,6 +841,34 @@
         }
       }
     },
+    "Année de pose": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baujahr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Year installed"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anno di installazione"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouwjaar"
+          }
+        }
+      }
+    },
     "Apple Santé": {
       "localizations": {
         "de": {
@@ -669,6 +921,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple verwerkt fooien. Als je feedback stuurt, gebruiken we je adres en bericht om te antwoorden. Je kunt per e-mail om verwijdering vragen."
+          }
+        }
+      }
+    },
+    "Arbalète": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ankerlift"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T-bar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sciovia ad ancora"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ankerlift"
           }
         }
       }
@@ -813,6 +1093,34 @@
         }
       }
     },
+    "Attache": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klemme"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grip"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ammorsamento"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klem"
+          }
+        }
+      }
+    },
     "Aucun compte, aucune publicité, aucun suivi publicitaire. Les sorties GPS et les statistiques sont enregistrées sur l’appareil et transférées de la montre à l’iPhone jumelé.": {
       "localizations": {
         "de": {
@@ -865,6 +1173,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geen foto's of video's gemaakt tijdens je skiuren."
+          }
+        }
+      }
+    },
+    "Aucune piste nommée": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine benannten Pisten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No named runs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna pista con nome"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen pistes met naam"
+          }
+        }
+      }
+    },
+    "Aucune porte, choisissez votre ligne. Jouez à l’arrêt.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Tore, wähle deine Linie. Nur im Stand spielen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No gates, pick your own line. Play only when stationary."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna porta, scegli la tua linea. Gioca solo da fermo."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen poortjes, kies je eigen lijn. Speel alleen als je stilstaat."
           }
         }
       }
@@ -1009,6 +1373,34 @@
         }
       }
     },
+    "Aujourd’hui": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oggi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vandaag"
+          }
+        }
+      }
+    },
     "Automatique": {
       "localizations": {
         "de": {
@@ -1149,6 +1541,62 @@
         }
       }
     },
+    "Autre appareil du même nom sur RM.net": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Anlage gleichen Namens auf RM.net"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another lift with the same name on RM.net"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altro impianto con lo stesso nome su RM.net"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere lift met dezelfde naam op RM.net"
+          }
+        }
+      }
+    },
+    "Avec reportage RM.net": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit RM.net-Reportage"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With RM.net report"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con reportage RM.net"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met RM.net-reportage"
+          }
+        }
+      }
+    },
     "Avec votre autorisation, l’iPhone lit et mémorise le poids pour estimer les calories. La montre lit le pouls et les calories. Santé peut recevoir les entraînements et le parcours de l’iPhone.": {
       "localizations": {
         "de": {
@@ -1233,6 +1681,34 @@
         }
       }
     },
+    "Bulle de protection": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wetterschutzhaube"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather bubble"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cupola protettiva"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschermkap"
+          }
+        }
+      }
+    },
     "Calories": {
       "localizations": {
         "de": {
@@ -1257,6 +1733,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calorieën"
+          }
+        }
+      }
+    },
+    "Carte": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mappa"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaart"
           }
         }
       }
@@ -1289,6 +1793,62 @@
         }
       }
     },
+    "Cette saison": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Saison"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This season"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa stagione"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit seizoen"
+          }
+        }
+      }
+    },
+    "Chauffage": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heizung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heating"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riscaldamento"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwarming"
+          }
+        }
+      }
+    },
     "Chercher sur le web": {
       "localizations": {
         "de": {
@@ -1317,6 +1877,34 @@
         }
       }
     },
+    "Choisir une piste": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piste wählen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a run"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli una pista"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies een piste"
+          }
+        }
+      }
+    },
     "Choisissez Instagram, Facebook ou TikTok dans la feuille de partage. La carte montre où vous avez skié.": {
       "localizations": {
         "de": {
@@ -1341,6 +1929,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kies Instagram, Facebook of TikTok in het deelmenu. De kaart laat zien waar je hebt geskied."
+          }
+        }
+      }
+    },
+    "Choisissez un autre pseudo.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle einen anderen Spitznamen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a different nickname."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli un altro nickname."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies een andere bijnaam."
+          }
+        }
+      }
+    },
+    "Chrono": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tijd"
+          }
+        }
+      }
+    },
+    "Chute !": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sturz!"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crash!"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caduta!"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gevallen!"
           }
         }
       }
@@ -1429,6 +2101,34 @@
         }
       }
     },
+    "Constructeur": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hersteller"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manufacturer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Costruttore"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fabrikant"
+          }
+        }
+      }
+    },
     "Consulter la feuille de route": {
       "localizations": {
         "de": {
@@ -1509,6 +2209,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Een piste of webcam corrigeren"
+          }
+        }
+      }
+    },
+    "Course de descente": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abfahrtslauf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downhill"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discesa libera"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afdaling"
           }
         }
       }
@@ -1961,6 +2689,34 @@
         }
       }
     },
+    "Distance sur la carte": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernung auf der Karte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance on the map"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distanza sulla mappa"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afstand op de kaart"
+          }
+        }
+      }
+    },
     "Distance totale": {
       "localizations": {
         "de": {
@@ -2013,6 +2769,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skiafstand"
+          }
+        }
+      }
+    },
+    "Documentation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokumentation"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentazione"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentatie"
           }
         }
       }
@@ -2073,6 +2857,34 @@
         }
       }
     },
+    "Données techniques indisponibles.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Technische Daten nicht verfügbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Technical data unavailable."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dati tecnici non disponibili."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Technische gegevens niet beschikbaar."
+          }
+        }
+      }
+    },
     "Durée": {
       "localizations": {
         "de": {
@@ -2097,6 +2909,118 @@
           "stringUnit": {
             "state": "translated",
             "value": "Duur"
+          }
+        }
+      }
+    },
+    "Débit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Förderleistung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capacity"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portata"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capaciteit"
+          }
+        }
+      }
+    },
+    "Débit en descente": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Förderleistung bergab"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downhill capacity"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portata in discesa"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capaciteit bergaf"
+          }
+        }
+      }
+    },
+    "Débit en montée": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Förderleistung bergauf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uphill capacity"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portata in salita"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capaciteit bergop"
+          }
+        }
+      }
+    },
+    "Débrayable": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuppelbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detachable"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad ammorsamento automatico"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontkoppelbaar"
           }
         }
       }
@@ -2437,6 +3361,34 @@
         }
       }
     },
+    "Enfourché !": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingefädelt!"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Straddled!"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inforcata!"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingehaakt!"
+          }
+        }
+      }
+    },
     "Enregistre les sorties de l'iPhone comme entraînements et lit votre poids.": {
       "localizations": {
         "de": {
@@ -2661,6 +3613,118 @@
         }
       }
     },
+    "Exploitant": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betreiber"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operator"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestore"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exploitant"
+          }
+        }
+      }
+    },
+    "Exploitation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betrieb"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esercizio"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exploitatie"
+          }
+        }
+      }
+    },
+    "Exploitation nocturne déclarée": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachtbetrieb gemeldet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night operation declared"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esercizio notturno dichiarato"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avondexploitatie opgegeven"
+          }
+        }
+      }
+    },
+    "Exploration": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erkundung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exploration"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esplorazione"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verkenning"
+          }
+        }
+      }
+    },
     "Fermer": {
       "localizations": {
         "de": {
@@ -2685,6 +3749,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sluit"
+          }
+        }
+      }
+    },
+    "Fiche du constructeur": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seite des Herstellers"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manufacturer’s page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheda del costruttore"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagina van de fabrikant"
+          }
+        }
+      }
+    },
+    "Fil neige": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seillift"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rope tow"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manovia"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touwlift"
           }
         }
       }
@@ -2717,6 +3837,34 @@
         }
       }
     },
+    "Fixe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fix"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixed"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fisso"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vast"
+          }
+        }
+      }
+    },
     "Fond": {
       "localizations": {
         "de": {
@@ -2741,6 +3889,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Achtergrond"
+          }
+        }
+      }
+    },
+    "Funiculaire": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standseilbahn"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funicular"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funicolare"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kabelspoorweg"
           }
         }
       }
@@ -2829,6 +4005,90 @@
         }
       }
     },
+    "Gare amont": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bergstation"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top station"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stazione a monte"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bergstation"
+          }
+        }
+      }
+    },
+    "Gare aval": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talstation"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bottom station"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stazione a valle"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalstation"
+          }
+        }
+      }
+    },
+    "Gare motrice": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antriebsstation"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drive station"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stazione motrice"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aandrijfstation"
+          }
+        }
+      }
+    },
     "GitHub enregistre les adresses IP des visiteurs du site pour la sécurité. Les contributions au dépôt sont publiques. Apple traite les diagnostics et retours TestFlight.": {
       "localizations": {
         "de": {
@@ -2853,6 +4113,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "GitHub registreert IP-adressen van bezoekers voor de beveiliging. Bijdragen aan de repository zijn openbaar. Apple verwerkt diagnostiek en feedback via TestFlight."
+          }
+        }
+      }
+    },
+    "Glissez pour passer entre les fanions. Jouez uniquement en sécurité, loin de l’embarquement et du débarquement.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wische, um zwischen den Fahnen zu fahren. Spiele nur in sicherer Umgebung, nicht beim Ein- oder Aussteigen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to ski between the flags. Only play when safe, away from lift boarding and unloading."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorri per passare tra le bandiere. Gioca solo in sicurezza, lontano da imbarco e sbarco."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veeg om tussen de vlaggen te skiën. Speel alleen als het veilig is, niet bij het in- of uitstappen."
+          }
+        }
+      }
+    },
+    "Glissez pour tourner. Inclinez l’appareil vers l’avant pour accélérer, vers vous pour freiner.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Lenken wischen. Gerät nach vorn neigen zum Beschleunigen, zu dir zum Bremsen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to turn. Tilt the device forward to speed up, toward you to brake."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorri per girare. Inclina il dispositivo in avanti per accelerare, verso di te per frenare."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veeg om te sturen. Kantel het apparaat naar voren om te versnellen, naar je toe om te remmen."
+          }
+        }
+      }
+    },
+    "Glissez pour tourner. Vers le bas pour freiner, vers le haut pour aller plus vite.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Lenken wischen. Nach unten bremsen, nach oben schneller fahren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to turn. Pull down to brake, push up to go faster."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorri per girare. In basso per frenare, in alto per andare più veloce."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veeg om te sturen. Omlaag om te remmen, omhoog om sneller te gaan."
           }
         }
       }
@@ -2885,6 +4229,118 @@
         }
       }
     },
+    "Grands domaines européens": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Große europäische Skigebiete"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Major European ski areas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grandi comprensori europei"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grote Europese skigebieden"
+          }
+        }
+      }
+    },
+    "Gris : à découvrir. Pointillés : passage partiel. Trait plein dès 80 % du tracé. Estimation GPS par nom, hors tronçons anonymes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grau bedeutet unentdeckt, gestrichelt teilweise und durchgezogen mindestens 80 % befahren. GPS-Schätzung nach Namen, ohne namenlose Abschnitte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gray means unexplored, dashed means partial and solid means at least 80% covered. GPS estimate grouped by name. Unnamed sections excluded."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grigio per i percorsi da scoprire, tratteggio per quelli parziali, linea continua da 80% in su. Stima GPS per nome, esclusi i tratti senza nome."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grijs is onontdekt, gestippeld is gedeeltelijk en vol is minstens 80% afgelegd. GPS-schatting per naam, zonder naamloze stukken."
+          }
+        }
+      }
+    },
+    "Groupez-vous sur le tremplin, puis relâchez avant la lèvre. Jouez à l’arrêt.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Schanze in die Hocke, vor der Kante loslassen. Nur im Stand spielen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push up to tuck on the ramp, then let go before the lip. Play only when stationary."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raccogliti sulla rampa, poi rilascia prima del bordo. Gioca solo da fermo."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duik in elkaar op de schans en laat los vlak voor de rand. Speel alleen als je stilstaat."
+          }
+        }
+      }
+    },
+    "Géant": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riesenslalom"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giant slalom"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gigante"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reuzenslalom"
+          }
+        }
+      }
+    },
     "Heure": {
       "localizations": {
         "de": {
@@ -2913,6 +4369,34 @@
         }
       }
     },
+    "Histoire et reportages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschichte und Reportagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History and reports"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storia e reportage"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschiedenis en reportages"
+          }
+        }
+      }
+    },
     "Hors classement": {
       "localizations": {
         "de": {
@@ -2937,6 +4421,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Niet geclassificeerd"
+          }
+        }
+      }
+    },
+    "Impulsion": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Absprung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pop"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stacco"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afzet"
+          }
+        }
+      }
+    },
+    "Incliner pour accélérer et freiner": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neigen zum Beschleunigen und Bremsen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilt to speed up and brake"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclina per accelerare e frenare"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kantelen om te versnellen en te remmen"
           }
         }
       }
@@ -2993,6 +4533,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zelf kiezen"
+          }
+        }
+      }
+    },
+    "Jouer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gioca"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spelen"
           }
         }
       }
@@ -3137,6 +4705,34 @@
         }
       }
     },
+    "Le Top 10 du jeu contacte kilomigo.com à son ouverture. Rien n’est publié sans toucher Publier : pseudo, score, discipline et piste. Pour retirer un score, écrivez-nous.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Top 10 des Spiels kontaktiert beim Öffnen kilomigo.com. Ohne Tippen auf Veröffentlichen wird nichts publiziert: Spitzname, Ergebnis, Disziplin und Piste. Zum Entfernen eines Ergebnisses schreib uns."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The game’s Top 10 contacts kilomigo.com when opened. Nothing is published unless you tap Publish: nickname, score, discipline and run. To remove a score, write to us."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La Top 10 del gioco contatta kilomigo.com all’apertura. Nulla viene pubblicato senza toccare Pubblica: nickname, punteggio, disciplina e pista. Per rimuovere un punteggio, scrivici."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De Top 10 van het spel maakt bij openen verbinding met kilomigo.com. Er wordt niets gepubliceerd zonder op Publiceren te tikken: bijnaam, score, discipline en piste. Schrijf ons om een score te laten verwijderen."
+          }
+        }
+      }
+    },
     "Le ski appartient à tout le monde.": {
       "localizations": {
         "de": {
@@ -3249,6 +4845,34 @@
         }
       }
     },
+    "Les plus anciennes en premier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Älteste zuerst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oldest first"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima i più vecchi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oudste eerst"
+          }
+        }
+      }
+    },
     "Les échanges sont publics. Ne partagez ni données personnelles, ni traces GPS, ni données de santé.": {
       "localizations": {
         "de": {
@@ -3301,6 +4925,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "Links © OpenStreetMap-bijdragers (ODbL). Verbinding vereist; sommige werken mogelijk niet meer."
+          }
+        }
+      }
+    },
+    "Longueur de ligne": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streckenlänge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line length"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lunghezza della linea"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lengte van de lijn"
+          }
+        }
+      }
+    },
+    "Lumière du soir": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abendlicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evening light"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luce serale"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avondlicht"
+          }
+        }
+      }
+    },
+    "MEILLEURS SKIEURS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BESTENLISTE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HIGH SCORES"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIGLIORI SCIATORI"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TOPSCORES"
           }
         }
       }
@@ -3445,6 +5153,34 @@
         }
       }
     },
+    "Mise en service": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inbetriebnahme"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opened"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrata in servizio"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In gebruik sinds"
+          }
+        }
+      }
+    },
     "Modifier": {
       "localizations": {
         "de": {
@@ -3473,6 +5209,34 @@
         }
       }
     },
+    "Monoski": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monoski"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monoski"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monosci"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monoski"
+          }
+        }
+      }
+    },
     "Montage": {
       "localizations": {
         "de": {
@@ -3497,6 +5261,118 @@
           "stringUnit": {
             "state": "translated",
             "value": "Montage"
+          }
+        }
+      }
+    },
+    "Musique": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musik"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musica"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muziek"
+          }
+        }
+      }
+    },
+    "Médaille de bronze": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bronzemedaille"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bronze medal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medaglia di bronzo"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bronzen medaille"
+          }
+        }
+      }
+    },
+    "Médaille d’argent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silbermedaille"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silver medal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medaglia d’argento"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zilveren medaille"
+          }
+        }
+      }
+    },
+    "Médaille d’or": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goldmedaille"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gold medal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medaglia d’oro"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gouden medaille"
           }
         }
       }
@@ -3753,6 +5629,62 @@
         }
       }
     },
+    "Nom, type, constructeur ou année": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name, Typ, Hersteller oder Jahr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name, type, manufacturer or year"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome, tipo, costruttore o anno"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naam, type, fabrikant of jaar"
+          }
+        }
+      }
+    },
+    "Nouveau record": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Bestzeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New best time"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuovo record"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe beste tijd"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "de": {
@@ -3777,6 +5709,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        }
+      }
+    },
+    "Objectif": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obiettivo"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doel"
           }
         }
       }
@@ -3833,6 +5793,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Onweer"
+          }
+        }
+      }
+    },
+    "PSEUDO": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPITZNAME"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NICKNAME"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NICKNAME"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BIJNAAM"
+          }
+        }
+      }
+    },
+    "PUBLIER": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VERÖFFENTLICHEN"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SUBMIT"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PUBBLICA"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PUBLICEREN"
           }
         }
       }
@@ -3949,6 +5965,34 @@
         }
       }
     },
+    "Partez !": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los!"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go!"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Via!"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start!"
+          }
+        }
+      }
+    },
     "Participer sur GitHub": {
       "localizations": {
         "de": {
@@ -4029,6 +6073,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Automatisch pauzeren"
+          }
+        }
+      }
+    },
+    "Pente": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefälle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slope"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendenza"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helling"
           }
         }
       }
@@ -4173,6 +6245,34 @@
         }
       }
     },
+    "Places par véhicule": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plätze pro Fahrzeug"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seats per carrier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posti per veicolo"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaatsen per voertuig"
+          }
+        }
+      }
+    },
     "Plans, les webcams et Photos iCloud peuvent utiliser le réseau. Les médias sont associés par heure. Vérifiez le tracé, les photos et le son avant de partager un export.": {
       "localizations": {
         "de": {
@@ -4253,6 +6353,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gewicht: %lld kg"
+          }
+        }
+      }
+    },
+    "Porte manquée : 3 s. Piquet enfourché : chute ! Jouez à l’arrêt.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tor verpasst: 3 s. Wer einfädelt, stürzt! Nur im Stand spielen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missed gate: 3 s. Straddle a pole and you crash! Play only when stationary."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta saltata: 3 s. Se inforchi un palo, cadi! Gioca solo da fermo."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poort gemist: 3 s. Paaltje tussen je ski’s? Dan val je! Speel alleen als je stilstaat."
+          }
+        }
+      }
+    },
+    "Portes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tore"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gates"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porte"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poortjes"
           }
         }
       }
@@ -4453,6 +6609,62 @@
         }
       }
     },
+    "Pseudo, score, discipline et piste seront publics sur kilomigo.com. Évitez votre vrai nom. Aucune position GPS n’est envoyée.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spitzname, Ergebnis, Disziplin und Piste werden auf kilomigo.com veröffentlicht. Verwende lieber nicht deinen echten Namen. Es wird kein GPS-Standort gesendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your nickname, score, discipline and run will be public on kilomigo.com. Avoid using your real name. No GPS location is sent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nickname, punteggio, disciplina e pista saranno pubblici su kilomigo.com. Evita il tuo vero nome. Nessuna posizione GPS viene inviata."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je bijnaam, score, discipline en piste worden openbaar op kilomigo.com. Gebruik liever niet je echte naam. Er wordt geen gps-locatie verzonden."
+          }
+        }
+      }
+    },
+    "RANG %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RANG %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RANK %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "POSIZIONE %lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PLAATS %lld"
+          }
+        }
+      }
+    },
     "Recherche GPS…": {
       "localizations": {
         "de": {
@@ -4477,6 +6689,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "GPS zoeken…"
+          }
+        }
+      }
+    },
+    "Rechercher sur RM.net via Google": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf RM.net über Google suchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search RM.net with Google"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca su RM.net con Google"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoeken op RM.net via Google"
+          }
+        }
+      }
+    },
+    "Record": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestzeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best time"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beste tijd"
+          }
+        }
+      }
+    },
+    "Registre du 1ᵉʳ août 2026 · Licence Ouverte 2.0": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Register vom 1. August 2026 · Licence Ouverte 2.0"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Register of August 1, 2026 · Licence Ouverte 2.0"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro del 1º agosto 2026 · Licence Ouverte 2.0"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Register van 1 augustus 2026 · Licence Ouverte 2.0"
           }
         }
       }
@@ -4509,6 +6805,62 @@
         }
       }
     },
+    "Rejouer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut spielen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play again"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rigioca"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnieuw spelen"
+          }
+        }
+      }
+    },
+    "Rejouer mes pistes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Pisten spielen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play my runs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gioca sulle mie piste"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speel mijn afdalingen"
+          }
+        }
+      }
+    },
     "Relief en 3D": {
       "localizations": {
         "de": {
@@ -4537,6 +6889,34 @@
         }
       }
     },
+    "Relief estimé": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschätztes Gelände"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated terrain"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rilievo stimato"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschat reliëf"
+          }
+        }
+      }
+    },
     "Remontée": {
       "localizations": {
         "de": {
@@ -4561,6 +6941,174 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lift"
+          }
+        }
+      }
+    },
+    "Remontée mécanique": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liftanlage"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ski lift"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impianto di risalita"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skilift"
+          }
+        }
+      }
+    },
+    "Remontées": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lifte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lifts"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impianti"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liften"
+          }
+        }
+      }
+    },
+    "Remontées mécaniques": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liftanlagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ski lifts"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impianti di risalita"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skiliften"
+          }
+        }
+      }
+    },
+    "Reportage sur Remontées-Mécaniques.net": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportage auf Remontées-Mécaniques.net"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report on Remontées-Mécaniques.net"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportage su Remontées-Mécaniques.net"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportage op Remontées-Mécaniques.net"
+          }
+        }
+      }
+    },
+    "Reportages de la station sur RM.net": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportagen zum Skigebiet auf RM.net"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resort reports on RM.net"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportage della stazione su RM.net"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportages over het skigebied op RM.net"
+          }
+        }
+      }
+    },
+    "Reprendre": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortsetzen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprendi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hervatten"
           }
         }
       }
@@ -4789,6 +7337,34 @@
         }
       }
     },
+    "Réception propre": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saubere Landung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean landing"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atterraggio pulito"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schone landing"
+          }
+        }
+      }
+    },
     "Réessayer": {
       "localizations": {
         "de": {
@@ -4901,6 +7477,34 @@
         }
       }
     },
+    "STRMTG · CAIRN n° %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STRMTG · CAIRN Nr. %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STRMTG · CAIRN no. %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STRMTG · CAIRN n. %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STRMTG · CAIRN nr. %@"
+          }
+        }
+      }
+    },
     "Saison": {
       "localizations": {
         "de": {
@@ -4925,6 +7529,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seizoen"
+          }
+        }
+      }
+    },
+    "Sans faute": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehlerfrei"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean run"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senza errori"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foutloos"
           }
         }
       }
@@ -5009,6 +7641,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pauzes overslaan"
+          }
+        }
+      }
+    },
+    "Sauts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprünge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jumps"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salti"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprongen"
           }
         }
       }
@@ -5153,6 +7813,34 @@
         }
       }
     },
+    "Ski libre": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freies Skifahren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free ski"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sci libero"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vrij skiën"
+          }
+        }
+      }
+    },
     "Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.": {
       "localizations": {
         "de": {
@@ -5177,6 +7865,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skiomigo is gratis, zonder abonnement of reclame. Dat blijft zo."
+          }
+        }
+      }
+    },
+    "Slalom": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slalom"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slalom"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slalom"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slalom"
+          }
+        }
+      }
+    },
+    "Son": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geluid"
           }
         }
       }
@@ -5237,30 +7981,58 @@
         }
       }
     },
-    "Station ou département": {
+    "Sources": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skigebiet oder Département"
+            "value": "Quellen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resort or département"
+            "value": "Sources"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Località o dipartimento"
+            "value": "Fonti"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skigebied of departement"
+            "value": "Bronnen"
+          }
+        }
+      }
+    },
+    "Station": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skigebiet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resort"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stazione sciistica"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skigebied"
           }
         }
       }
@@ -5289,6 +8061,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Standaardgebied"
+          }
+        }
+      }
+    },
+    "Station, région ou pays": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skigebiet, Region oder Land"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resort, region or country"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Località, regione o paese"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skigebied, regio of land"
           }
         }
       }
@@ -5373,6 +8173,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volg de skiër"
+          }
+        }
+      }
+    },
+    "Super-G": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Super-G"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Super-G"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Super-G"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Super-G"
           }
         }
       }
@@ -5489,6 +8317,62 @@
         }
       }
     },
+    "Surf": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snowboard"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snowboard"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snowboard"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snowboard"
+          }
+        }
+      }
+    },
+    "TABLEAU INDISPONIBLE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RANGLISTE NICHT VERFÜGBAR"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCOREBOARD UNAVAILABLE"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLASSIFICA NON DISPONIBILE"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SCOREBORD NIET BESCHIKBAAR"
+          }
+        }
+      }
+    },
     "Taille": {
       "localizations": {
         "de": {
@@ -5517,6 +8401,34 @@
         }
       }
     },
+    "Tapis roulant": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Förderband"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic carpet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tappeto mobile"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lopende band"
+          }
+        }
+      }
+    },
     "Temps de glisse": {
       "localizations": {
         "de": {
@@ -5541,6 +8453,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Glijtijd"
+          }
+        }
+      }
+    },
+    "Temps de trajet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrzeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ride time"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durata del tragitto"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reistijd"
           }
         }
       }
@@ -5713,6 +8653,34 @@
         }
       }
     },
+    "Top 10": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top 10"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top 10"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top 10"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top 10"
+          }
+        }
+      }
+    },
     "Touchez une photo pour ouvrir la vidéo avec elle.": {
       "localizations": {
         "de": {
@@ -5825,6 +8793,146 @@
         }
       }
     },
+    "Tracé GPS insuffisant": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu wenige GPS-Daten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough GPS data"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dati GPS insufficienti"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onvoldoende GPS-gegevens"
+          }
+        }
+      }
+    },
+    "Tracé OpenStreetMap": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenStreetMap-Verlauf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenStreetMap route"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracciato OpenStreetMap"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenStreetMap-tracé"
+          }
+        }
+      }
+    },
+    "Train": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zug"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Train"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treno"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trein"
+          }
+        }
+      }
+    },
+    "Trier et filtrer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortieren und filtern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sort and filter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordina e filtra"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorteren en filteren"
+          }
+        }
+      }
+    },
+    "Tronçon %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abschnitt %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Section %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tratto %lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traject %lld"
+          }
+        }
+      }
+    },
     "Type de vidéo": {
       "localizations": {
         "de": {
@@ -5849,6 +8957,258 @@
           "stringUnit": {
             "state": "translated",
             "value": "Soort video"
+          }
+        }
+      }
+    },
+    "Télécabine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gondelbahn"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gondola lift"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabinovia"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gondelbaan"
+          }
+        }
+      }
+    },
+    "Télémark": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telemark"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telemark"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telemark"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telemark"
+          }
+        }
+      }
+    },
+    "Télémix": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kombibahn"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hybrid lift"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telemix"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gecombineerde stoeltjes- en gondellift"
+          }
+        }
+      }
+    },
+    "Téléphérique": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendelbahn"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cable car"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funivia"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kabelbaan"
+          }
+        }
+      }
+    },
+    "Télésiège": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessellift"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chairlift"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seggiovia"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoeltjeslift"
+          }
+        }
+      }
+    },
+    "Téléski": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlepplift"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surface lift"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sciovia"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleeplift"
+          }
+        }
+      }
+    },
+    "Téléski classé difficile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlepplift, als schwierig eingestuft"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surface lift rated difficult"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sciovia classificata difficile"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleeplift, als moeilijk aangeduid"
+          }
+        }
+      }
+    },
+    "Téléski à assiette": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tellerlift"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platter lift"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sciovia a piattello"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pannenkoeklift"
+          }
+        }
+      }
+    },
+    "VOTRE PSEUDO": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEIN SPITZNAME"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YOUR NICKNAME"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IL TUO NICKNAME"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JE BIJNAAM"
           }
         }
       }
@@ -6077,6 +9437,62 @@
         }
       }
     },
+    "Vitesse en descente": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschwindigkeit bergab"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downhill speed"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocità in discesa"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snelheid bergaf"
+          }
+        }
+      }
+    },
+    "Vitesse en montée": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschwindigkeit bergauf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uphill speed"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocità in salita"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snelheid bergop"
+          }
+        }
+      }
+    },
     "Vitesse max": {
       "localizations": {
         "de": {
@@ -6161,6 +9577,34 @@
         }
       }
     },
+    "Vitesses et débits autorisés au 1ᵉʳ août 2026. Les conditions du jour peuvent varier.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugelassene Geschwindigkeiten und Förderleistungen, Stand 1. August 2026. Die Tagesbedingungen können abweichen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authorized speeds and capacities as of August 1, 2026. Conditions on the day may differ."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocità e portate autorizzate al 1º agosto 2026. Le condizioni del giorno possono variare."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toegestane snelheden en capaciteiten per 1 augustus 2026. De situatie van de dag kan afwijken."
+          }
+        }
+      }
+    },
     "Voir les contributeurs": {
       "localizations": {
         "de": {
@@ -6217,6 +9661,34 @@
         }
       }
     },
+    "Votre record reste enregistré sur cet appareil.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Rekord bleibt auf diesem Gerät gespeichert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your best result is still saved on this device."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo record resta salvato su questo dispositivo."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je record blijft op dit apparaat bewaard."
+          }
+        }
+      }
+    },
     "Votre texte": {
       "localizations": {
         "de": {
@@ -6241,6 +9713,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je tekst"
+          }
+        }
+      }
+    },
+    "Véhicules": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrzeuge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carriers"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veicoli"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voertuigen"
           }
         }
       }

@@ -365,6 +365,34 @@
         }
       }
     },
+    "Dénivelé skié": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefahrene Höhenmeter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertical skied"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dislivello sciato"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geskied hoogteverschil"
+          }
+        }
+      }
+    },
     "En pause": {
       "localizations": {
         "de": {

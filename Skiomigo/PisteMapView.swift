@@ -6,6 +6,7 @@ import SwiftUI
 struct PisteMapView: UIViewRepresentable {
     var map: ResortMap?
     var mapID: String = ""
+    var exploration: Exploration?
     var track: [TrackPoint] = []
     var showsUser = true
     /// Position sur laquelle zoomer et se centrer (le skieur dans la station).
@@ -38,8 +39,19 @@ struct PisteMapView: UIViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
+    // La feuille d’exploration peut recevoir ses données avant la première mise en page.
+    final class ExplorationMap: MKMapView {
+        var pendingBounds: MKMapRect? { didSet { setNeedsLayout() } }
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            guard bounds.width > 80, bounds.height > 80, let rect = pendingBounds else { return }
+            pendingBounds = nil
+            setVisibleMapRect(rect, edgePadding: .init(top: 18, left: 18, bottom: 18, right: 18), animated: false)
+        }
+    }
+
     func makeUIView(context: Context) -> MKMapView {
-        let view = MKMapView()
+        let view = exploration == nil ? MKMapView() : ExplorationMap()
         view.delegate = context.coordinator
         view.applyStyle(snow: false, around: nil)
         view.showsUserLocation = showsUser
@@ -71,11 +83,15 @@ struct PisteMapView: UIViewRepresentable {
             coordinator.runs = map?.runs ?? []
             view.removeOverlays(view.overlays.filter { $0 is Overlay })
             if let map {
-                let overlays = Self.makeOverlays(map)
+                let overlays = Self.makeOverlays(map, exploration: exploration)
                 view.addOverlays(overlays, level: .aboveRoads)
                 if track.isEmpty, let first = overlays.first {
                     let rect = overlays.reduce(first.boundingMapRect) { $0.union($1.boundingMapRect) }
-                    view.setVisibleMapRect(rect, edgePadding: .init(top: 60, left: 30, bottom: 60, right: 30), animated: false)
+                    if let explorationMap = view as? ExplorationMap {
+                        explorationMap.pendingBounds = rect
+                    } else {
+                        view.setVisibleMapRect(rect, edgePadding: .init(top: 60, left: 30, bottom: 60, right: 30), animated: false)
+                    }
                 }
             }
         }
@@ -147,7 +163,7 @@ struct PisteMapView: UIViewRepresentable {
         }
     }
 
-    static func makeOverlays(_ map: ResortMap) -> [Overlay] {
+    static func makeOverlays(_ map: ResortMap, exploration: Exploration? = nil) -> [Overlay] {
         func overlay(_ pistes: [Piste], color: UIColor, width: CGFloat, dashed: Bool = false) -> Overlay? {
             guard !pistes.isEmpty else { return nil }
             let lines = pistes.map { piste in
@@ -157,6 +173,28 @@ struct PisteMapView: UIViewRepresentable {
             let result = Overlay(lines)
             (result.color, result.width, result.dashed) = (color, width, dashed)
             return result
+        }
+        if let exploration {
+            let status = Dictionary(uniqueKeysWithValues: exploration.trails.map { ($0.key, $0.status) })
+            var layers = [Overlay]()
+            for lift in [true, false] {
+                let groups = Dictionary(grouping: lift ? map.lifts : map.runs) {
+                    status[TrailKey($0.n, lift: lift)] ?? .unknown
+                }
+                if let grey = overlay(groups[.unknown] ?? [], color: .systemGray, width: lift ? 1 : 2) {
+                    layers.append(grey)
+                }
+                for state in [Exploration.Status.partial, .complete] {
+                    let colors = Dictionary(grouping: groups[state] ?? []) { lift ? .other : Difficulty($0.d) }
+                    for (difficulty, pistes) in colors {
+                        if let line = overlay(pistes, color: lift ? .systemPurple : difficulty.color,
+                                              width: lift ? 2 : 4, dashed: state == .partial) {
+                            layers.append(line)
+                        }
+                    }
+                }
+            }
+            return layers
         }
         let runs = Dictionary(grouping: map.runs) { Difficulty($0.d) }
         var overlays = Difficulty.allCases.compactMap { overlay(runs[$0] ?? [], color: $0.color, width: 3) }

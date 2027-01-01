@@ -34,17 +34,7 @@ struct ReplayView: View {
 
     /// Position, vitesse et altitude à l'instant exact, entre deux relevés.
     private var now: TrackPoint {
-        var point = track.points[index]
-        guard index + 1 < track.points.count else { return point }
-        let next = track.points[index + 1]
-        let gap = next.time.timeIntervalSince(point.time)
-        guard gap > 0, gap <= 30 else { return point }
-        let share = min(1, max(0, time.timeIntervalSince(point.time) / gap))
-        point.lat += (next.lat - point.lat) * share
-        point.lon += (next.lon - point.lon) * share
-        point.alt += (next.alt - point.alt) * share
-        point.speed += (next.speed - point.speed) * share
-        return point
+        OutingReplay.interpolate(track.points, index: index, at: time)
     }
 
     /// Pointe atteinte depuis le début de la descente en cours.
@@ -107,16 +97,11 @@ struct ReplayView: View {
     }
 
     private func advance(by elapsed: TimeInterval) {
-        var next = time.addingTimeInterval(elapsed * rate)
-        // L'accéléré ne doit pas avaler le début de la descente suivante.
-        if !isRun, let run = runs.first(where: { track.points[$0.start].time > time }) {
-            next = min(next, track.points[run.start].time)
-        }
-        if skipPauses, let pause = track.pauses.first(where: { $0.upperBound > time && $0.lowerBound <= next }) {
-            next = pause.upperBound.addingTimeInterval(1)
-            jumped = (pause, Date())
-        }
-        time = min(next, end)
+        let boundary = isRun ? nil : runs.lazy.map { track.points[$0.start].time }.first { $0 > time }
+        let step = OutingReplay.advance(time, elapsed: elapsed, rate: rate, end: end,
+                                        boundary: boundary, pauses: skipPauses ? track.pauses : [])
+        if let pause = step.pause { jumped = (pause, Date()) }
+        time = step.time
         if time >= end { playing = false }
     }
 
@@ -202,10 +187,7 @@ struct ReplayMapView: UIViewRepresentable {
     let snow: Bool
     let open: (DayPhoto) -> Void
 
-    fileprivate final class Trace: MKPolyline {
-        var color: UIColor = .skiTrace
-        var width: CGFloat = 5
-    }
+    fileprivate typealias Trace = OutingLine
     fileprivate final class Skier: MKPointAnnotation {}
     fileprivate final class Shot: MKPointAnnotation { var photo: DayPhoto? }
 
@@ -217,12 +199,9 @@ struct ReplayMapView: UIViewRepresentable {
         if let map {
             view.addOverlays(PisteMapView.makeOverlays(map), level: .aboveRoads)
         }
-        let coordinates = track.points.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
-        let whole = trace(coordinates[...], color: .systemGray, width: 3)
-        view.addOverlay(whole, level: .aboveLabels)
-        view.setVisibleMapRect(whole.boundingMapRect, edgePadding: .init(top: 60, left: 40, bottom: 220, right: 40), animated: false)
-        if let first = coordinates.first {
-            context.coordinator.skier.coordinate = first
+        view.showOuting(track.points, padding: .init(top: 60, left: 40, bottom: 220, right: 40))
+        if let first = track.points.first {
+            context.coordinator.skier.coordinate = first.coordinate
             view.addAnnotation(context.coordinator.skier)
         }
         view.addAnnotations(photos.map { photo in
@@ -276,22 +255,9 @@ struct ReplayMapView: UIViewRepresentable {
         if follow {
             // De près dans les descentes, de plus haut sinon, avec un zoom progressif.
             let inRun = track.segments.contains { $0.kind == .run && index >= $0.start && index <= $0.end }
-            let target: CLLocationDistance = inRun ? 1800 : 5000
-            coordinator.distance = coordinator.follow ? coordinator.distance + (target - coordinator.distance) * 0.12 : target
-            // En 3D, la caméra se tourne doucement vers là où va le skieur.
-            var heading = 0.0
-            if threeD {
-                let ahead = track.points[min(index + 30, track.points.count - 1)]
-                if Geo.distance(position.latitude, position.longitude, ahead.lat, ahead.lon) > 40 {
-                    let east = (ahead.lon - position.longitude) * cos(position.latitude * .pi / 180)
-                    let bearing = atan2(east, ahead.lat - position.latitude) * 180 / .pi
-                    let turn = (bearing - coordinator.heading + 540).truncatingRemainder(dividingBy: 360) - 180
-                    coordinator.heading = (coordinator.heading + turn * 0.05 + 360).truncatingRemainder(dividingBy: 360)
-                }
-                heading = coordinator.heading
-            }
-            view.camera = MKMapCamera(lookingAtCenter: position, fromDistance: coordinator.distance,
-                                      pitch: threeD ? 65 : 0, heading: heading)
+            view.camera = coordinator.camera.camera(position: position,
+                ahead: track.points[min(index + 30, track.points.count - 1)], following: coordinator.follow,
+                target: inRun ? 1800 : 5000, threeD: threeD)
         }
         coordinator.follow = follow
     }
@@ -299,17 +265,10 @@ struct ReplayMapView: UIViewRepresentable {
     /// Descentes en violet épais, remontées en jaune fin.
     private func line(for segment: Segment, upTo index: Int) -> Trace {
         let coordinates = track.points[segment.start...index]
-            .map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+            .map(\.coordinate)
         return segment.kind == .run
-            ? trace(coordinates[...], color: .skiTrace, width: 7)
-            : trace(coordinates[...], color: .systemYellow, width: 3)
-    }
-
-    private func trace(_ coordinates: ArraySlice<CLLocationCoordinate2D>, color: UIColor, width: CGFloat) -> Trace {
-        let list = Array(coordinates)
-        let line = Trace(coordinates: list, count: list.count)
-        (line.color, line.width) = (color, width)
-        return line
+            ? OutingLine.make(coordinates[...], color: .skiTrace, width: 7)
+            : OutingLine.make(coordinates[...], color: .systemYellow, width: 3)
     }
 
     final class Coordinator: NSObject, MKMapViewDelegate {
@@ -320,18 +279,12 @@ struct ReplayMapView: UIViewRepresentable {
         var follow = false
         var snow: Bool?
         var threeD: Bool?
-        var distance: CLLocationDistance = 1800
-        var heading = 0.0
+        var camera = OutingCamera()
         var open: ((DayPhoto) -> Void)?
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
             if let snow = overlay as? SnowLayer { return snow.renderer }
-            if let line = overlay as? Trace {
-                let renderer = MKPolylineRenderer(polyline: line)
-                renderer.strokeColor = line.color
-                renderer.lineWidth = line.width
-                return renderer
-            }
+            if let line = overlay as? Trace { return line.renderer }
             if let pistes = overlay as? PisteMapView.Overlay {
                 let renderer = MKMultiPolylineRenderer(multiPolyline: pistes)
                 renderer.strokeColor = pistes.color.withAlphaComponent(0.45)

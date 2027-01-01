@@ -21,6 +21,34 @@ struct HistoryView: View {
     #endif
     @AppStorage("showDayPhoto") private var showDayPhoto = false
     @State private var season: Int?
+    @State private var summaries: [UUID: SkiDaySummary] = [:]
+    @State private var summaryRevision = -1
+
+    private func refreshDays() async {
+        let revision = store.revision
+        let groups = Dictionary(grouping: store.sessions) { Calendar.current.startOfDay(for: $0.startDate) }
+        var result: [UUID: SkiDaySummary] = [:]
+        for (day, items) in groups {
+            guard let first = items.first else { continue }
+            if items.count == 1 {
+                result[first.id] = SkiDaySummary(first)
+                continue
+            }
+            let files = items.map { ($0.id, store.url($0.id)) }
+            let summary = await Task.detached(priority: .userInitiated) { () -> SkiDaySummary? in
+                var sessions: [SkiSession] = []
+                for (id, file) in files {
+                    guard let session = SessionStore.read(file), session.id == id else { return nil }
+                    sessions.append(session.forJournal())
+                }
+                return SkiDaySummary(day: day, sessions: sessions)
+            }.value
+            guard !Task.isCancelled, store.revision == revision else { return }
+            result[first.id] = summary
+        }
+        summaries = result
+        summaryRevision = revision
+    }
     @State private var replay: DayTrack?
     private let export = VideoExport.shared
     @State private var lastVideo = false
@@ -104,7 +132,7 @@ struct HistoryView: View {
         }
     }
 
-    private func card(_ items: [SessionSummary], _ item: SessionSummary) -> some View {
+    private func card(_ item: SessionSummary) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(item.startDate, format: .dateTime.weekday(.wide).day().month(.wide).year()).font(.subheadline)
             HStack {
@@ -114,13 +142,18 @@ struct HistoryView: View {
                     DayCover(date: item.startDate)
                 }
             }
-            ElevationLine(values: items.reversed().flatMap(\.profile)).frame(height: 52)
-            HStack {
-                Text("\(items.reduce(0) { $0 + $1.stats.runCount }) descentes")
-                Spacer()
-                Text("↓ \(Format.meters(items.reduce(0) { $0 + $1.stats.verticalDrop })) m")
-                if let w = item.weather { Label("\(Int(w.temperature))°", systemImage: w.summary.symbol) }
-            }.font(.subheadline.bold()).monospacedDigit()
+            if summaryRevision != store.revision {
+                ProgressView()
+            } else if let summary = summaries[item.id] {
+                ElevationLine(values: summary.profile).frame(height: 52)
+                HStack {
+                    Text("\(summary.runCount) descentes")
+                    Spacer()
+                    Text("↓ \(Format.meters(summary.verticalDrop)) m")
+                        .accessibilityLabel("Dénivelé skié").accessibilityValue("\(Format.meters(summary.verticalDrop)) m")
+                    if let w = item.weather { Label("\(Int(w.temperature))°", systemImage: w.summary.symbol) }
+                }.font(.subheadline.bold()).monospacedDigit()
+            } else { Text("Lecture impossible") }
             HStack {
                 Button {
                     targetResort = resort(item)
@@ -167,18 +200,23 @@ struct HistoryView: View {
                         }
                     }
                     if !filtered.isEmpty {
-                        HStack {
-                            total("Sorties", String(filtered.count))
-                            total("Dénivelé", Format.meters(filtered.reduce(0) { $0 + $1.stats.verticalDrop }) + " m")
-                            total("Distance à ski", Format.kilometers(filtered.reduce(0) { $0 + $1.stats.skiDistance }) + " km")
-                        }
-                        LabeledContent("Vitesse record", value: "\(Format.speed(filtered.map(\.stats.maxSpeed).max() ?? 0)) km/h")
+                        let totals = days.compactMap { $0.first.flatMap { summaries[$0.id] } }
+                        if summaryRevision != store.revision {
+                            ProgressView()
+                        } else if totals.count == days.count {
+                            HStack {
+                                total("Sorties", String(totals.reduce(0) { $0 + $1.outings }))
+                                total("Dénivelé skié", Format.meters(totals.reduce(0) { $0 + $1.verticalDrop }) + " m")
+                                total("Distance à ski", Format.kilometers(totals.reduce(0) { $0 + $1.skiDistance }) + " km")
+                            }
+                            LabeledContent("Vitesse record", value: "\(Format.speed(totals.map(\.maxSpeed).max() ?? 0)) km/h")
+                        } else { Text("Lecture impossible") }
                     } else { Text("Aucune sortie pour l'instant.").foregroundStyle(.secondary) }
                 }
                 ForEach(days, id: \.first?.id) { group in
                     if let first = group.first {
                         Section {
-                            card(group, first)
+                            card(first)
                             ForEach(group) { item in
                                 NavigationLink(value: item.id) {
                                     HStack {
@@ -195,6 +233,7 @@ struct HistoryView: View {
                 }
             }
             .snowBackground()
+            .task(id: store.revision) { await refreshDays() }
             .navigationTitle("Journal")
             .toolbar { Button("Réglages", systemImage: "gearshape") { settings = true } }
             .sheet(isPresented: $lastVideo) {
@@ -269,6 +308,7 @@ struct SessionView: View {
     @AppStorage("health") private var healthEnabled = true
     let session: SkiSession
     @State private var names: [Int: Piste] = [:]
+    @State private var game: SkiGameDay?
     @State private var gpx: URL?
     @State private var photos: [DayPhoto] = []
     @State private var replay: DayTrack?
@@ -315,6 +355,15 @@ struct SessionView: View {
                 }
                 .buttonStyle(.bordered)
                 .disabled(session.points.count < 2)
+                if !session.runs.isEmpty {
+                    Button {
+                        let day = DayTrack(day: session.startDate, sessions: store.day(session.startDate))
+                        game = SkiGameDay(points: day.points, segments: day.segments)
+                    } label: {
+                        Label("Rejouer mes pistes", systemImage: "gamecontroller.fill")
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                    }.buttonStyle(.bordered)
+                }
                 Souvenir(session: session, station: resort?.name).id(session.id)
                 DayPhotosSection(photos: photos, reload: loadPhotos)
                 StatsGrid(stats: session.stats)
@@ -369,8 +418,9 @@ struct SessionView: View {
         .navigationTitle(session.startDate.formatted(.dateTime.day().month(.wide).year()))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            Button("GPX", systemImage: "square.and.arrow.up") { gpx = GPX.write(session) }
+            Button("GPX", systemImage: "square.and.arrow.up") { gpx = GPX.write(store.original(session.id) ?? session) }
         }
+        .fullScreenCover(item: $game) { SkiGameView(day: $0) }
         .sheet(isPresented: Binding(get: { gpx != nil }, set: { if !$0 { gpx = nil } })) {
             if let gpx { GPXSheet(file: gpx) }
         }

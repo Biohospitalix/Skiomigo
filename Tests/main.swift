@@ -90,4 +90,12 @@ bad.lat = 45.0001
 bad.speed = 100
 spike.add(bad)
 yes("reprise après saut et vitesse aberrante", spike.points.count == 2 && spike.points.last?.speed == 0)
+var noisy = SkiEngine()
+for i in 0...100 {
+    var point = origin
+    point.time += Double(i)
+    point.alt += Double(i) - (i == 42 ? 55 : 0)
+    noisy.add(point)
+}
+yes("aucune descente fictive pendant une remontée avec pic GPS", noisy.stats.runCount == 0 && noisy.stats.verticalDrop == 0 && noisy.stats.ascent == 100)
 exit(failures == 0 ? 0 : 1)

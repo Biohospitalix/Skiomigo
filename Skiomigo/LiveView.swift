@@ -50,6 +50,7 @@ struct LiveView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduce
+    @State private var game: SkiGameDay?
     @State private var confirmingStop = false
     @State private var starting = false
     @AppStorage("weatherOptIn") private var weatherEnabled = false
@@ -105,6 +106,7 @@ struct LiveView: View {
                 try? await Task.sleep(for: .seconds(900))
             }
         }
+        .fullScreenCover(item: $game) { SkiGameView(day: $0) }
         .sheet(isPresented: $showWeather) {
             conditions.padding().presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
         }
@@ -202,9 +204,16 @@ struct LiveView: View {
                     }
                     }
                 }
-                metric(lift ? "Dénivelé positif" : "Dénivelé", Format.meters(lift ? stats.ascent : stats.verticalDrop) + " m")
+                metric("Dénivelé skié", Format.meters(stats.verticalDrop) + " m")
                 metric("Distance à ski", Format.kilometers(stats.skiDistance) + " km")
                 metric("Descentes", String(stats.runCount))
+                if lift, valid, watch == nil, recorder.segments.contains(where: { $0.kind == .run }) {
+                    Button {
+                        game = SkiGameDay(points: recorder.points, segments: recorder.segments, latest: true)
+                    } label: {
+                        Label("Rejouer mes pistes", systemImage: "gamecontroller.fill")
+                    }.buttonStyle(.bordered).tint(Alpine.lime)
+                }
                 if !wide {
                     DisclosureGroup("Statistiques", isExpanded: $expanded) {
                         StatsGrid(stats: stats).padding(.vertical)

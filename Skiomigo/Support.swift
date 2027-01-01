@@ -110,6 +110,7 @@ struct PrivacyPage: View {
                 Text("Projet personnel édité sous le pseudonyme Biohospitalix. Hébergement du site sur GitHub Pages.")
                 Text("GitHub enregistre les adresses IP des visiteurs du site pour la sécurité. Les contributions au dépôt sont publiques. Apple traite les diagnostics et retours TestFlight.")
                 Text("Les pistes et mesures sont indicatives. Suivez le balisage local. Demandez l’accord des personnes identifiables avant de partager vos souvenirs.")
+                Text("Le Top 10 du jeu contacte kilomigo.com à son ouverture. Rien n’est publié sans toucher Publier : pseudo, score, discipline et piste. Pour retirer un score, écrivez-nous.")
                 Text("Pour accéder à vos données, les rectifier, demander leur effacement ou vous opposer à leur utilisation, écrivez à contact@kilomigo.com. Vous pouvez saisir la CNIL.")
                 Link("Mentions légales", destination: URL(string: "https://biohospitalix.github.io/Skiomigo/\(Bundle.main.preferredLocalizations.first ?? "fr").html#legal")!)
             }
