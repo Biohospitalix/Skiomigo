@@ -153,11 +153,11 @@ final class SessionStore {
         return true
     }
     static func read(_ url: URL) -> SkiSession? {
-        guard let data = try? Data(contentsOf: url), let session = try? JSONDecoder().decode(SkiSession.self, from: data),
+        guard let session = try? AlpsmigoCore.read(SkiSession.self, from: url),
               session.segments.allSatisfy({ $0.start >= 0 && $0.start <= $0.end && $0.end < session.points.count }) else { return nil }
         return session
     }
     private static func write<T: Encodable>(_ value: T, to url: URL) throws {
-        try JSONEncoder().encode(value).write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        try AlpsmigoCore.write(value, to: url, protection: .completeFileProtectionUntilFirstUserAuthentication)
     }
 }

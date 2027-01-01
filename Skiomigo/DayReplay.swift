@@ -1,7 +1,7 @@
 import Foundation
 
 /// Toutes les sorties d'une même journée mises bout à bout.
-struct DayTrack {
+struct DayTrack: OutingPhotoTrack {
     let points: [TrackPoint]
     let segments: [Segment]
     /// Moments sans bouger.
@@ -19,14 +19,9 @@ struct DayTrack {
         // Les trous GPS restent disponibles pour l'autre appareil.
         var blocks: [([TrackPoint], UUID)] = []
         for session in same {
-            let samples = session.points
-            guard !samples.isEmpty else { continue }
-            var start = 0
-            for i in samples.indices.dropFirst() where samples[i].time.timeIntervalSince(samples[i-1].time) > 30 {
-                blocks.append((Array(samples[start..<i]), session.id))
-                start = i
+            for range in OutingReplay.sections(session.points, split: { $1.time.timeIntervalSince($0.time) > 30 }) {
+                blocks.append((Array(session.points[range]), session.id))
             }
-            blocks.append((Array(samples[start...]), session.id))
         }
         blocks.sort { a, b in
             if a.0[0].time != b.0[0].time { return a.0[0].time < b.0[0].time }
@@ -54,9 +49,7 @@ struct DayTrack {
             }
             // Continuer le même segment sans compter le décalage entre baromètres.
             guard let next = block.firstIndex(where: { $0.time > last.time }) else { continue }
-            let a = block[next - 1], b = block[next]
-            let fraction = last.time.timeIntervalSince(a.time) / b.time.timeIntervalSince(a.time)
-            let offset = last.alt - (a.alt + fraction * (b.alt - a.alt))
+            let offset = last.alt - OutingReplay.interpolate(block, index: next - 1, at: last.time).alt
             for var point in block[next...] {
                 point.alt += offset
                 engine.add(point)
@@ -70,54 +63,8 @@ struct DayTrack {
 
     /// Dernier point enregistré à cet instant.
     func index(at time: Date) -> Int {
-        var low = 0, high = points.count - 1
-        while low < high {
-            let middle = (low + high + 1) / 2
-            if points[middle].time <= time { low = middle } else { high = middle - 1 }
-        }
-        return max(0, low)
+        OutingReplay.index(points, at: time.timeIntervalSinceReferenceDate) { $0.time.timeIntervalSinceReferenceDate } ?? 0
     }
-}
-
-/// 3 s d'ouverture, 4 respirations chiffrées, jusqu'à 6 s de replay, 4 s de bilan.
-enum StoryTiming {
-    static func selection(_ count: Int) -> [Int] {
-        guard count > 16 else { return Array(0..<count) }
-        return (0..<16).map { $0 * (count - 1) / 15 }
-    }
-    struct Candidate {
-        let date: Date
-        let lat, lon: Double
-        let score: Int
-        var burst: String? = nil
-    }
-
-    /// Choisir d’abord la meilleure couverture puis répartir les prises dans le temps et l’espace.
-    static func automatic(_ items: [Candidate]) -> [Int] {
-        var remaining = Array(items.indices)
-        var selected: [Int] = []
-        var diversity = Array(repeating: 12.0, count: items.count)
-        while selected.count < 16, let best = remaining.max(by: {
-            Double(items[$0].score) + diversity[$0] < Double(items[$1].score) + diversity[$1]
-        }) {
-            selected.append(best)
-            let a = items[best]
-            remaining.removeAll { i in
-                let b = items[i]
-                let seconds = abs(a.date.timeIntervalSince(b.date))
-                let meters = Geo.distance(a.lat, a.lon, b.lat, b.lon)
-                if i == best || (a.burst != nil && a.burst == b.burst)
-                    || seconds < 90 || (seconds < 900 && meters < 120) { return true }
-                let variety = min(7, seconds / 600) + min(5, meters / 200)
-                diversity[i] = min(diversity[i], variety)
-                return false
-            }
-        }
-        return selected.sorted { items[$0].date < items[$1].date }
-    }
-
-    static func slot(_ count: Int) -> Double { min(6, 37 / Double(max(1, count))) }
-    static func beat(content: Double) -> Double { max(2.25, (31 - 7 - content) / 4) }
 }
 
 /// Seuls les bilans restent en mémoire dans le Journal.

@@ -14,6 +14,144 @@ LANGUAGES = ("en", "nl", "it", "de")
 
 # français | anglais | néerlandais | italien | allemand
 APP = """
+Recentrer|Recenter|Centreren|Ricentra|Zentrieren
+Course ou ski libre|Race or free ski|Race of vrij skiën|Gara o sci libero|Rennen oder freies Fahren
+Jouer en 3D|Play in 3D|Speel in 3D|Gioca in 3D|In 3D spielen
+Cette piste ne peut pas être jouée.|This run is unavailable in the game.|Deze piste is niet beschikbaar in het spel.|Questa pista non è disponibile nel gioco.|Diese Piste ist im Spiel nicht verfügbar.
+Pays|Country|Land|Paese|Land
+Tous les pays|All countries|Alle landen|Tutti i paesi|Alle Länder
+Sélection|Top picks|Aanraders|In evidenza|Empfehlungen
+Changer de station|Change resort|Ander skigebied|Cambia località|Skigebiet wechseln
+Rechercher une piste|Search runs|Zoek een piste|Cerca una pista|Piste suchen
+Pistes et remontées|Runs and lifts|Pistes en liften|Piste e impianti|Pisten und Lifte
+Tronçon|Section|Gedeelte|Tratto|Abschnitt
+À proximité|Nearby|In de buurt|Qui vicino|In der Nähe
+Voir la fiche|View details|Details|Dettagli|Details
+Joystick|Joystick|Joystick|Joystick|Joystick
+Arcade|Arcade|Arcade|Arcade|Arcade
+Entraînement|Training|Training|Allenamento|Training
+Poudreuse|Powder|Poedersneeuw|Neve fresca|Tiefschnee
+Pas de piste assez longue et pentue pour une course ici.|No run here is long and steep enough for a race.|Hier is geen piste lang en steil genoeg voor een race.|Qui nessuna pista è abbastanza lunga e ripida per una gara.|Hier ist keine Piste lang und steil genug für ein Rennen.
+Entraînement : vitesse limitée, piquets sans chute, hors Top 10.|Training: limited speed, no falls on poles, not in the Top 10.|Training: beperkte snelheid, geen val bij paaltjes, niet in de Top 10.|Allenamento: velocità limitata, nessuna caduta sui paletti, fuori dalla Top 10.|Training: begrenztes Tempo, keine Stürze an Stangen, nicht in den Top 10.
+Deux flèches|Two arrows|Twee pijlen|Due frecce|Zwei Pfeile
+1 pouce|1 thumb|1 duim|1 pollice|1 Daumen
+Direction|Steering|Besturing|Sterzo|Lenkung
+Inclinaison|Tilt|Kantelen|Inclinazione|Neigung
+Sensibilité des virages|Steering sensitivity|Stuurgevoeligheid|Sensibilità di sterzata|Lenkempfindlichkeit
+Douce|Gentle|Rustig|Dolce|Sanft
+Normale|Normal|Normaal|Normale|Normal
+Directe|Direct|Direct|Diretta|Direkt
+Réglages du jeu|Game settings|Spelinstellingen|Impostazioni di gioco|Spieleinstellungen
+Plans|Maps|Kaarten|Mappe|Karten
+Plan|Map|Kaart|Mappa|Karte
+Suivi|Track|Volgen|Traccia|Tracking
+Suivi GPS|GPS tracking|GPS-tracking|Tracciamento GPS|GPS-Tracking
+Explorez les stations et les remontées, puis rejouez les pistes en 3D.|Explore resorts and lifts, then ski the runs in 3D.|Ontdek skigebieden en liften en ski daarna de pistes in 3D.|Esplora le stazioni e gli impianti, poi scia sulle piste in 3D.|Entdecke Skigebiete und Lifte und fahre die Pisten in 3D.
+Grands domaines européens|Major European ski areas|Grote Europese skigebieden|Grandi comprensori europei|Große europäische Skigebiete
+Exploration|Exploration|Verkenning|Esplorazione|Erkundung
+Aujourd’hui|Today|Vandaag|Oggi|Heute
+Cette saison|This season|Dit seizoen|Questa stagione|Diese Saison
+Carte|Map|Kaart|Mappa|Karte
+Analyse des sorties…|Analyzing outings…|Tochten analyseren…|Analisi delle uscite…|Touren werden ausgewertet…
+Aucune piste nommée|No named runs|Geen pistes met naam|Nessuna pista con nome|Keine benannten Pisten
+Remontées|Lifts|Liften|Impianti|Lifte
+Gris : à découvrir. Pointillés : passage partiel. Trait plein dès 80 % du tracé. Estimation GPS par nom, hors tronçons anonymes.|Gray means unexplored, dashed means partial and solid means at least 80% covered. GPS estimate grouped by name. Unnamed sections excluded.|Grijs is onontdekt, gestippeld is gedeeltelijk en vol is minstens 80% afgelegd. GPS-schatting per naam, zonder naamloze stukken.|Grigio per i percorsi da scoprire, tratteggio per quelli parziali, linea continua da 80% in su. Stima GPS per nome, esclusi i tratti senza nome.|Grau bedeutet unentdeckt, gestrichelt teilweise und durchgezogen mindestens 80 % befahren. GPS-Schätzung nach Namen, ohne namenlose Abschnitte.
+Rejouer mes pistes|Play my runs|Speel mijn afdalingen|Gioca sulle mie piste|Meine Pisten spielen
+Record|Best time|Beste tijd|Record|Bestzeit
+Nouveau record|New best time|Nieuwe beste tijd|Nuovo record|Neue Bestzeit
+Sans faute|Clean run|Foutloos|Senza errori|Fehlerfrei
+Commandes et gestes|Controls and moves|Besturing en bewegingen|Comandi e gesti|Steuerung und Gesten
+Tous les gestes|All moves|Alle bewegingen|Tutti i gesti|Alle Gesten
+Un pouce de chaque côté de l’écran. Le plus simple pour commencer.|One thumb on each side of the screen. The easiest way to start.|Eén duim aan elke kant van het scherm. Het makkelijkst om te beginnen.|Un pollice per lato dello schermo. Il più semplice per iniziare.|Ein Daumen auf jeder Seite. Am einfachsten für den Anfang.
+Posez un pouce n’importe où et glissez pour orienter les skis.|Rest a thumb anywhere and slide to aim the skis.|Leg een duim ergens neer en schuif om de ski’s te richten.|Appoggia un pollice ovunque e scorri per orientare gli sci.|Daumen beliebig auflegen und schieben, um die Ski zu lenken.
+Pouce gauche pour orienter les skis, pouce droit sur − et +.|Left thumb aims the skis, right thumb on − and +.|Linkerduim richt de ski’s, rechterduim op − en +.|Pollice sinistro per orientare gli sci, destro su − e +.|Linker Daumen lenkt die Ski, rechter Daumen auf − und +.
+Penchez le téléphone pour tourner. Votre tenue au départ sert de repère.|Tilt the phone to turn. How you hold it at the start is the reference.|Kantel de telefoon om te sturen. Je houding bij de start is het uitgangspunt.|Inclina il telefono per curvare. La posizione alla partenza fa da riferimento.|Telefon neigen zum Lenken. Die Haltung beim Start ist der Bezugspunkt.
+Trois lignes, le skieur y va tout seul. Hors Top 10.|Three lanes, the skier gets there alone. Not in the Top 10.|Drie lijnen, de skiër gaat er zelf heen. Niet in de Top 10.|Tre linee, lo sciatore ci va da solo. Fuori dalla Top 10.|Drei Linien, der Skifahrer fährt selbst hin. Nicht in den Top 10.
+Aller plus vite|Go faster|Sneller gaan|Andare più veloci|Schneller fahren
+Accélérer : tenez +, le skieur passe en schuss complet.|Speed up: hold + for a full tuck.|Versnellen: houd + vast voor volledige schuss.|Accelerare: tieni + per la posizione a uovo completa.|Beschleunigen: + halten für die volle Hocke.
+Accélérer : ne freinez pas et tournez doucement, le skieur file en schuss.|Speed up: don’t brake and turn gently, the skier tucks.|Versnellen: niet remmen en rustig sturen, de skiër gaat in schuss.|Accelerare: non frenare e curva dolcemente, lo sciatore va a uovo.|Beschleunigen: nicht bremsen und sanft lenken, der Fahrer geht in die Hocke.
+Tenez une flèche. La courbe se serre et la vitesse reste.|Hold an arrow. The turn tightens and you keep your speed.|Houd een pijl vast. De bocht wordt krapper en je houdt je snelheid.|Tieni una freccia. La curva si stringe e la velocità resta.|Pfeil halten. Der Schwung wird enger, das Tempo bleibt.
+Glissez le pouce d’un côté et tenez. La courbe se serre et la vitesse reste.|Slide your thumb to one side and hold. The turn tightens and you keep your speed.|Schuif je duim opzij en houd vast. De bocht wordt krapper en je houdt je snelheid.|Scorri il pollice di lato e tieni. La curva si stringe e la velocità resta.|Daumen zur Seite schieben und halten. Der Schwung wird enger, das Tempo bleibt.
+Penchez le téléphone et tenez. La courbe se serre et la vitesse reste.|Tilt the phone and hold. The turn tightens and you keep your speed.|Kantel de telefoon en houd vast. De bocht wordt krapper en je houdt je snelheid.|Inclina il telefono e tieni. La curva si stringe e la velocità resta.|Telefon neigen und halten. Der Schwung wird enger, das Tempo bleibt.
+Balayez ou touchez un côté.|Swipe or tap one side.|Veeg of tik op een kant.|Scorri o tocca un lato.|Zu einer Seite wischen oder tippen.
+Sauter plus loin|Jump further|Verder springen|Saltare più lontano|Weiter springen
+Arrivez en schuss. Sur un tremplin ou juste avant une bosse, faites le geste de frein : c’est l’appel, il ne ralentit pas.|Arrive tucked. On a ramp or just before a bump, make the brake move: it’s the take-off push and doesn’t slow you.|Kom aan in schuss. Maak op een schans of vlak voor een bult de rembeweging: dat is de afzet, je remt niet af.|Arriva a uovo. Su un trampolino o poco prima di un dosso fai il gesto del freno: è lo stacco, non rallenta.|In der Hocke anfahren. Auf einer Schanze oder kurz vor einer Welle die Bremsgeste machen: das ist der Absprung und bremst nicht.
+En l’air, appuyez tôt : gauche ou droite pour un 360, geste de frein pour un salto.|In the air, press early: left or right for a 360, brake move for a flip.|Druk vroeg in de lucht: links of rechts voor een 360, rembeweging voor een salto.|In aria premi presto: sinistra o destra per un 360, gesto del freno per un salto.|In der Luft früh drücken: links oder rechts für einen 360, Bremsgeste für einen Salto.
+Passez entre les fanions. En toucher un fait tomber, passer à côté coûte 3 s.|Go between the flags. Touching one makes you fall, going around costs 3 s.|Ga tussen de vlaggen door. Aanraken is vallen, ernaast kost 3 s.|Passa tra le bandierine. Toccarne una fa cadere, passare fuori costa 3 s.|Zwischen den Flaggen durchfahren. Berühren heißt Sturz, daneben kostet 3 s.
+Essayer dans le tutoriel|Try it in the tutorial|Proberen in de uitleg|Prova nel tutorial|Im Tutorial ausprobieren
+Dans la porte !|Into the gate!|In de poort!|Nella porta!|Ins Tor!
+Piquet touché !|Pole hit!|Paal geraakt!|Palo toccato!|Stange berührt!
+Porte manquée : 3 s. Piquet ou fanion touché : chute ! Jouez à l’arrêt.|Missed gate: 3 s. Hit a pole or flag: you fall! Play while stopped.|Gemiste poort: 3 s. Paal of vlag geraakt: val! Speel als je stilstaat.|Porta mancata: 3 s. Palo o bandierina toccati: caduta! Gioca da fermo.|Tor verpasst: 3 s. Stange oder Flagge berührt: Sturz! Nur im Stand spielen.
+Tutoriel|Tutorial|Uitleg|Tutorial|Tutorial
+Passer|Skip|Overslaan|Salta|Überspringen
+Changer de ligne|Change line|Van lijn wisselen|Cambiare linea|Linie wechseln
+Virage carvé|Carved turn|Gecarvede bocht|Curva in conduzione|Gecarvter Schwung
+Virage en schuss|Tucked turn|Bocht in schuss|Curva a uovo|Schwung in der Hocke
+Virage dérapé|Skidded turn|Slippende bocht|Curva in derapata|Gedrifteter Schwung
+Freiner|Brake|Remmen|Frenare|Bremsen
+Figure|Trick|Truc|Figura|Trick
+Bravo, à vous de jouer !|Well done, over to you!|Goed gedaan, nu jij!|Bravo, ora tocca a te!|Gut gemacht, jetzt bist du dran!
+Tenez la flèche gauche, puis la droite. La vitesse reste.|Hold the left arrow, then the right. You keep your speed.|Houd de linkerpijl vast, dan de rechter. Je houdt je snelheid.|Tieni la freccia sinistra, poi la destra. La velocità resta.|Halte den linken Pfeil, dann den rechten. Das Tempo bleibt.
+Glissez le pouce à gauche, puis à droite. La vitesse reste.|Slide your thumb left, then right. You keep your speed.|Schuif je duim naar links, dan naar rechts. Je houdt je snelheid.|Scorri il pollice a sinistra, poi a destra. La velocità resta.|Schiebe den Daumen nach links, dann nach rechts. Das Tempo bleibt.
+Penchez le téléphone à gauche, puis à droite. La vitesse reste.|Tilt the phone left, then right. You keep your speed.|Kantel de telefoon naar links, dan naar rechts. Je houdt je snelheid.|Inclina il telefono a sinistra, poi a destra. La velocità resta.|Neige das Telefon nach links, dann nach rechts. Das Tempo bleibt.
+Balayez à gauche, puis à droite.|Swipe left, then right.|Veeg naar links, dan naar rechts.|Scorri a sinistra, poi a destra.|Wische nach links, dann nach rechts.
+Gardez + appuyé et tournez doucement : le skieur reste groupé et file.|Keep + pressed and turn gently: the skier stays tucked and flies along.|Houd + ingedrukt en stuur rustig: de skiër blijft in schuss en schiet vooruit.|Tieni premuto + e curva dolcemente: lo sciatore resta a uovo e fila.|Halte + gedrückt und lenke sanft: Der Skifahrer bleibt in der Hocke und wird schnell.
+Tournez doucement, sans insister : le skieur reste groupé et file.|Turn gently, with short presses: the skier stays tucked and flies along.|Stuur rustig en kort: de skiër blijft in schuss en schiet vooruit.|Curva dolcemente, senza insistere: lo sciatore resta a uovo e fila.|Lenke sanft und kurz: Der Skifahrer bleibt in der Hocke und wird schnell.
+Tenez une flèche, puis posez l’autre pouce : les skis partent en travers.|Hold an arrow, then add the other thumb: the skis swing sideways.|Houd een pijl vast en zet je andere duim erbij: de ski’s gaan dwars.|Tieni una freccia, poi appoggia l’altro pollice: gli sci si mettono di traverso.|Halte einen Pfeil, dann den anderen Daumen dazu: Die Ski stellen sich quer.
+Tournez et appuyez sur − : les skis partent en travers.|Turn and press −: the skis swing sideways.|Stuur en druk op −: de ski’s gaan dwars.|Curva e premi −: gli sci si mettono di traverso.|Lenke und drücke −: Die Ski stellen sich quer.
+Penchez le téléphone et touchez l’écran : les skis partent en travers.|Tilt the phone and touch the screen: the skis swing sideways.|Kantel de telefoon en raak het scherm aan: de ski’s gaan dwars.|Inclina il telefono e tocca lo schermo: gli sci si mettono di traverso.|Neige das Telefon und berühre den Bildschirm: Die Ski stellen sich quer.
+Tournez et glissez vers le bas : les skis partent en travers.|Turn and drag down: the skis swing sideways.|Stuur en schuif omlaag: de ski’s gaan dwars.|Curva e scorri verso il basso: gli sci si mettono di traverso.|Lenke und ziehe nach unten: Die Ski stellen sich quer.
+Posez les deux pouces en même temps.|Press with both thumbs at once.|Zet beide duimen tegelijk neer.|Appoggia i due pollici insieme.|Lege beide Daumen gleichzeitig auf.
+Tout droit, appuyez sur −.|Going straight, press −.|Rechtdoor: druk op −.|In linea retta, premi −.|Geradeaus: drücke −.
+Tout droit, touchez l’écran.|Going straight, touch the screen.|Rechtdoor: raak het scherm aan.|In linea retta, tocca lo schermo.|Geradeaus: berühre den Bildschirm.
+Tout droit, glissez vers le bas.|Going straight, drag down.|Rechtdoor: schuif omlaag.|In linea retta, scorri verso il basso.|Geradeaus: ziehe nach unten.
+Prenez un tremplin. Dès que vous volez, appuyez à gauche ou à droite : 360 !|Take a jump. As soon as you’re in the air, press left or right: 360!|Neem een schans. Druk zodra je vliegt links of rechts: 360!|Prendi un salto. Appena sei in aria, premi a sinistra o a destra: 360!|Nimm eine Schanze. Sobald du fliegst, drücke links oder rechts: 360!
+max %lld|max %lld|max %lld|max %lld|max. %lld
+Aucune porte, choisissez votre ligne. Jouez à l’arrêt.|No gates, pick your own line. Play only when stationary.|Geen poortjes, kies je eigen lijn. Speel alleen als je stilstaat.|Nessuna porta, scegli la tua linea. Gioca solo da fermo.|Keine Tore, wähle deine Linie. Nur im Stand spielen.
+Chute !|Crash!|Gevallen!|Caduta!|Sturz!
+Ski libre|Free ski|Vrij skiën|Sci libero|Freies Skifahren
+Slalom|Slalom|Slalom|Slalom|Slalom
+Géant|Giant slalom|Reuzenslalom|Gigante|Riesenslalom
+Super-G|Super-G|Super-G|Super-G|Super-G
+Course de descente|Downhill|Afdaling|Discesa libera|Abfahrtslauf
+Partez !|Go!|Start!|Via!|Los!
+Son|Sound|Geluid|Audio|Ton
+Pente|Slope|Helling|Pendenza|Gefälle
+Alpin|Alpine|Alpine|Alpino|Alpin
+Télémark|Telemark|Telemark|Telemark|Telemark
+Monoski|Monoski|Monoski|Monosci|Monoski
+Surf|Snowboard|Snowboard|Snowboard|Snowboard
+Objectif|Goal|Doel|Obiettivo|Ziel
+Chrono|Time|Tijd|Tempo|Zeit
+Sauts|Jumps|Sprongen|Salti|Sprünge
+Impulsion|Pop|Afzet|Stacco|Absprung
+Réception propre|Clean landing|Schone landing|Atterraggio pulito|Saubere Landung
+Arrivez en schuss et faites le geste de frein sur la bosse ou le tremplin. Jouez à l’arrêt.|Arrive tucked and make the brake move on the bump or ramp. Play only when stationary.|Kom aan in schuss en maak de rembeweging op de bult of schans. Speel alleen als je stilstaat.|Arriva a uovo e fai il gesto del freno sul dosso o sul trampolino. Gioca solo da fermo.|In der Hocke anfahren und auf Welle oder Schanze die Bremsgeste machen. Nur im Stand spielen.
+Top 10|Top 10|Top 10|Top 10|Top 10
+MEILLEURS SKIEURS|HIGH SCORES|TOPSCORES|MIGLIORI SCIATORI|BESTENLISTE
+TABLEAU INDISPONIBLE|SCOREBOARD UNAVAILABLE|SCOREBORD NIET BESCHIKBAAR|CLASSIFICA NON DISPONIBILE|RANGLISTE NICHT VERFÜGBAR
+Votre record reste enregistré sur cet appareil.|Your best result is still saved on this device.|Je record blijft op dit apparaat bewaard.|Il tuo record resta salvato su questo dispositivo.|Dein Rekord bleibt auf diesem Gerät gespeichert.
+RANG %lld|RANK %lld|PLAATS %lld|POSIZIONE %lld|RANG %lld
+VOTRE PSEUDO|YOUR NICKNAME|JE BIJNAAM|IL TUO NICKNAME|DEIN SPITZNAME
+Musique|Music|Muziek|Musica|Musik
+%lld pts|%lld pts|%lld ptn|%lld pti|%lld Pkt.
+%lld PTS|%lld PTS|%lld PTN|%lld PTI|%lld PKT
+PSEUDO|NICKNAME|BIJNAAM|NICKNAME|SPITZNAME
+Choisissez un autre pseudo.|Choose a different nickname.|Kies een andere bijnaam.|Scegli un altro nickname.|Wähle einen anderen Spitznamen.
+PUBLIER|SUBMIT|PUBLICEREN|PUBBLICA|VERÖFFENTLICHEN
+Pseudo, score, discipline et piste seront publics sur kilomigo.com. Évitez votre vrai nom. Aucune position GPS n’est envoyée.|Your nickname, score, discipline and run will be public on kilomigo.com. Avoid using your real name. No GPS location is sent.|Je bijnaam, score, discipline en piste worden openbaar op kilomigo.com. Gebruik liever niet je echte naam. Er wordt geen gps-locatie verzonden.|Nickname, punteggio, disciplina e pista saranno pubblici su kilomigo.com. Evita il tuo vero nome. Nessuna posizione GPS viene inviata.|Spitzname, Ergebnis, Disziplin und Piste werden auf kilomigo.com veröffentlicht. Verwende lieber nicht deinen echten Namen. Es wird kein GPS-Standort gesendet.
+Médaille d’or|Gold medal|Gouden medaille|Medaglia d’oro|Goldmedaille
+Médaille d’argent|Silver medal|Zilveren medaille|Medaglia d’argento|Silbermedaille
+Médaille de bronze|Bronze medal|Bronzen medaille|Medaglia di bronzo|Bronzemedaille
+Portes|Gates|Poortjes|Porte|Tore
+Glissez pour passer entre les fanions. Jouez uniquement en sécurité, loin de l’embarquement et du débarquement.|Drag to ski between the flags. Only play when safe, away from lift boarding and unloading.|Veeg om tussen de vlaggen te skiën. Speel alleen als het veilig is, niet bij het in- of uitstappen.|Scorri per passare tra le bandiere. Gioca solo in sicurezza, lontano da imbarco e sbarco.|Wische, um zwischen den Fahnen zu fahren. Spiele nur in sicherer Umgebung, nicht beim Ein- oder Aussteigen.
+Rejouer|Play again|Opnieuw spelen|Rigioca|Erneut spielen
+Reprendre|Resume|Hervatten|Riprendi|Fortsetzen
+Jouer|Play|Spelen|Gioca|Spielen
+Choisir une piste|Choose a run|Kies een piste|Scegli una pista|Piste wählen
+Tronçon %lld|Section %lld|Traject %lld|Tratto %lld|Abschnitt %lld
+Relief estimé|Estimated terrain|Geschat reliëf|Rilievo stimato|Geschätztes Gelände
+Tracé GPS insuffisant|Not enough GPS data|Onvoldoende GPS-gegevens|Dati GPS insufficienti|Zu wenige GPS-Daten
 Ma saison|My season|Mijn seizoen|La mia stagione|Meine Saison
 %@ m de dénivelé|%@ m vertical|%@ m hoogteverschil|%@ m di dislivello|%@ Höhenmeter
 %1$@ · %2$lld tronçons · %3$lld remontées|%1$@ · %2$lld sections · %3$lld lifts|%1$@ · %2$lld trajecten · %3$lld liften|%1$@ · %2$lld tratti · %3$lld impianti|%1$@ · %2$lld Abschnitte · %3$lld Lifte
@@ -62,6 +200,7 @@ En direct de la montre|Live from the watch|Live van de watch|In diretta dall'oro
 Enregistre les sorties de l'iPhone comme entraînements et lit votre poids.|Saves iPhone sessions as workouts and reads your weight.|Bewaart iPhone-sessies als work-outs en leest je gewicht.|Salva le uscite dell'iPhone come allenamenti e legge il tuo peso.|Speichert iPhone-Skitage als Trainings und liest dein Gewicht.
 Enregistrement|Recording|Opname|Registrazione|Aufzeichnung
 Enregistrée dans Santé|Saved to Health|Bewaard in Gezondheid|Salvata in Salute|In Health gespeichert
+Lumière du soir|Evening light|Avondlicht|Luce serale|Abendlicht
 Éclaircies|Sunny spells|Opklaringen|Schiarite|Aufheiterungen
 Fermer|Close|Sluit|Chiudi|Schließen
 Grand soleil|Sunny|Zonnig|Soleggiato|Sonnig
@@ -103,7 +242,7 @@ Saison|Season|Seizoen|Stagione|Saison
 Sert à estimer les calories sur iPhone. La montre utilise ses propres mesures.|Used to estimate calories on iPhone. The watch uses its own measurements.|Om calorieën op de iPhone te schatten. De watch gebruikt eigen metingen.|Serve a stimare le calorie su iPhone. L'orologio usa le proprie misurazioni.|Zur Kalorienschätzung auf dem iPhone. Die Watch nutzt eigene Messwerte.
 Ski|Ski|Ski|Sci|Ski
 Sorties|Sessions|Sessies|Uscite|Skitage
-Station ou département|Resort or département|Skigebied of departement|Località o dipartimento|Skigebiet oder Département
+Station, région ou pays|Resort, region or country|Skigebied, regio of land|Località, regione o paese|Skigebiet, Region oder Land
 Station par défaut|Default resort|Standaardgebied|Località predefinita|Standard-Skigebiet
 Stations|Resorts|Skigebieden|Località|Skigebiete
 Suivre le skieur|Follow the skier|Volg de skiër|Segui lo sciatore|Skifahrer folgen
@@ -274,7 +413,7 @@ Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.|Skiomigo 
 Webcams|Webcams|Webcams|Webcam|Webcams
 Webcams · %@|Webcams · %@|Webcams · %@|Webcam · %@|Webcams · %@
 max %@|max %@|max. %@|max %@|max. %@
-Aucun compte, aucune publicité, aucun suivi publicitaire. Les sorties GPS et les statistiques sont enregistrées sur l’appareil et transférées de la montre à l’iPhone jumelé. Skiomigo ne gère aucun serveur.|No account, ads or ad tracking. GPS tracks and statistics are saved on your device and sent from the watch to your paired iPhone. Skiomigo runs no servers.|Geen account, advertenties of reclametracking. Gps-routes en statistieken worden op je apparaat bewaard en van je Watch naar je gekoppelde iPhone gestuurd. Skiomigo beheert geen servers.|Nessun account, pubblicità o tracciamento pubblicitario. Tracce GPS e statistiche sono salvate sul dispositivo e inviate dall’orologio all’iPhone abbinato. Skiomigo non gestisce server.|Kein Konto, keine Werbung und kein Werbetracking. GPS-Routen und Statistiken werden lokal gespeichert und von der Watch an das gekoppelte iPhone übertragen. Skiomigo betreibt keine eigenen Server.
+Aucun compte, aucune publicité, aucun suivi publicitaire. Les sorties GPS et les statistiques sont enregistrées sur l’appareil et transférées de la montre à l’iPhone jumelé.|No account, ads or ad tracking. GPS tracks and statistics are saved on your device and sent from the watch to your paired iPhone.|Geen account, advertenties of reclametracking. Gps-routes en statistieken worden op je apparaat bewaard en van je Watch naar je gekoppelde iPhone gestuurd.|Nessun account, pubblicità o tracciamento pubblicitario. Tracce GPS e statistiche sono salvate sul dispositivo e inviate dall’orologio all’iPhone abbinato.|Kein Konto, keine Werbung und kein Werbetracking. GPS-Routen und Statistiken werden lokal gespeichert und von der Watch an das gekoppelte iPhone übertragen.
 Supprimez une sortie dans le Journal. La copie de la montre reste jusqu’à la suppression de ses données. Gérez les autorisations dans Réglages et les entraînements dans Santé.|Delete a session in the log. The watch copy remains until you delete its app data. Manage permissions in Settings and workouts in Health.|Verwijder een sessie in het logboek. De kopie op de Watch blijft staan tot je de appgegevens verwijdert. Beheer rechten in Instellingen en trainingen in Gezondheid.|Elimina un’uscita dal diario. La copia sull’orologio resta finché non ne elimini i dati. Gestisci i permessi in Impostazioni e gli allenamenti in Salute.|Lösche eine Aufzeichnung im Tagebuch. Die Kopie auf der Watch bleibt erhalten, bis du die App-Daten dort löschst. Verwalte Berechtigungen in den Einstellungen und Trainings in Health.
 Avec votre autorisation, l’iPhone lit et mémorise le poids pour estimer les calories. La montre lit le pouls et les calories. Santé peut recevoir les entraînements et le parcours de l’iPhone.|With permission, your iPhone reads and stores your weight to estimate calories. The watch reads heart rate and calories. Health can receive workouts and the iPhone route.|Met toestemming leest en bewaart je iPhone je gewicht om calorieën te schatten. De Watch leest hartslag en calorieën. Gezondheid kan trainingen en de iPhone-route ontvangen.|Con il tuo consenso, iPhone legge e salva il peso per stimare le calorie. L’orologio legge frequenza cardiaca e calorie. Salute può ricevere allenamenti e percorso di iPhone.|Mit deiner Erlaubnis liest und speichert das iPhone dein Gewicht zur Kalorienschätzung. Die Watch liest Puls und Kalorien. Health kann Trainings und die iPhone-Route empfangen.
 La météo utilise les dates, une altitude arrondie et une position à deux décimales. Open-Meteo peut conserver des journaux techniques avec adresse IP et coordonnées pendant 90 jours. Désactivez la météo dans les réglages de Skiomigo.|Weather uses dates, rounded elevation and location to two decimal places. Open-Meteo may keep technical logs with IP addresses and coordinates for 90 days. Disable weather in Skiomigo settings.|Voor het weer worden datums, afgeronde hoogte en locatie met twee decimalen gebruikt. Open-Meteo kan technische logs met IP-adressen en coördinaten 90 dagen bewaren. Zet het weer uit in de instellingen van Skiomigo.|Il meteo usa date, altitudine arrotondata e coordinate a due decimali. Open-Meteo può conservare log tecnici con indirizzi IP e coordinate per 90 giorni. Disattiva il meteo nelle impostazioni di Skiomigo.|Für das Wetter werden Datum, gerundete Höhe und Koordinaten mit zwei Dezimalstellen verwendet. Open-Meteo kann Protokolle mit IP-Adressen und Koordinaten 90 Tage speichern. Du kannst das Wetter in den Skiomigo-Einstellungen ausschalten.
@@ -336,6 +475,7 @@ La dernière vidéo reste dans le Journal jusqu’à son retrait ou son remplace
 
 APP += """
 Si activée, la météo envoie les dates, la position et l’altitude arrondies à Open-Meteo. Ses journaux peuvent garder l’adresse IP et les coordonnées pendant 90 jours.|If enabled, weather sends dates, rounded location and rounded altitude to Open-Meteo. Logs may retain your IP address and coordinates for 90 days.|Indien ingeschakeld stuurt de weerfunctie datums, afgeronde locatie en hoogte naar Open-Meteo. Logs kunnen je IP-adres en coördinaten 90 dagen bewaren.|Se attivo, il meteo invia date, posizione e altitudine arrotondate a Open-Meteo. I registri possono conservare indirizzo IP e coordinate per 90 giorni.|Wenn aktiviert, sendet die Wetterfunktion Datum, gerundeten Standort und gerundete Höhe an Open-Meteo. IP-Adresse und Koordinaten können 90 Tage protokolliert werden.
+Le Top 10 du jeu contacte kilomigo.com à son ouverture. Rien n’est publié sans toucher Publier : pseudo, score, discipline et piste. Pour retirer un score, écrivez-nous.|The game’s Top 10 contacts kilomigo.com when opened. Nothing is published unless you tap Publish: nickname, score, discipline and run. To remove a score, write to us.|De Top 10 van het spel maakt bij openen verbinding met kilomigo.com. Er wordt niets gepubliceerd zonder op Publiceren te tikken: bijnaam, score, discipline en piste. Schrijf ons om een score te laten verwijderen.|La Top 10 del gioco contatta kilomigo.com all’apertura. Nulla viene pubblicato senza toccare Pubblica: nickname, punteggio, disciplina e pista. Per rimuovere un punteggio, scrivici.|Die Top 10 des Spiels kontaktiert beim Öffnen kilomigo.com. Ohne Tippen auf Veröffentlichen wird nichts publiziert: Spitzname, Ergebnis, Disziplin und Piste. Zum Entfernen eines Ergebnisses schreib uns.
 Mentions légales|Legal notice|Juridische informatie|Note legali|Impressum
 Projet personnel édité sous le pseudonyme Biohospitalix. Hébergement du site sur GitHub Pages.|Personal project published under the pseudonym Biohospitalix. Website hosted on GitHub Pages.|Persoonlijk project gepubliceerd onder het pseudoniem Biohospitalix. Site gehost op GitHub Pages.|Progetto personale pubblicato con lo pseudonimo Biohospitalix. Sito ospitato su GitHub Pages.|Privates Projekt unter dem Pseudonym Biohospitalix. Hosting über GitHub Pages.
 GitHub enregistre les adresses IP des visiteurs du site pour la sécurité. Les contributions au dépôt sont publiques. Apple traite les diagnostics et retours TestFlight.|GitHub logs website visitors’ IP addresses for security. Repository contributions are public. Apple processes TestFlight diagnostics and feedback.|GitHub registreert IP-adressen van bezoekers voor de beveiliging. Bijdragen aan de repository zijn openbaar. Apple verwerkt diagnostiek en feedback via TestFlight.|GitHub registra gli indirizzi IP dei visitatori per la sicurezza. I contributi al repository sono pubblici. Apple tratta dati diagnostici e feedback di TestFlight.|GitHub speichert IP-Adressen der Seitenbesucher zur Sicherheit. Beiträge im Repository sind öffentlich. Apple verarbeitet Diagnosedaten und Feedback über TestFlight.
@@ -353,6 +493,69 @@ Sans nouvelles : ouvrez Skiomigo|No updates: open Skiomigo|Geen updates: open Sk
 """
 WATCH += """
 Démarrer sur la montre|Start on Watch|Starten op Watch|Avvia su Watch|Auf der Watch starten
+"""
+
+APP += """
+Remontée mécanique|Ski lift|Skilift|Impianto di risalita|Liftanlage
+Remontées mécaniques|Ski lifts|Skiliften|Impianti di risalita|Liftanlagen
+Télésiège|Chairlift|Stoeltjeslift|Seggiovia|Sessellift
+Téléski|Surface lift|Sleeplift|Sciovia|Schlepplift
+Téléski à assiette|Platter lift|Pannenkoeklift|Sciovia a piattello|Tellerlift
+Téléski classé difficile|Surface lift rated difficult|Sleeplift, als moeilijk aangeduid|Sciovia classificata difficile|Schlepplift, als schwierig eingestuft
+Arbalète|T-bar|Ankerlift|Sciovia ad ancora|Ankerlift
+Fil neige|Rope tow|Touwlift|Manovia|Seillift
+Tapis roulant|Magic carpet|Lopende band|Tappeto mobile|Förderband
+Télécabine|Gondola lift|Gondelbaan|Cabinovia|Gondelbahn
+Télémix|Hybrid lift|Gecombineerde stoeltjes- en gondellift|Telemix|Kombibahn
+Téléphérique|Cable car|Kabelbaan|Funivia|Pendelbahn
+Funiculaire|Funicular|Kabelspoorweg|Funicolare|Standseilbahn
+Train|Train|Trein|Treno|Zug
+Station|Resort|Skigebied|Stazione sciistica|Skigebiet
+Constructeur|Manufacturer|Fabrikant|Costruttore|Hersteller
+Exploitant|Operator|Exploitant|Gestore|Betreiber
+Exploitation|Operation|Exploitatie|Esercizio|Betrieb
+Exploitation nocturne déclarée|Night operation declared|Avondexploitatie opgegeven|Esercizio notturno dichiarato|Nachtbetrieb gemeldet
+Année de pose|Year installed|Bouwjaar|Anno di installazione|Baujahr
+Mise en service|Opened|In gebruik sinds|Entrata in servizio|Inbetriebnahme
+Attache|Grip|Klem|Ammorsamento|Klemme
+Débrayable|Detachable|Ontkoppelbaar|Ad ammorsamento automatico|Kuppelbar
+Fixe|Fixed|Vast|Fisso|Fix
+Débit|Capacity|Capaciteit|Portata|Förderleistung
+Débit en montée|Uphill capacity|Capaciteit bergop|Portata in salita|Förderleistung bergauf
+Débit en descente|Downhill capacity|Capaciteit bergaf|Portata in discesa|Förderleistung bergab
+Vitesse en montée|Uphill speed|Snelheid bergop|Velocità in salita|Geschwindigkeit bergauf
+Vitesse en descente|Downhill speed|Snelheid bergaf|Velocità in discesa|Geschwindigkeit bergab
+%@ pers./h|%@ people/h|%@ pers./u|%@ pers./h|%@ Pers./h
+%@ m/s|%@ m/s|%@ m/s|%@ m/s|%@ m/s
+Temps de trajet|Ride time|Reistijd|Durata del tragitto|Fahrzeit
+Longueur de ligne|Line length|Lengte van de lijn|Lunghezza della linea|Streckenlänge
+Distance sur la carte|Distance on the map|Afstand op de kaart|Distanza sulla mappa|Entfernung auf der Karte
+Places par véhicule|Seats per carrier|Plaatsen per voertuig|Posti per veicolo|Plätze pro Fahrzeug
+Véhicules|Carriers|Voertuigen|Veicoli|Fahrzeuge
+Bulle de protection|Weather bubble|Beschermkap|Cupola protettiva|Wetterschutzhaube
+Chauffage|Heating|Verwarming|Riscaldamento|Heizung
+Gare aval|Bottom station|Dalstation|Stazione a valle|Talstation
+Gare amont|Top station|Bergstation|Stazione a monte|Bergstation
+Gare motrice|Drive station|Aandrijfstation|Stazione motrice|Antriebsstation
+Altitude basse estimée|Estimated bottom elevation|Geschatte hoogte dalstation|Quota inferiore stimata|Geschätzte Höhe Talstation
+Altitude haute estimée|Estimated top elevation|Geschatte hoogte bergstation|Quota superiore stimata|Geschätzte Höhe Bergstation
+Tracé OpenStreetMap|OpenStreetMap route|OpenStreetMap-tracé|Tracciato OpenStreetMap|OpenStreetMap-Verlauf
+Données techniques indisponibles.|Technical data unavailable.|Technische gegevens niet beschikbaar.|Dati tecnici non disponibili.|Technische Daten nicht verfügbar.
+Sources|Sources|Bronnen|Fonti|Quellen
+Documentation|Documentation|Documentatie|Documentazione|Dokumentation
+Histoire et reportages|History and reports|Geschiedenis en reportages|Storia e reportage|Geschichte und Reportagen
+Fiche du constructeur|Manufacturer’s page|Pagina van de fabrikant|Scheda del costruttore|Seite des Herstellers
+Reportage sur Remontées-Mécaniques.net|Report on Remontées-Mécaniques.net|Reportage op Remontées-Mécaniques.net|Reportage su Remontées-Mécaniques.net|Reportage auf Remontées-Mécaniques.net
+Reportages de la station sur RM.net|Resort reports on RM.net|Reportages over het skigebied op RM.net|Reportage della stazione su RM.net|Reportagen zum Skigebiet auf RM.net
+Autre appareil du même nom sur RM.net|Another lift with the same name on RM.net|Andere lift met dezelfde naam op RM.net|Altro impianto con lo stesso nome su RM.net|Andere Anlage gleichen Namens auf RM.net
+Rechercher sur RM.net via Google|Search RM.net with Google|Zoeken op RM.net via Google|Cerca su RM.net con Google|Auf RM.net über Google suchen
+Avec reportage RM.net|With RM.net report|Met RM.net-reportage|Con reportage RM.net|Mit RM.net-Reportage
+Trier et filtrer|Sort and filter|Sorteren en filteren|Ordina e filtra|Sortieren und filtern
+Les plus anciennes en premier|Oldest first|Oudste eerst|Prima i più vecchi|Älteste zuerst
+Nom, type, constructeur ou année|Name, type, manufacturer or year|Naam, type, fabrikant of jaar|Nome, tipo, costruttore o anno|Name, Typ, Hersteller oder Jahr
+STRMTG · CAIRN n° %@|STRMTG · CAIRN no. %@|STRMTG · CAIRN nr. %@|STRMTG · CAIRN n. %@|STRMTG · CAIRN Nr. %@
+Registre du 1ᵉʳ août 2026 · Licence Ouverte 2.0|Register of August 1, 2026 · Licence Ouverte 2.0|Register van 1 augustus 2026 · Licence Ouverte 2.0|Registro del 1º agosto 2026 · Licence Ouverte 2.0|Register vom 1. August 2026 · Licence Ouverte 2.0
+Vitesses et débits autorisés au 1ᵉʳ août 2026. Les conditions du jour peuvent varier.|Authorized speeds and capacities as of August 1, 2026. Conditions on the day may differ.|Toegestane snelheden en capaciteiten per 1 augustus 2026. De situatie van de dag kan afwijken.|Velocità e portate autorizzate al 1º agosto 2026. Le condizioni del giorno possono variare.|Zugelassene Geschwindigkeiten und Förderleistungen, Stand 1. August 2026. Die Tagesbedingungen können abweichen.
 """
 
 common = table(EXTRA)

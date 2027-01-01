@@ -1,28 +1,5 @@
 import Foundation
 
-struct TrackPoint: Codable, Equatable {
-    var time: Date
-    var lat: Double
-    var lon: Double
-    /// Altitude en mètres (baromètre recalé sur le GPS quand disponible).
-    var alt: Double
-    /// Vitesse en m/s.
-    var speed: Double
-
-    func distance(to other: TrackPoint) -> Double {
-        Geo.distance(lat, lon, other.lat, other.lon)
-    }
-}
-
-enum Geo {
-    static func distance(_ lat1: Double, _ lon1: Double, _ lat2: Double, _ lon2: Double) -> Double {
-        let radians = Double.pi / 180
-        let x = (lon2 - lon1) * radians * cos((lat1 + lat2) / 2 * radians)
-        let y = (lat2 - lat1) * radians
-        return (x * x + y * y).squareRoot() * 6_371_000
-    }
-}
-
 /// Météo résumée sur la durée d'une sortie (ou à l'instant présent).
 struct Weather: Codable, Equatable {
     var temperature: Double

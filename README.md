@@ -17,7 +17,7 @@ Le [code est sous MPL 2.0](LICENSE). Le nom, le logo et les illustrations de Ski
 
 **Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.**
 
-L’application fonctionne sur iPhone, iPhone Duo et Apple Watch. Les sorties restent sur les appareils jumelés. Plans, les webcams et Photos iCloud peuvent utiliser le réseau. La météo facultative transmet à Open-Meteo des dates, une altitude arrondie et des coordonnées à deux décimales. Voir Journal → Réglages → Confidentialité.
+L’application fonctionne sur iPhone, iPhone Duo et Apple Watch. Les sorties restent sur les appareils jumelés. Plans, les webcams et Photos iCloud peuvent utiliser le réseau. La météo facultative transmet à Open-Meteo des dates, une altitude arrondie et des coordonnées à deux décimales. Le Top 10 facultatif du jeu, pas encore en service, utilisera kilomigo.com. Voir Journal → Réglages → Confidentialité.
 
 ## Assistance et tests
 
@@ -43,9 +43,12 @@ l'installation expire au bout de 7 jours (il suffit de relancer depuis Xcode).
 | `Skiomigo/` | Appli iPhone : direct, carte des pistes, journal, export GPX |
 | `SkiomigoWatch/` | Appli montre : entraînement Santé, pouls, calories, envoi à l'iPhone |
 | `Tools/` | `build_pistes.py` (données), `generate_project.py` (projet Xcode) |
-| `Tests/` | Test du moteur de calcul |
+| `Serveur/` | Top 10 facultatif du jeu, [mise en service](Serveur/README.md) |
+| `Tests/` | Tests du moteur de calcul, du jeu et des remontées |
 
 ## Mettre à jour les pistes
+**Attention, le script ci-dessous recrée le dossier `Skiomigo/Pistes`.** Lire la [procédure de reconstruction](JEU_3D.md#reconstruire-les-données-françaises) avant de le lancer.
+
 Télécharger `ski_areas.geojson`, `lifts.geojson` et `runs.geojson` (≈ 290 Mo compressés,
 une fois par jour au maximum) depuis https://openskidata.org, compressés en `.gz`, puis :
 
@@ -53,7 +56,7 @@ une fois par jour au maximum) depuis https://openskidata.org, compressés en `.g
 python3 Tools/build_pistes.py ~/Downloads/osd --countries FR
 ```
 
-Pour d'autres pays : `--countries FR,CH,IT,AT,AD,ES`.
+Pour actualiser les autres pays, suivre la [procédure européenne](JEU_3D.md#actualiser-uniquement-leurope).
 
 ## Pendant l'enregistrement
 
@@ -64,7 +67,7 @@ La carte « enneigée » est un habillage du relief, pas l'enneigement réel.
 
 ## Tester
 ```bash
-swiftc -o /tmp/enginetest Shared/Models.swift Shared/SkiEngine.swift Shared/Idle.swift Tests/main.swift && /tmp/enginetest
+swiftc -o /tmp/enginetest Shared/OutingTrack.swift Shared/OutingReplay.swift Shared/Models.swift Shared/SkiEngine.swift Shared/Idle.swift Tests/main.swift && /tmp/enginetest
 ```
 
 Au simulateur, lancer en Debug avec les arguments `-demo YES -tab journal` pour une sortie fictive.
@@ -117,3 +120,57 @@ Le montage conserve le son des extraits et alterne photos, statistiques, animati
 La descente la plus rapide affiche sa vitesse maximale pendant les six secondes du replay. À l’arrêt, l’altitude remplace le zéro et le nom de piste apparaît si le tracé permet de l’identifier.
 
 Après création, Skiomigo ajoute la vidéo à Photos avec votre autorisation. Ouvrez **Journal → Dernière vidéo** pour retrouver la copie locale, la partager, réessayer la sauvegarde ou retirer cette copie. En quittant l’écran, le rendu continue dans la limite du temps accordé par iOS. Fermer de force l’application interrompt un rendu inachevé.
+
+Le fichier AlpsmigoCore.swift est embarqué pour compiler ce dépôt seul. Dans l’espace de travail Alpsmigo, modifier la source commune dans alpsmigo/core/apple puis lancer python3 tools/core.py --sync depuis alpsmigo.
+
+Le GPS, les traces, les cartes, les photos et le replay dépendent de la source commune alpsmigo/core/outings. Pour mettre à jour les copies autonomes, lancer `python3 tools/core.py --outings --sync` depuis alpsmigo après revue des écarts.
+
+## Exploration sur iPhone
+
+Dans **Pistes → Exploration**, choisissez aujourd’hui, la saison (à partir du 1er juillet) ou toutes les saisons. Touchez une piste pour voir sa couverture estimée. Dépliez une couleur ou les remontées pour obtenir le détail par nom. Gris pour les tracés à découvrir, pointillés pour les parcours partiels, trait plein dès 80 % de couverture. Le pourcentage du domaine est la proportion de pistes validées parmi les pistes nommées retenues, hors remontées.
+
+Le calcul local relit les sorties du Journal une par une, y compris les anciennes sorties Watch déjà transférées. Il ne modifie aucun fichier. Les tracés du plan actuel sont échantillonnés tous les 12 m. Les passages répétés ne sont comptés qu’une fois. Trois positions distinctes du plan sont nécessaires. Les tronçons sans nom ou trop courts sont exclus. Les pistes homonymes d’un même domaine sont regroupées. Un changement de plan, des pistes proches ou des trous GPS peuvent modifier l’estimation.
+
+## Fiches des remontées
+
+Sur le plan des pistes, la liste des remontées donne le type, l’année, le constructeur et les données techniques disponibles, hors ligne. Sources et mise à jour dans [docs/REMONTÉES.md](docs/REMONTÉES.md).
+
+## Rejouer les pistes
+
+[Guide complet du jeu 3D, de l’exploration et du catalogue européen](JEU_3D.md) · [Tests et prévisualisation sur simulateur](JEU_3D.md#compiler-et-vérifier)
+
+- **Pistes → Jouer** ouvre les parcours du domaine, même sans sortie. Touchez une piste sur le plan avant d’ouvrir le jeu pour la retrouver en tête. Le bouton Stations du sélecteur permet de changer de domaine. Les cinq domaines mis en avant sont Tignes–Val d’Isère, La Plagne–Les Arcs (Paradiski), Les Trois Vallées, Le Grand Domaine et Les Sybelles.
+- **Journal → sortie → Rejouer mes pistes** reprend les descentes de la journée. Le menu du haut permet de passer de l’une à l’autre. Un raccourci est aussi proposé lors d’une remontée enregistrée sur iPhone.
+- **Quatre avatars** : ski alpin, télémark, monoski et surf, chacun avec sa posture, sa conduite et ses records.
+- **Cinq épreuves** : ski libre, slalom, géant, super-G et course de descente. Seules celles adaptées à la longueur, à la pente et à la couleur de la piste sont proposées.
+- **Deux objectifs** : le chrono, ou les sauts quand la piste a des tremplins.
+- Glissez pour tourner. Inclinez l’iPhone vers l’avant pour accélérer, vers vous pour freiner, ou glissez vers le haut et vers le bas si l’inclinaison est coupée. Une porte manquée coûte 3 s. Un piquet enfourché, et c’est la chute.
+- Musique originale façon console des années 90 et bruits de neige, réglables séparément.
+- Médailles, fantôme du meilleur temps et records restent sur l’appareil. Un **Top 10** façon borne d’arcade est prêt côté app. Il ne publiera un pseudo et un score que si vous touchez **Publier**. Son serveur n’est pas encore en ligne.
+- Sur iPhone Duo, la piste reste en plein écran, en portrait sur l’écran interne et en format compact sur l’écran externe. Le jeu ne lit pas la vitesse enregistrée et n’ajoute rien aux statistiques, à l’exploration ou à Santé. Ne l’utilisez pas en skiant.
+- Le relief et le masque des forêts des cinq domaines sont embarqués. La vue de jeu fonctionne hors ligne. Le bouton 3D ouvre en plus un aperçu sur Apple Plans qui peut nécessiter du réseau. Les pistes de 35 m ou moins et les zones sans relief embarqué utilisent une perspective simplifiée. Les surfaces sont ramenées à un axe approché. Les branches non jointives et les tronçons anonymes restent jouables séparément. Largeur, végétation, portes et pylônes sont illustratifs. Le jeu ne permet pas de naviguer en montagne.
+
+### Données et maintenance
+
+Sources publiques consultées le 31 décembre 2026 pour les ressources du jeu. Altitudes © IGN, RGE ALTI® via le [service altimétrique](https://cartes.gouv.fr/aide/fr/guides-utilisateur/utiliser-les-services-de-la-geoplateforme/calcul-altimetrique/). Relief et forêts © IGN, [Géoplateforme WMTS](https://data.geopf.fr/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetCapabilities), couches ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES et IGNF_MASQUE-FORET.2021-2023, [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Les tracés restent attribués à OpenStreetMap via OpenSkiData, ODbL.
+
+Après régénération des pistes, lancer `python3 Tools/build_relief.py /tmp/ski-terrain` puis `python3 Tools/build_ski_terrain.py /tmp/ski-terrain` avec NumPy et Pillow. Ces outils utilisent uniquement les géométries publiques du catalogue. Le profil de chaque piste est stocké en décimètres dans ski-relief.json, dans l’ordre du plan. Le décor de mountains.bin est échantillonné à environ 7 × 10 m près des tracés et 54 × 76 m à distance, quantifié au demi-mètre puis compressé par tuile. Le maillage 3D est simplifié pour le téléphone. Les tests contrôlent la cohérence des profils, le décodage du relief et la couverture des cinq domaines.
+
+Pour les essais Debug, utiliser `-demo YES -tab pistes -resort 68b126bc3175516c -previewExploration YES` ou `-demo YES -tab journal -previewGame YES`. Pour ouvrir une piste précise, utiliser `-demo YES -previewDomain 91c44085267ba327 -previewRun "Mont de la Guerre"`. L’option Debug `-previewPlaying YES` lance un pilotage automatique en milieu de parcours pour les captures.
+
+Le village de Saint-Sorlin-d’Arves utilise les emprises et hauteurs de la BD TOPO® © IGN, [Géoplateforme WFS](https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities), couche BDTOPO_V3:batiment, Licence Ouverte 2.0. Pour régénérer les 612 volumes simplifiés, lancer `python3 Tools/build_saint_sorlin.py /tmp/saint-sorlin.geojson`. Le script conserve en cache la réponse publique. Le jeu place les bâtiments sur son propre maillage et ajoute des toitures stylisées.
+
+Les profils détaillés se régénèrent avec `python3 Tools/build_ski_detail.py` (IGN RGE ALTI®, Licence Ouverte 2.0). Le profil d’Edelweiss à Saint-Sorlin-d’Arves utilise un échantillonnage de 5 m au maximum. Il est ignoré si le tracé change. Les portes, les tremplins et les balises de jeu sont calculées sur le tracé, leurs positions et numéros sont fictifs.
+
+En 3D, le menu météo au départ ou en pause propose des éclaircies, la lumière du soir et la neige. Ces ambiances fonctionnent hors ligne. Le soleil virtuel occupe une position fixe par ambiance, sud-est le matin et sud-ouest le soir. La simulation utilise les normales du relief et calcule le masquage du soleil le long de la piste à partir des altitudes IGN et Mapzen disponibles. Ce rendu stylisé ne prédit ni l’ensoleillement ni les conditions réelles.
+
+
+### Catalogue européen hors ligne
+
+Les 250 plans existants gardent leurs identifiants et profils IGN. Les 2 377 entrées supplémentaires se chargent par domaine dans `europe.bin`. La sélection européenne met en avant les 15 premiers selon la longueur cumulée des lignes cartographiées, hors polygones. Les domaines se recoupent, les totaux ne sont ni des kilométrages officiels ni des comptes de pistes uniques. Les surfaces sont approximées par leur axe. Le jeu utilise le profil fourni le long de la piste et un modèle de terrain distinct pour le paysage. En dehors des données de végétation IGN, les bosquets des nouveaux parcours sont illustratifs.
+
+Placer les trois exports [OpenSkiData](https://openskidata.org/) dans un dossier de cache sous les noms `ski_areas.geojson.gz`, `runs.geojson.gz` et `lifts.geojson.gz`. Depuis la racine, lancer `python3 Tools/build_ski_europe.py CACHE` puis `python3 Tools/build_europe_dem.py CACHE` avec NumPy, Pillow et curl. Conserver le cache des tuiles. Le second script produit `europe-dem.bin` une fois toutes les tuiles présentes. Le terrain utilise les zooms 9, 11 (au moins 10 tronçons) et 12 (au moins 110 tronçons), soit environ 210, 53 et 26 m dans les Alpes. Les tuiles de zoom plus fin peuvent aussi couvrir les domaines voisins. Les crêtes sont maillées plus finement à moyenne distance et la texture de roche est calculée selon la pente et la position sur le terrain.
+
+Données dérivées sous [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Data from OpenSkiData / OpenSkiMap.org, © OpenStreetMap contributors (ODbL), Skimap.org, Who's On First, © Mapterhorn.
+
+[Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), SRTM / NASA. Produced using Copernicus data and information funded by the European Union - EU-DEM layers.

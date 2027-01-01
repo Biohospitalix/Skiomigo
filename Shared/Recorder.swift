@@ -27,7 +27,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     @ObservationIgnored private var idleTimer: Timer?
 
     @ObservationIgnored private var engine = SkiEngine()
-    @ObservationIgnored private let manager = CLLocationManager()
+    @ObservationIgnored private let sensor = OutingSensor(sport: .skiing)
+    private var manager: CLLocationManager { sensor.manager }
     @ObservationIgnored private let altimeter = CMAltimeter()
     @ObservationIgnored private var relativeAltitude: Double?
     @ObservationIgnored private var altitudes = AltitudeFilter()
@@ -49,12 +50,10 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         self.store = store
         super.init()
         manager.delegate = self
-        manager.desiredAccuracy = kCLLocationAccuracyBest
-        manager.distanceFilter = kCLDistanceFilterNone
-        manager.activityType = .fitness
-        #if os(iOS)
-        manager.pausesLocationUpdatesAutomatically = false
-        #endif
+    }
+
+    var locationAuthorized: Bool {
+        manager.authorizationStatus == .authorizedAlways || manager.authorizationStatus == .authorizedWhenInUse
     }
 
     func requestAuthorization() {
@@ -91,11 +90,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         RunLoop.main.add(timer, forMode: .common)
         idleTimer = timer
         publish()
-        manager.allowsBackgroundLocationUpdates = true
-        #if os(iOS)
-        manager.showsBackgroundLocationIndicator = true
-        #endif
-        manager.startUpdatingLocation()
+        // Le baromètre est lu ici : AltitudeFilter a besoin de sa valeur brute.
+        sensor.start(barometer: false)
         if CMAltimeter.isRelativeAltitudeAvailable() {
             altimeter.startRelativeAltitudeUpdates(to: .main) { [weak self] data, _ in
                 self?.relativeAltitude = data?.relativeAltitude.doubleValue
@@ -110,8 +106,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         idleTimer?.invalidate()
         idleTimer = nil
         isRecording = false
-        manager.allowsBackgroundLocationUpdates = false
-        if viewers == 0 { manager.stopUpdatingLocation() }
+        sensor.stop(keepLocating: viewers > 0)
         altimeter.stopRelativeAltitudeUpdates()
         speed = 0
         phase = nil
@@ -147,12 +142,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         for location in locations {
             let previous = self.location
-            guard (0...40).contains(location.horizontalAccuracy), CLLocationCoordinate2DIsValid(location.coordinate),
-                  location.timestamp.timeIntervalSinceNow <= 5, location.altitude.isFinite else { continue }
-            if let previous {
-                let dt = location.timestamp.timeIntervalSince(previous.timestamp)
-                guard dt > 0, dt >= 30 || location.distance(from: previous) <= 55 * dt + 80 else { continue }
-            }
+            guard OutingGPS.accepts(location, sport: .skiing, after: previous) else { continue }
             signalLost = false
             self.location = location
             guard isRecording, let startDate, location.timestamp >= startDate else { continue }
@@ -165,7 +155,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
                 lat: location.coordinate.latitude,
                 lon: location.coordinate.longitude,
                 alt: reading.altitude,
-                speed: speed(of: location, after: previous))
+                speed: OutingGPS.speed(of: location, after: previous, sport: .skiing))
             let moved = idle.see(lat: point.lat, lon: point.lon, alt: point.alt,
                                  accuracy: location.horizontalAccuracy, time: point.time)
             if isPaused {
@@ -181,7 +171,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         guard isRecording else { return }
         publish()
         // Copie de secours : une sortie n'est pas perdue si l'appli est fermée.
-        if Date().timeIntervalSince(lastBackup) > 30 { checkpoint() }
+        if Date().timeIntervalSince(lastBackup) > sensor.sport.checkpointInterval { checkpoint() }
     }
 
     func checkpoint() {
@@ -203,20 +193,6 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
             checkpoint()
             pauseChanged(true)
         }
-    }
-
-    /// Vitesse Doppler du GPS ; à défaut, calculée entre deux positions.
-    private func speed(of location: CLLocation, after previous: CLLocation?) -> Double {
-        if (0...55).contains(location.speed), location.speedAccuracy >= 0, location.speedAccuracy < 5 {
-            return location.speed
-        }
-        guard let previous else { return 0 }
-        let dt = location.timestamp.timeIntervalSince(previous.timestamp)
-        guard dt >= 0.5, dt < 10 else { return 0 }
-        let moved = location.distance(from: previous)
-        // Un déplacement inférieur à l'imprécision du GPS n'est pas un mouvement.
-        // Au-delà de 160 km/h, c'est un saut de position, pas une vitesse.
-        return moved > location.horizontalAccuracy / 2 && moved / dt < 45 ? moved / dt : 0
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

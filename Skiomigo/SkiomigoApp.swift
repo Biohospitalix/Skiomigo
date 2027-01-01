@@ -59,8 +59,14 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scene
     @Environment(Recorder.self) private var recorder
     @Environment(LiveLink.self) private var link
+    #if DEBUG
+    @State private var gamePreview: SkiGameDay?
+    #endif
+    @Environment(PisteStore.self) private var pistes
+    @AppStorage("resort") private var selectedID = ""
+    @AppStorage("defaultResort") private var favoriteID = ""
     @Environment(SessionStore.self) private var store
-    @State private var tab = UserDefaults.standard.string(forKey: "tab") ?? "ski"
+    @State private var tab = UserDefaults.standard.string(forKey: "tab") ?? "pistes"
 
     var body: some View {
         Group {
@@ -70,15 +76,41 @@ struct RootView: View {
                 tabs.onAppear { welcomed = true }
             }
         }
+        #if DEBUG
+        .onAppear {
+            if UserDefaults.standard.bool(forKey: "demo"),
+               let id = UserDefaults.standard.string(forKey: "previewDomain"),
+               let resort = pistes.resorts.first(where: { $0.id == id }) {
+                let rows = SkiCatalogue.entries(pistes.map(for: resort), heights: resort.offset != nil ? [] : SkiCatalogue.profiles[id] ?? [])
+                let name = UserDefaults.standard.string(forKey: "previewRun") ?? ""
+                if let entry = rows.first(where: { $0.name == name }) ?? rows.max(by: { $0.course.length < $1.course.length }) {
+                    gamePreview = SkiGameDay(course: entry.course)
+                }
+            } else if UserDefaults.standard.bool(forKey: "demo"), UserDefaults.standard.bool(forKey: "previewGame"),
+               let item = store.sessions.first(where: { $0.source == "Démo" }), let demo = store.detail(item.id) {
+                gamePreview = SkiGameDay(points: demo.points, segments: demo.segments)
+            }
+        }
+        .fullScreenCover(item: $gamePreview) { SkiGameView(day: $0) }
+        #endif
         .onChange(of: scene) { if scene == .background { recorder.checkpoint() } }
     }
 
     private var tabs: some View {
         TabView(selection: $tab) {
-            Tab("Ski", systemImage: "figure.skiing.downhill", value: "ski") { LiveView() }
-            Tab("Pistes", systemImage: "signpost.right.and.left", value: "pistes") { PistesView() }
+            Tab("Plans", systemImage: "map.fill", value: "pistes") {
+                PistesView(openTracker: { tab = "ski" })
+            }
+            Tab("Jouer", systemImage: "gamecontroller.fill", value: "play") {
+                CoursePicker(initial: pistes.resorts.first { $0.id == selectedID }
+                    ?? pistes.resorts.first { $0.id == favoriteID }, standalone: true)
+            }
+            Tab("Suivi", systemImage: "figure.skiing.downhill", value: "ski") { LiveView() }
             Tab("Journal", systemImage: "book.closed", value: "journal") { HistoryView() }
             Tab("Communauté", systemImage: "person.3.fill", value: "community") { CommunityView() }
+        }
+        .onChange(of: recorder.isRecording || link.mirrored != nil, initial: true) {
+            if recorder.isRecording || link.mirrored != nil { tab = "ski" }
         }
         .tint(Theme.accent)
         .recordingAlerts(store) {

@@ -21,6 +21,7 @@ struct Welcome: View {
                         Spacer(minLength: 54)
                         Wordmark().font(.largeTitle).foregroundStyle(Alpine.lime)
                         Text("Le ski appartient à tout le monde.").font(.largeTitle.bold())
+                        Label("Explorez les stations et les remontées, puis rejouez les pistes en 3D.", systemImage: "gamecontroller.fill")
                         Label("Démarrez sur un seul appareil, iPhone ou Apple Watch. Attendez le signal GPS.", systemImage: "location.fill")
                         Label("Retrouvez vos descentes et votre vidéo dans le Journal.", systemImage: "film")
                         Text("Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.")

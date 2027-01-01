@@ -308,6 +308,7 @@ struct SessionView: View {
     @AppStorage("health") private var healthEnabled = true
     let session: SkiSession
     @State private var names: [Int: Piste] = [:]
+    @State private var game: SkiGameDay?
     @State private var gpx: URL?
     @State private var photos: [DayPhoto] = []
     @State private var replay: DayTrack?
@@ -354,6 +355,15 @@ struct SessionView: View {
                 }
                 .buttonStyle(.bordered)
                 .disabled(session.points.count < 2)
+                if !session.runs.isEmpty {
+                    Button {
+                        let day = DayTrack(day: session.startDate, sessions: store.day(session.startDate))
+                        game = SkiGameDay(points: day.points, segments: day.segments)
+                    } label: {
+                        Label("Rejouer mes pistes", systemImage: "gamecontroller.fill")
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                    }.buttonStyle(.bordered)
+                }
                 Souvenir(session: session, station: resort?.name).id(session.id)
                 DayPhotosSection(photos: photos, reload: loadPhotos)
                 StatsGrid(stats: session.stats)
@@ -410,6 +420,7 @@ struct SessionView: View {
         .toolbar {
             Button("GPX", systemImage: "square.and.arrow.up") { gpx = GPX.write(store.original(session.id) ?? session) }
         }
+        .fullScreenCover(item: $game) { SkiGameView(day: $0) }
         .sheet(isPresented: Binding(get: { gpx != nil }, set: { if !$0 { gpx = nil } })) {
             if let gpx { GPXSheet(file: gpx) }
         }

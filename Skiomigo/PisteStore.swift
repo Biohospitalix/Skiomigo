@@ -1,6 +1,9 @@
 import CoreLocation
+import Compression
 import Observation
+#if canImport(UIKit)
 import UIKit
+#endif
 
 struct Resort: Codable, Identifiable, Hashable {
     let id: String
@@ -8,6 +11,16 @@ struct Resort: Codable, Identifiable, Hashable {
     let region: String
     let minLat, maxLat, minLon, maxLon: Double
     let runCount, liftCount: Int
+
+    var country: String?
+    var offset, size, rawSize: Int?
+
+    static let attribution = "Data from OpenSkiData / OpenSkiMap.org, © OpenStreetMap contributors (ODbL), Skimap.org, Who’s On First, © Mapterhorn"
+    var locationLabel: String { [countryName,region].filter { !$0.isEmpty }.joined(separator:" · ") }
+
+    var countryName: String {
+        Locale.current.localizedString(forRegionCode:country ?? "FR") ?? country ?? "France"
+    }
 
     var latitude: Double { (minLat + maxLat) / 2 }
     var longitude: Double { (minLon + maxLon) / 2 }
@@ -26,6 +39,7 @@ struct Piste: Codable {
     let d: String?
     let t: String?
     let c: [Double]
+    var z: [Int?]?
 
     var coordinates: [CLLocationCoordinate2D] {
         stride(from: 0, to: c.count - 1, by: 2).map { CLLocationCoordinate2D(latitude: c[$0], longitude: c[$0 + 1]) }
@@ -75,6 +89,7 @@ enum Difficulty: String, CaseIterable {
         }
     }
 
+    #if canImport(UIKit)
     var color: UIColor {
         switch self {
         case .novice: .systemGreen
@@ -84,6 +99,8 @@ enum Difficulty: String, CaseIterable {
         case .other: .systemOrange
         }
     }
+
+    #endif
 
     var label: String {
         switch self {
@@ -97,6 +114,32 @@ enum Difficulty: String, CaseIterable {
 }
 
 /// Pistes embarquées dans l'appli (voir Tools/build_pistes.py).
+/// Un bloc DEFLATE par domaine. L’index seul est décodé au démarrage.
+enum EuropePistes {
+    private static let data: Data? = {
+        #if os(macOS)
+        let url: URL? = URL(fileURLWithPath:"Skiomigo/europe.bin")
+        #else
+        let url = Bundle.main.url(forResource:"europe",withExtension:"bin")
+        #endif
+        guard let url, let data = try? Data(contentsOf:url,options:.mappedIfSafe),
+              data.prefix(4) == Data("EU01".utf8) else { return nil }
+        return data
+    }()
+
+    static func plan(_ resort: Resort) -> ResortMap? {
+        guard let data, let offset = resort.offset, let size = resort.size, let count = resort.rawSize,
+              count > 0, count < 32_000_000, size > 0, offset >= 4, offset <= data.count-size else { return nil }
+        var result = [UInt8](repeating:0,count:count)
+        let n = data.withUnsafeBytes { bytes in
+            compression_decode_buffer(&result,count,bytes.bindMemory(to:UInt8.self).baseAddress!+offset,
+                                      size,nil,COMPRESSION_ZLIB)
+        }
+        guard n == count else { return nil }
+        return try? JSONDecoder().decode(ResortMap.self,from:Data(result))
+    }
+}
+
 @Observable
 final class PisteStore {
     private struct Index: Codable {
@@ -106,23 +149,42 @@ final class PisteStore {
 
     let resorts: [Resort]
     let generated: String
+    let europe: [Resort]
     @ObservationIgnored private var cache: [String: ResortMap] = [:]
 
     init() {
         let index = Self.load(Index.self, "resorts-index")
-        resorts = index?.resorts ?? []
+        let additional = Self.load([Resort].self,"europe-index") ?? []
+        europe = additional
+        resorts = ((index?.resorts ?? []) + additional).sorted {
+            $0.name.localizedStandardCompare($1.name) == .orderedAscending
+        }
         generated = index?.generated ?? ""
     }
 
     func map(for resort: Resort) -> ResortMap {
         if let map = cache[resort.id] { return map }
-        let map = Self.load(ResortMap.self, "resort-\(resort.id)") ?? ResortMap(runs: [], lifts: [])
+        let decoded = resort.offset == nil ? Self.load(ResortMap.self, "resort-\(resort.id)") : EuropePistes.plan(resort)
+        let map = decoded ?? ResortMap(runs: [], lifts: [])
+        if cache.count >= 12, let oldest = cache.keys.first { cache.removeValue(forKey:oldest) }
         cache[resort.id] = map
         return map
     }
 
     func nearest(to coordinate: CLLocationCoordinate2D) -> Resort? {
         resorts.min { $0.distance(to: coordinate) < $1.distance(to: coordinate) }
+    }
+
+    // Une grande emprise peut inclure des vallées entières entre les pistes.
+    func station(near point: CLLocationCoordinate2D, preferred: String) -> Resort? {
+        let lat = point.latitude, lon = point.longitude
+        let areas = resorts.filter { $0.contains(lat:lat, lon:lon, margin:0.025) }
+            .sorted { ($0.id == preferred ? -1 : $0.runCount) < ($1.id == preferred ? -1 : $1.runCount) }
+        return areas.first { area in
+            let plan = map(for:area)
+            return plan.runs.contains { $0.distance(lat:lat, lon:lon) < 900 } ||
+                plan.lifts.contains { $0.distance(lat:lat, lon:lon) < 900 }
+        }
     }
 
     /// Le plus grand domaine qui couvre la position.
