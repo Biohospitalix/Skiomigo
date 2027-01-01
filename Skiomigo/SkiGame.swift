@@ -265,8 +265,9 @@ struct SkiCourse {
         // La même piste damée ou non ne donne pas des temps comparables.
         if powder { key = (key ^ 0x706f7564) &* 1099511628211 }
         // v4 : virages qui gardent l'élan, portes plus espacées et figures.
+        // v5 : les skis ne suivent plus les courbes de la piste tout seuls.
         // Les temps des versions précédentes restent stockés mais ne sont plus comparés.
-        recordKey = event.rawValue+".v4." + String(key,radix:16)
+        recordKey = event.rawValue+".v5." + String(key,radix:16)
     }
 
     /// Chaque discipline et chaque objectif gardent leur propre record.

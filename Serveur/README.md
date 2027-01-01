@@ -28,7 +28,7 @@ Lancer ensuite l’app en Debug avec `-scoresURL http://localhost:8099/skiomigo/
 
 ## Exploitation sur le VPS
 
-Répertoire de déploiement en service `/opt/personal-apps/releases/skiomigo-scores-20270101-v2`, image `skiomigo-scores:2`, qui accepte les scores de la build 2.0 (21). Pour revenir à la précédente, lancer `sudo docker compose up -d` dans `/opt/personal-apps/releases/skiomigo-scores-20270101-v1` : la base est commune. Le projet Compose `personal-apps-skiomigo-scores` utilise le réseau externe `personal-apps-gateway_default` et le volume persistant `personal-apps-skiomigo-scores_scores`. Aucun port publié sur l’hôte. L’image tourne sous UID 10001, avec 128 Mio, 0,5 CPU et 64 processus au maximum.
+Répertoire de déploiement en service `/opt/personal-apps/releases/skiomigo-scores-20270101-v3`, image `skiomigo-scores:3`, qui accepte les clés `.v2.` à `.v5.`. Le service met environ 5 s à répondre après un démarrage. Pour revenir à la précédente, qui refuse `.v5.`, lancer `sudo docker compose up -d` dans `/opt/personal-apps/releases/skiomigo-scores-20270101-v2` : la base est commune. Le projet Compose `personal-apps-skiomigo-scores` utilise le réseau externe `personal-apps-gateway_default` et le volume persistant `personal-apps-skiomigo-scores_scores`. Aucun port publié sur l’hôte. L’image tourne sous UID 10001, avec 128 Mio, 0,5 CPU et 64 processus au maximum.
 
 Dans le bloc `kilomigo.com` de la passerelle, avant le proxy général, seule cette route est ajoutée.
 
@@ -43,8 +43,8 @@ La configuration précédente se trouve dans `/opt/personal-apps/bootstrap/Caddy
 ```bash
 sudo docker compose ps
 sudo docker compose exec -T scores wget -qO- http://127.0.0.1:8099/healthz
-curl -fsS 'https://kilomigo.com/skiomigo/scores?run=giant.v2.1234&board=time'
-curl -fsS 'https://kilomigo.com/skiomigo/scores?run=giant.v2.1234&board=jumps'
+curl -fsS 'https://kilomigo.com/skiomigo/scores?run=giant.v5.1234&board=time'
+curl -fsS 'https://kilomigo.com/skiomigo/scores?run=giant.v5.1234&board=jumps'
 sudo systemctl list-timers skiomigo-scores-backup.timer
 ```
 

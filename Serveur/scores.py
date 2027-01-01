@@ -17,7 +17,7 @@ PATH = "/skiomigo/scores"
 TOP = 10
 MAX_RUNS = 250_000
 STYLES = {"alpine", "telemark", "monoski", "snowboard"}
-RUN = re.compile(r"(free|slalom|giant|superg|downhill)\.v[234]\.[0-9a-f]{1,16}")
+RUN = re.compile(r"(free|slalom|giant|superg|downhill)\.v[2345]\.[0-9a-f]{1,16}")
 NICKNAME = re.compile(r"[A-Z0-9](?:[A-Z0-9 -]{0,10}[A-Z0-9])")
 # Filtre simple, à compléter. Le retrait manuel reste possible avec --remove.
 REFUSED_INSIDE = ("HITLER", "NAZI", "FUCK", "NIGGER", "NIGGA", "NEGRE", "BOUGNOUL", "YOUPIN", "PEDOPHIL", "PUTAIN",
