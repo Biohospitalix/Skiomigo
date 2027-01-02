@@ -1,21 +1,21 @@
-# Skiomigo · Le ski appartient à tout le monde
+# Skiomigo · L’univers du ski
 
 [![Tests](https://github.com/Biohospitalix/Skiomigo/actions/workflows/tests.yml/badge.svg)](https://github.com/Biohospitalix/Skiomigo/actions/workflows/tests.yml)
 [![MPL 2.0](https://img.shields.io/badge/code-MPL_2.0-004225)](LICENSE)
 
-**Skiomigo est disponible sur l’App Store.** Suivez vos descentes, retrouvez les pistes et revivez votre journée sur iPhone, iPhone Duo et Apple Watch.
+**Skiez pour de vrai. Rejouez vos pistes en 3D.**
 
-[Télécharger sur l’App Store](https://apps.apple.com/fr/app/skiomigo/id6850863405) · [Découvrir Skiomigo](https://biohospitalix.github.io/Skiomigo/) · [Proposer une idée ou voter](https://github.com/Biohospitalix/Skiomigo/discussions/categories/ideas) · [Signaler un problème](https://github.com/Biohospitalix/Skiomigo/issues/new/choose)
+**Tracker GPS sur iPhone et Apple Watch.** Lancez le tracker GPS sur iPhone ou Apple Watch. À chaque descente, votre journée prend forme sur la carte. Retrouvez le dénivelé skié, vos photos et les pistes qu’il vous reste à explorer. Même vos anciennes sorties comptent.
 
-<p><img src="docs/phone-ski.png" width="21%" alt="Départ à Paradiski"> <img src="docs/phone-community.png" width="21%" alt="Communauté"> <img src="docs/inside-mirror.png" width="35%" alt="Suivi sur iPhone Duo"> <img src="docs/watch-ski-fr.png" width="16%" alt="Apple Watch"></p>
+**Jeu de ski en 3D · Bêta 2.0.** Le matin, vous descendez Edelweiss aux Sybelles. Le soir, vous retrouvez ses virages dans le jeu. Les tracés et le relief réels servent de base aux décors en 3D. Choisissez le ski libre, le slalom, le géant, le Super-G ou la descente selon la piste.
 
-## Skiomigo 2.0 en bêta sur TestFlight
+**Jeu de dameuse · Bêta 2.0.** La station ferme. À vous le domaine en monde ouvert. Passez d’une piste à l’autre, abaissez la fraise et voyez les bosses disparaître derrière les chenilles. Après 55 cm de neige fraîche, par où commencerez-vous ?
 
-**Skiez la journée. Rejouez-la le soir.** Choisissez une piste du catalogue, lancez un géant ou un Super-G et comparez vos résultats au Top 10 du jeu. Essayez la poudreuse ou les bosses, puis prenez les commandes de la dameuse au coucher du soleil. Pour revoir une sortie enregistrée, ouvrez **Revivre mes journées**. Jouez uniquement à l’arrêt.
+<p><img src="docs/ski25-tracker.jpg" width="23%" alt="Le suivi GPS en direct"> <img src="docs/ski25-geant.jpg" width="23%" alt="Le géant sur Edelweiss"> <img src="docs/ski25-revivre.jpg" width="23%" alt="Votre descente en 3D"> <img src="docs/ski25-dameuse.jpg" width="23%" alt="Le damage au soleil couchant"></p>
 
-<p><img src="docs/ski25-accueil.jpg" width="23%" alt="Tracker, Jouer ou Revivre mes journées"> <img src="docs/ski25-depart.jpg" width="23%" alt="Choisir l’épreuve et la météo"> <img src="docs/ski25-geant.jpg" width="23%" alt="Géant sur Edelweiss"> <img src="docs/ski25-dameuse.jpg" width="23%" alt="Damage au coucher du soleil"></p>
+Explorez toutes les stations du catalogue. Ses 2 627 entrées regroupent des stations, des secteurs et des domaines, de Tignes aux Arcs en passant par les Trois Vallées. Jouez uniquement à l’arrêt. Les classements sont réservés au jeu.
 
-[Voir les captures sur Edelweiss](https://biohospitalix.github.io/Skiomigo/#jeu) · [Découvrir le jeu 3D](JEU_3D.md)
+[Télécharger le tracker sur l’App Store](https://apps.apple.com/fr/app/skiomigo/id6850863405) · [Voir la galerie de la bêta](https://biohospitalix.github.io/Skiomigo/#jeu) · [Découvrir le jeu 3D](JEU_3D.md) · [Signaler un problème](https://github.com/Biohospitalix/Skiomigo/issues/new/choose)
 
 ## Une appli faite avec les skieurs
 

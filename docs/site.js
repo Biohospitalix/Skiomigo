@@ -19,14 +19,6 @@ for (const step of steps) {
   });
 }
 
-const video = document.querySelector('video');
-document.querySelector('.play').addEventListener('click', event => {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  video.scrollIntoView({block: 'center'});
-  video.play().catch(() => { /* Les commandes natives restent accessibles. */ });
-});
-
 const share = document.querySelector('.share');
 share.addEventListener('click', async event => {
   if (!navigator.share && !navigator.clipboard) return;
@@ -34,7 +26,7 @@ share.addEventListener('click', async event => {
   const url = document.querySelector('link[rel="canonical"]').href;
   try {
     if (navigator.share) {
-      await navigator.share({title: 'Skiomigo', text: 'Une appli de ski gratuite, sans abonnement et sans pub.', url});
+      await navigator.share({title: 'Skiomigo', text: 'Skiez pour de vrai. Rejouez vos pistes en 3D.', url});
     } else {
       await navigator.clipboard.writeText(url);
       share.querySelector('span').textContent = 'Lien copié !';

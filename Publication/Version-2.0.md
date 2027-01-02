@@ -2,20 +2,28 @@
 
 ## Description de l’app bêta
 
-Skie la journée. Rejoue-la le soir.
+Skiomigo, l’univers du ski
 
-Retrouve Edelweiss aux Sybelles ou choisis une piste du catalogue. En 3D, passe entre les portes du géant, attaque un Super-G ou laisse ta trace dans la poudreuse. Change de météo, chausse un monoski ou passe au snowboard. Le soir, prends les commandes de la dameuse et regarde la neige se lisser derrière toi.
+Enregistre tes descentes sur la neige. Rejoue-les en 3D le soir. Et si tu n’es pas à la montagne, choisis directement une station pour jouer.
 
-Dans le jeu, chaque porte manquée coûte trois secondes. Compare ton chrono ou tes sauts au Top 10 des pistes du catalogue. La compétition reste dans le jeu. Joue uniquement à l’arrêt.
+TRACKER GPS • Ta journée sur les pistes
+Lance le suivi sur iPhone ou Apple Watch. Retrouve ton tracé, le dénivelé skié et le nombre de descentes. Sur le plan, repère les pistes qu’il te reste à découvrir. Tes anciennes sorties comptent aussi dans ta progression.
 
-Avec Tracker, enregistre ta sortie sur iPhone ou Apple Watch. Explore les plans et les remontées, suis le pourcentage du domaine déjà skié, puis ouvre Revivre mes journées pour retrouver tes descentes en 3D et créer ta vidéo.
+JEU DE SKI • Les pistes que tu connais
+Reconnais-tu le premier mur d’Edelweiss aux Sybelles ? Les tracés et le relief réels servent de base aux décors en 3D. Choisis le ski libre, le slalom, le géant, le Super-G ou la descente selon la piste. Essaie la poudreuse, les bosses ou un dernier virage au soleil couchant. En course, chaque porte manquée coûte trois secondes.
 
-Nouvelles captures sur Edelweiss
+JEU DE DAMEUSE • Le domaine en monde ouvert
+Après 55 cm de neige fraîche ou une journée de ski, choisis ton itinéraire, passe d’une piste à l’autre et abaisse la fraise. Derrière les chenilles, les bosses laissent place aux stries de la neige damée. Combien d’hectares prépareras-tu ce soir ?
+
+DU RÉEL AU VIRTUEL
+Explore toutes les stations du catalogue, de Tignes aux Arcs en passant par les Trois Vallées. Les 2 627 entrées regroupent stations, secteurs et domaines. Dans Revivre mes journées, retrouve une descente enregistrée, revois-la en 3D et crée le film de ta sortie.
+
+Découvre les écrans du tracker et du jeu
 https://biohospitalix.github.io/Skiomigo/#jeu
 
-Le classement est facultatif. Si tu touches « Publier », ton pseudo, ton score, ta discipline et la piste deviennent publics. Aucune trace GPS personnelle n’est envoyée au classement. Pour retirer un score, écris à contact@kilomigo.com.
+Joue uniquement à l’arrêt. La compétition reste dans le jeu. Sur les pistes du catalogue, le Top 10 des chronos et des sauts est facultatif. En touchant « Publier », tu rends publics ton pseudo, ton score, ta discipline et la piste. Aucune trace GPS personnelle n’est envoyée au classement. Pour retirer un score, écris à contact@kilomigo.com.
 
-Skiomigo est gratuite, sans publicité, sans compte et sans abonnement.
+Gratuit, sans publicité, sans compte et sans abonnement.
 
 ## Éléments à tester
 

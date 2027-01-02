@@ -117,3 +117,13 @@ summary{padding:15px 0;font-size:17px}summary b{width:32px}details p{font-size:1
 .ski25-shots img{display:block;width:100%;height:auto;border-radius:13% / 6%}
 .ski25-shots figcaption{font-size:clamp(14px,1.3vw,18px);font-weight:750;line-height:1.3;margin-top:12px}
 @media(max-width:740px){.ski25-shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.logo img{border-radius:24%}
+.hero h1{font-size:clamp(62px,7vw,124px)}
+.hero .pair{display:flex;flex-direction:row;gap:12px}
+.pair .cta:last-child{background:var(--paper);color:var(--ink)}
+.duet{display:grid;grid-template-columns:1fr 1fr;gap:6%}
+.duet h3{margin:24px 0 0}
+.duet p{margin:6px 0}
+.ski25-shots img{object-fit:contain}
+@media(max-width:740px){.duet{display:block}.hero h1{font-size:15vw}.pair .cta{font-size:14px;padding:12px}}
