@@ -332,7 +332,7 @@ function settings(){
  const late=+(localStorage.lateTime??990);
  sheet('Réglages',fields.map(([key,title,value,min,max])=>`<label class="line">${tr(title)}<input type="number" data-pref="${key}" min="${min}" max="${max}" value="${+(localStorage[key]??value)}"></label>`).join('')+
  `<label class="line">${tr('Fin de journée')}<input type="time" id="late" value="${clock(late*60).slice(0,5)}"></label><small>${tr('0 min = jamais')}</small>${weatherSetting()}${line('privacy','Confidentialité')}
- <small>Skiomigo Android 2.0 β · MPL 2.0<br>© OpenStreetMap · OpenSkiData · ODbL</small>`);
+ <small>Skiomigo Android 2.0 β · Code à usage non commercial<br>© OpenStreetMap · OpenSkiData · ODbL</small>`);
 }
 document.onchange=e=>{
  const el=e.target,k=el.dataset.pref;

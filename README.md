@@ -1,7 +1,7 @@
 # Skiomigo · L’univers du ski
 
 [![Tests](https://github.com/Biohospitalix/Skiomigo/actions/workflows/tests.yml/badge.svg)](https://github.com/Biohospitalix/Skiomigo/actions/workflows/tests.yml)
-[![MPL 2.0](https://img.shields.io/badge/code-MPL_2.0-004225)](LICENSE)
+[![Usage non commercial](https://img.shields.io/badge/code-usage_non_commercial-004225)](LICENSE)
 
 **Skiez pour de vrai. Rejouez vos pistes en 3D.**
 
@@ -21,7 +21,9 @@ Explorez toutes les stations du catalogue. Ses 2 627 entrées regroupent des sta
 
 Depuis **Communauté**, proposez une traduction, corrigez une webcam ou votez pour une fonctionnalité. Pour aider au développement, consultez le [guide de contribution](CONTRIBUTING.md), la [feuille de route](ROADMAP.md) et les [contributeurs](https://github.com/Biohospitalix/Skiomigo/graphs/contributors).
 
-Le [code est sous MPL 2.0](LICENSE). Le nom, le logo et les illustrations de Skiomigo restent réservés. Les données de pistes sont sous [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright) via OpenSkiData.
+Le [code source](LICENSE) est réservé aux usages non commerciaux. Toute exploitation commerciale nécessite une [autorisation écrite préalable](mailto:contact@kilomigo.com). Les droits déjà accordés sur les [anciennes versions sous MPL 2.0](https://github.com/Biohospitalix/Skiomigo/blob/90985f885cbc2739c709a1741c8f2d8e06f1d65d/LICENSE) sont maintenus.
+
+Le nom, le logo et les illustrations de Skiomigo restent réservés. Les données de pistes sont sous [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright) via OpenSkiData.
 
 **Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.**
 

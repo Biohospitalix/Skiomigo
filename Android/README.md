@@ -61,4 +61,4 @@ Dans les bosses, le pilote automatique des médailles hésite sans cesse entre d
 - L’APK pèse environ 235 Mo : relief, dont 104 Mo de panorama, stations et moteur Godot en deux architectures.
 - Valider sur appareil le démarrage, les autorisations, l’écran verrouillé, les interruptions, la reprise après pause, le GPX et la lecture du fichier vidéo. Le service ne redémarre pas après un arrêt forcé. Les points déjà écrits restent accessibles dans le Journal.
 
-Code MPL 2.0. Pour les illustrations et le nom, voir ../BRAND.md. Pistes © contributeurs OpenStreetMap via OpenSkiData, sous ODbL.
+Code sous [licence non commerciale](../LICENSE). Pour les illustrations et le nom, voir ../BRAND.md. Pistes © contributeurs OpenStreetMap via OpenSkiData, sous ODbL.

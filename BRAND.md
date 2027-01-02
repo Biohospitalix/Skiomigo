@@ -1,6 +1,6 @@
 # Nom et logo de Skiomigo
 
-Le [code source](LICENSE), y compris le générateur graphique, est distribué sous MPL 2.0. Cette licence ne confère pas de droit sur les marques. Les illustrations et fichiers graphiques de Skiomigo ne sont pas inclus dans la licence du code. Les droits des tiers et des contributeurs restent les leurs.
+Le [code source](LICENSE), y compris le générateur graphique, est proposé pour un usage non commercial. Cette licence ne confère pas de droit sur les marques. Les illustrations et fichiers graphiques de Skiomigo ne sont pas inclus dans la licence du code. Les droits des tiers et des contributeurs restent les leurs.
 
 Vous pouvez utiliser le logo dans une copie de travail pour tester et contribuer à Skiomigo. Vous pouvez partager les souvenirs et les vidéos que vous créez dans l’application avec le logo intégré. Respectez les droits sur les médias et les personnes représentées.
 
