@@ -24,7 +24,7 @@ struct Welcome: View {
                         Label("Explorez les stations et les remontées, puis rejouez les pistes en 3D.", systemImage: "gamecontroller.fill")
                         Label("Démarrez sur un seul appareil, iPhone ou Apple Watch. Attendez le signal GPS.", systemImage: "location.fill")
                         Label("Retrouvez vos descentes et votre vidéo dans le Journal.", systemImage: "film")
-                        Text("Skiomigo est gratuite pour les particuliers, sans abonnement. Le tracker GPS restera sans publicité.")
+                        Text("Le tracker GPS restera gratuit et sans publicité, dès le lancement et tout au long de la sortie.")
                             .foregroundStyle(Alpine.lime).font(.headline)
                         VStack(alignment: .leading, spacing: 6) {
                             Toggle("Météo", isOn: $weatherEnabled)

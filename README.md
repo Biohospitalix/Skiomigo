@@ -25,7 +25,7 @@ Le [code source](LICENSE) est réservé aux usages non commerciaux. Toute exploi
 
 Le nom, le logo et les illustrations de Skiomigo restent réservés. Les données de pistes sont sous [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright) via OpenSkiData.
 
-**Skiomigo est gratuite pour les particuliers, sans abonnement. Le tracker GPS restera sans publicité.**
+**Le tracker GPS restera gratuit et sans publicité, dès le lancement et tout au long de la sortie.**
 
 Les offres destinées aux stations et les partenariats publicitaires dans le jeu sont réservés aux titulaires des droits et à leurs partenaires autorisés. Aucune publicité n’est actuellement diffusée. [Contacter Skiomigo](mailto:contact@kilomigo.com).
 
