@@ -6105,6 +6105,34 @@
         }
       }
     },
+    "Le tracker GPS restera gratuit et sans publicité, dès le lancement et tout au long de la sortie.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der GPS-Tracker bleibt kostenlos und werbefrei, vom Start bis zum Ende deiner Tour."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The GPS tracker will stay free and ad-free, from launch to the end of your outing."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tracker GPS resterà gratuito e senza pubblicità, dall’avvio alla fine della giornata sugli sci."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De gps-tracker blijft gratis en reclamevrij, van het opstarten tot het einde van je tocht."
+          }
+        }
+      }
+    },
     "Lecture": {
       "localizations": {
         "de": {
@@ -10189,34 +10217,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skiër"
-          }
-        }
-      }
-    },
-    "Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skiomigo ist kostenlos, ohne Abo und ohne Werbung. Das bleibt so."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skiomigo is free, with no subscriptions or ads. It always will be."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skiomigo è gratuita, senza abbonamenti né pubblicità. E lo resterà."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skiomigo is gratis, zonder abonnement of reclame. Dat blijft zo."
           }
         }
       }

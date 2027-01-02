@@ -134,7 +134,7 @@ function welcome(){
  main.innerHTML=`<div class="spacer"></div>${brand}<h1>${tr('Le ski appartient à tout le monde.')}</h1>
  <p>${tr('Activez la position précise et attendez le signal GPS. Vos sorties restent sur ce téléphone.')}</p>
  <p>${tr('Explorez les stations et les remontées, puis rejouez les pistes en 3D.')}</p>
- <p>${tr('Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.')}</p>${weatherSetting()}
+ <p>${tr('Le tracker GPS restera gratuit et sans publicité, dès le lancement et tout au long de la sortie.')}</p>${weatherSetting()}
  ${button('enter','Découvrir Skiomigo',undefined,'primary lime')}`;
 }
 function grid(items){
@@ -223,7 +223,7 @@ function community(){
  ${[['Signaler un bug','issues/new?template=bug.yml'],['Corriger une piste ou une webcam','issues/new?template=resort.yml'],['Améliorer une traduction','issues/new?template=translation.yml'],['Consulter la feuille de route','blob/main/ROADMAP.md'],['Contribuer au code','blob/main/CONTRIBUTING.md'],['Voir les contributeurs','graphs/contributors']].map(([n,p])=>external(repo+p,n)).join('')}</div>
  <p><small>${tr('Les échanges sont publics. Ne partagez ni données personnelles, ni traces GPS, ni données de santé.')}</small></p>
  <div class="card">${line('opinion','Donner mon avis','contact@kilomigo.com ↗')}${line('privacy','Confidentialité')}</div>
- <small>${tr('Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.')}</small>`;
+ <small>${tr('Le tracker GPS restera gratuit et sans publicité, dès le lancement et tout au long de la sortie.')}</small>`;
 }
 // Seules les adresses du catalogue s'ouvrent. L'étoile range les préférées en tête.
 function pinnedCams(){try{return JSON.parse(localStorage['cams-'+resort.id]||'[]')}catch(e){return []}}
@@ -332,7 +332,7 @@ function settings(){
  const late=+(localStorage.lateTime??990);
  sheet('Réglages',fields.map(([key,title,value,min,max])=>`<label class="line">${tr(title)}<input type="number" data-pref="${key}" min="${min}" max="${max}" value="${+(localStorage[key]??value)}"></label>`).join('')+
  `<label class="line">${tr('Fin de journée')}<input type="time" id="late" value="${clock(late*60).slice(0,5)}"></label><small>${tr('0 min = jamais')}</small>${weatherSetting()}${line('privacy','Confidentialité')}
- <small>Skiomigo Android 2.0 β · MPL 2.0<br>© OpenStreetMap · OpenSkiData · ODbL</small>`);
+ <small>Skiomigo Android 2.0 β · Code à usage non commercial<br>© OpenStreetMap · OpenSkiData · ODbL</small>`);
 }
 document.onchange=e=>{
  const el=e.target,k=el.dataset.pref;

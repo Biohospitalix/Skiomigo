@@ -12,4 +12,6 @@ Les publications sont publiques. Utilisez des exemples fictifs. Retirez les mét
 4. Exécutez `bash Tests/run.sh` et `python3 Tests/languages.py --catalogs`. Vérifiez les écrans touchés sur petit et grand formats, en mode sombre et avec du texte agrandi.
 5. Ouvrez une pull request en décrivant les tests effectués. Le responsable du projet relit les changements et gère seul la signature et les publications Apple.
 
-Le code proposé est placé sous MPL 2.0. Pour les données cartographiques, indiquez une source publiquement réutilisable et sa licence. Ne copiez pas de plans propriétaires.
+Les contributions sont soumises à la [licence du dépôt](LICENSE). Vous gardez vos droits. Avant toute intégration de code tiers, le responsable du projet doit obtenir un accord écrit distinct couvrant son exploitation commerciale dans Skiomigo, sa modification, sa distribution, la sous-licence et la transmission de ces droits à un éventuel acquéreur. Une pull request seule ne vaut pas accord commercial.
+
+Pour les données cartographiques, indiquez une source publiquement réutilisable et sa licence. Ne copiez pas de plans propriétaires.
