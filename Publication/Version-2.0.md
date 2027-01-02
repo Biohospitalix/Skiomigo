@@ -23,7 +23,7 @@ https://biohospitalix.github.io/Skiomigo/#jeu
 
 Joue uniquement à l’arrêt. La compétition reste dans le jeu. Sur les pistes du catalogue, le Top 10 des chronos et des sauts est facultatif. En touchant « Publier », tu rends publics ton pseudo, ton score, ta discipline et la piste. Aucune trace GPS personnelle n’est envoyée au classement. Pour retirer un score, écris à contact@kilomigo.com.
 
-Gratuit, sans publicité, sans compte et sans abonnement.
+Gratuit pour les particuliers, sans compte et sans abonnement. Le tracker GPS restera sans publicité.
 
 ## Éléments à tester
 

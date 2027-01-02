@@ -10193,30 +10193,30 @@
         }
       }
     },
-    "Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.": {
+    "Skiomigo est gratuite pour les particuliers, sans abonnement. Le tracker GPS restera sans publicité.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skiomigo ist kostenlos, ohne Abo und ohne Werbung. Das bleibt so."
+            "value": "Skiomigo ist für Privatpersonen kostenlos und ohne Abo. Der GPS-Tracker bleibt werbefrei."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skiomigo is free, with no subscriptions or ads. It always will be."
+            "value": "Skiomigo is free for individuals, with no subscription. The GPS tracker will remain ad-free."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skiomigo è gratuita, senza abbonamenti né pubblicità. E lo resterà."
+            "value": "Skiomigo è gratuita per i privati, senza abbonamento. Il tracker GPS resterà senza pubblicità."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skiomigo is gratis, zonder abonnement of reclame. Dat blijft zo."
+            "value": "Skiomigo is gratis voor particulieren, zonder abonnement. De gps-tracker blijft reclamevrij."
           }
         }
       }

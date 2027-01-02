@@ -134,7 +134,7 @@ function welcome(){
  main.innerHTML=`<div class="spacer"></div>${brand}<h1>${tr('Le ski appartient à tout le monde.')}</h1>
  <p>${tr('Activez la position précise et attendez le signal GPS. Vos sorties restent sur ce téléphone.')}</p>
  <p>${tr('Explorez les stations et les remontées, puis rejouez les pistes en 3D.')}</p>
- <p>${tr('Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.')}</p>${weatherSetting()}
+ <p>${tr('Skiomigo est gratuite pour les particuliers, sans abonnement. Le tracker GPS restera sans publicité.')}</p>${weatherSetting()}
  ${button('enter','Découvrir Skiomigo',undefined,'primary lime')}`;
 }
 function grid(items){
@@ -223,7 +223,7 @@ function community(){
  ${[['Signaler un bug','issues/new?template=bug.yml'],['Corriger une piste ou une webcam','issues/new?template=resort.yml'],['Améliorer une traduction','issues/new?template=translation.yml'],['Consulter la feuille de route','blob/main/ROADMAP.md'],['Contribuer au code','blob/main/CONTRIBUTING.md'],['Voir les contributeurs','graphs/contributors']].map(([n,p])=>external(repo+p,n)).join('')}</div>
  <p><small>${tr('Les échanges sont publics. Ne partagez ni données personnelles, ni traces GPS, ni données de santé.')}</small></p>
  <div class="card">${line('opinion','Donner mon avis','contact@kilomigo.com ↗')}${line('privacy','Confidentialité')}</div>
- <small>${tr('Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.')}</small>`;
+ <small>${tr('Skiomigo est gratuite pour les particuliers, sans abonnement. Le tracker GPS restera sans publicité.')}</small>`;
 }
 // Seules les adresses du catalogue s'ouvrent. L'étoile range les préférées en tête.
 function pinnedCams(){try{return JSON.parse(localStorage['cams-'+resort.id]||'[]')}catch(e){return []}}

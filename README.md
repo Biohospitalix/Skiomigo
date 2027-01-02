@@ -25,7 +25,9 @@ Le [code source](LICENSE) est réservé aux usages non commerciaux. Toute exploi
 
 Le nom, le logo et les illustrations de Skiomigo restent réservés. Les données de pistes sont sous [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright) via OpenSkiData.
 
-**Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.**
+**Skiomigo est gratuite pour les particuliers, sans abonnement. Le tracker GPS restera sans publicité.**
+
+Les offres destinées aux stations et les partenariats publicitaires dans le jeu sont réservés aux titulaires des droits et à leurs partenaires autorisés. Aucune publicité n’est actuellement diffusée. [Contacter Skiomigo](mailto:contact@kilomigo.com).
 
 L’application fonctionne sur iPhone, iPhone Duo et Apple Watch. Les sorties restent sur les appareils jumelés. Plans, les webcams et Photos iCloud peuvent utiliser le réseau. La météo facultative transmet à Open-Meteo des dates, une altitude arrondie et des coordonnées à deux décimales. Le Top 10 facultatif du jeu, pas encore en service, utilisera kilomigo.com. Voir Journal → Réglages → Confidentialité.
 

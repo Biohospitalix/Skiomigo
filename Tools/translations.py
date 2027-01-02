@@ -451,7 +451,7 @@ Envoi en attente|Transfer pending|Overdracht in afwachting|Invio in attesa|Über
 APP += """
 Donner mon avis|Send feedback|Feedback geven|Invia commenti|Feedback senden
 Confidentialité|Privacy|Privacy|Privacy|Datenschutz
-Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.|Skiomigo is free, with no subscriptions or ads. It always will be.|Skiomigo is gratis, zonder abonnement of reclame. Dat blijft zo.|Skiomigo è gratuita, senza abbonamenti né pubblicità. E lo resterà.|Skiomigo ist kostenlos, ohne Abo und ohne Werbung. Das bleibt so.
+Skiomigo est gratuite pour les particuliers, sans abonnement. Le tracker GPS restera sans publicité.|Skiomigo is free for individuals, with no subscription. The GPS tracker will remain ad-free.|Skiomigo is gratis voor particulieren, zonder abonnement. De gps-tracker blijft reclamevrij.|Skiomigo è gratuita per i privati, senza abbonamento. Il tracker GPS resterà senza pubblicità.|Skiomigo ist für Privatpersonen kostenlos und ohne Abo. Der GPS-Tracker bleibt werbefrei.
 Webcams|Webcams|Webcams|Webcam|Webcams
 Webcams · %@|Webcams · %@|Webcams · %@|Webcam · %@|Webcams · %@
 max %@|max %@|max. %@|max %@|max. %@

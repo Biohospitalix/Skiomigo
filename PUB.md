@@ -2,7 +2,7 @@
 
 ## Version longue
 
-**Skiomigo, ton copain de ski. Gratuit, sans abonnement, sans pub. Et ça le restera.**
+**Skiomigo, ton copain de ski. Gratuit pour les particuliers, sans abonnement. Le tracker GPS restera sans publicité.**
 
 Lance ta sortie sur l'iPhone ou l'Apple Watch, range-le dans ta poche et skie. Skiomigo compte tes descentes, ton dénivelé, tes kilomètres, ta vitesse moyenne et max, et estime tes calories.
 
@@ -20,4 +20,4 @@ Pas d'abonnement. Pas de version « premium ». Pas de compte à créer. Tes sor
 ## Version courte (réseaux sociaux)
 
 ⛷️ Skiomigo : tes descentes, ta vitesse, le plan des pistes et ta vidéo de la journée.
-Gratuit, sans abonnement, sans pub. Et ça le restera.
+Gratuit pour les particuliers, sans abonnement. Le tracker GPS restera sans publicité.

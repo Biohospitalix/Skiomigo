@@ -11,7 +11,7 @@ struct SupportSection: View {
         } header: {
             Wordmark().font(.title2).textCase(nil)
         } footer: {
-            Text("Skiomigo est gratuite, sans abonnement et sans pub. Et ça le restera.")
+            Text("Skiomigo est gratuite pour les particuliers, sans abonnement. Le tracker GPS restera sans publicité.")
         }
     }
 }
