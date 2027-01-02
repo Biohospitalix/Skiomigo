@@ -127,3 +127,4 @@ summary{padding:15px 0;font-size:17px}summary b{width:32px}details p{font-size:1
 .duet p{margin:6px 0}
 .ski25-shots img{object-fit:contain}
 @media(max-width:740px){.duet{display:block}.hero h1{font-size:15vw}.pair .cta{font-size:14px;padding:12px}}
+#beta .actions{justify-content:center;margin:24px 0}

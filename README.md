@@ -17,6 +17,14 @@ Explorez toutes les stations du catalogue. Ses 2 627 entrées regroupent des sta
 
 [Télécharger le tracker sur l’App Store](https://apps.apple.com/fr/app/skiomigo/id6850863405) · [Voir la galerie de la bêta](https://biohospitalix.github.io/Skiomigo/#jeu) · [Découvrir le jeu 3D](JEU_3D.md) · [Signaler un problème](https://github.com/Biohospitalix/Skiomigo/issues/new/choose)
 
+## Bêta Android
+
+Le tracker GPS, le jeu de ski et la dameuse arrivent sur Android.
+
+[Rejoignez le groupe des testeurs](https://groups.google.com/g/skiomigo-beta-android) avec le compte Google de votre téléphone. Google examine la bêta : le test ouvrira bientôt et le lien d’installation sera publié ici.
+
+Vos retours : contact@kilomigo.com.
+
 ## Une appli faite avec les skieurs
 
 Depuis **Communauté**, proposez une traduction, corrigez une webcam ou votez pour une fonctionnalité. Pour aider au développement, consultez le [guide de contribution](CONTRIBUTING.md), la [feuille de route](ROADMAP.md) et les [contributeurs](https://github.com/Biohospitalix/Skiomigo/graphs/contributors).
