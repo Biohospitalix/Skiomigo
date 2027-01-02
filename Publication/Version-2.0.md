@@ -1,4 +1,4 @@
-# Skiomigo 2.0 (23) — TestFlight
+# Skiomigo 2.0 (24) — TestFlight
 
 ## Description de l’app bêta
 
@@ -18,9 +18,11 @@ Skiomigo est gratuite, sans publicité, sans compte et sans abonnement.
 
 ## Éléments à tester
 
-Nouveauté de la build 23 : un pilotage tout neuf et le vrai décor autour des pistes.
+Nouveautés de la build 24 : la dameuse, trois neiges au choix et tes descentes à revivre en 3D.
 
-À l’arrêt, ouvre Jouer et choisis une station que tu connais. Les skis suivent la pente, mais à toi de prendre les vrais virages. Alterne virages coupés et dérapages, prends une bosse et tente une figure. La pente, les bosses, la forêt et les maisons ressemblent-elles à la réalité ? Essaie aussi une longue descente en Autriche et dis-nous si ton iPhone chauffe.
+À l’arrêt, ouvre Jouer et choisis une station que tu connais. Conduis la dameuse sur tout le domaine, après une grosse chute de neige ou en fin de journée. Puis skie une rouge ou une noire damée, en poudreuse ou dans les bosses. Les montagnes et la pente ressemblent-elles à la réalité ? Dis-nous si ton iPhone chauffe ou si l’image saccade.
+
+Dans le Journal, touche le skieur à côté de la vidéo pour revivre une de tes descentes en 3D, puis crée sa vidéo. Garde l’app ouverte pendant la création. Le skieur suit-il bien ta vraie descente ?
 
 Côté suivi GPS, démarre une sortie et vérifie le dénivelé skié et le nombre de descentes dans le Journal.
 
