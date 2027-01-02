@@ -19,9 +19,10 @@ Explorez toutes les stations du catalogue. Ses 2 627 entrées regroupent des sta
 
 ## Bêta Android
 
-Le tracker GPS, le jeu de ski et la dameuse arrivent sur Android.
+Le tracker GPS, le jeu de ski et la dameuse sont à tester sur Android.
 
-[Rejoignez le groupe des testeurs](https://groups.google.com/g/skiomigo-beta-android) avec le compte Google de votre téléphone. Google examine la bêta : le test ouvrira bientôt et le lien d’installation sera publié ici.
+1. [Rejoignez le groupe des testeurs](https://groups.google.com/g/skiomigo-beta-android) avec le compte Google de votre téléphone.
+2. [Acceptez le test et installez Skiomigo](https://play.google.com/apps/testing/fr.jgrosjean.skiomigo) depuis Google Play.
 
 Vos retours : contact@kilomigo.com.
 
