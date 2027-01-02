@@ -1,16 +1,17 @@
-# Skiomigo 2.0 (24) — TestFlight
+# Skiomigo 2.0 (25) — TestFlight
 
 ## Description de l’app bêta
 
-Skiomigo – Pistes, GPS, jeu 3D
-
 Skie la journée. Rejoue-la le soir.
 
-Enregistre tes descentes sur iPhone ou Apple Watch. Dans le Journal, retrouve ton tracé, ton dénivelé et tes photos, puis crée une vidéo de ta journée.
+Retrouve Edelweiss aux Sybelles ou choisis une piste du catalogue. En 3D, passe entre les portes du géant, attaque un Super-G ou laisse ta trace dans la poudreuse. Change de météo, chausse un monoski ou passe au snowboard. Le soir, prends les commandes de la dameuse et regarde la neige se lisser derrière toi.
 
-Quelle piste te manque encore ? Explore les plans de stations en Europe, consulte les fiches des remontées et découvre le pourcentage du domaine que tu as déjà skié, anciennes sorties comprises.
+Dans le jeu, chaque porte manquée coûte trois secondes. Compare ton chrono ou tes sauts au Top 10 des pistes du catalogue. La compétition reste dans le jeu. Joue uniquement à l’arrêt.
 
-À l’arrêt, rejoue une descente en 3D ou choisis une piste sans avoir à l’enregistrer. Essaie le ski alpin, le télémark, le monoski ou le snowboard. Sur les pistes du catalogue, tente le Top 10 au chrono ou aux sauts. La compétition se déroule uniquement dans le jeu.
+Avec Tracker, enregistre ta sortie sur iPhone ou Apple Watch. Explore les plans et les remontées, suis le pourcentage du domaine déjà skié, puis ouvre Revivre mes journées pour retrouver tes descentes en 3D et créer ta vidéo.
+
+Nouvelles captures sur Edelweiss
+https://biohospitalix.github.io/Skiomigo/#jeu
 
 Le classement est facultatif. Si tu touches « Publier », ton pseudo, ton score, ta discipline et la piste deviennent publics. Aucune trace GPS personnelle n’est envoyée au classement. Pour retirer un score, écris à contact@kilomigo.com.
 
@@ -18,14 +19,8 @@ Skiomigo est gratuite, sans publicité, sans compte et sans abonnement.
 
 ## Éléments à tester
 
-Nouveautés de la build 24 : la dameuse, trois neiges au choix et tes descentes à revivre en 3D.
+Build 25 • Nouvel accueil, skieur et dameuse plus détaillés, éclairage des montagnes et menus de jeu simplifiés.
 
-À l’arrêt, ouvre Jouer et choisis une station que tu connais. Conduis la dameuse sur tout le domaine, après une grosse chute de neige ou en fin de journée. Puis skie une rouge ou une noire damée, en poudreuse ou dans les bosses. Les montagnes et la pente ressemblent-elles à la réalité ? Dis-nous si ton iPhone chauffe ou si l’image saccade.
+À l’arrêt, ouvre Jouer et choisis une piste. Essaie le géant puis la poudreuse. Le chrono et la pause restent-ils visibles autour de la Dynamic Island ? Dans Commandes, teste le pilotage à deux pouces. Essaie ensuite de damer une piste au coucher du soleil.
 
-Dans le Journal, touche le skieur à côté de la vidéo pour revivre une de tes descentes en 3D, puis crée sa vidéo. Garde l’app ouverte pendant la création. Le skieur suit-il bien ta vraie descente ?
-
-Côté suivi GPS, démarre une sortie et vérifie le dénivelé skié et le nombre de descentes dans le Journal.
-
-Les records repartent de zéro, car le pilotage et certains départs ont changé. Après un géant, touche Top 10 et vérifie le classement. Pour publier ton score, choisis un pseudo sans ton vrai nom.
-
-En cas de souci, indique dans TestFlight ton modèle d’iPhone, la piste et l’épreuve, sans joindre de données de santé ni de coordonnées GPS.
+Vérifie aussi le suivi GPS et la relecture d’une journée en 3D. Si l’image saccade ou si l’iPhone chauffe, précise le modèle, la piste et la météo dans ton retour TestFlight. Évite les données de santé et les coordonnées personnelles.

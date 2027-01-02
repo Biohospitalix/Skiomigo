@@ -9,6 +9,14 @@
 
 <p><img src="docs/phone-ski.png" width="21%" alt="Départ à Paradiski"> <img src="docs/phone-community.png" width="21%" alt="Communauté"> <img src="docs/inside-mirror.png" width="35%" alt="Suivi sur iPhone Duo"> <img src="docs/watch-ski-fr.png" width="16%" alt="Apple Watch"></p>
 
+## Skiomigo 2.0 en bêta sur TestFlight
+
+**Skiez la journée. Rejouez-la le soir.** Choisissez une piste du catalogue, lancez un géant ou un Super-G et comparez vos résultats au Top 10 du jeu. Essayez la poudreuse ou les bosses, puis prenez les commandes de la dameuse au coucher du soleil. Pour revoir une sortie enregistrée, ouvrez **Revivre mes journées**. Jouez uniquement à l’arrêt.
+
+<p><img src="docs/ski25-accueil.jpg" width="23%" alt="Tracker, Jouer ou Revivre mes journées"> <img src="docs/ski25-depart.jpg" width="23%" alt="Choisir l’épreuve et la météo"> <img src="docs/ski25-geant.jpg" width="23%" alt="Géant sur Edelweiss"> <img src="docs/ski25-dameuse.jpg" width="23%" alt="Damage au coucher du soleil"></p>
+
+[Voir les captures sur Edelweiss](https://biohospitalix.github.io/Skiomigo/#jeu) · [Découvrir le jeu 3D](JEU_3D.md)
+
 ## Une appli faite avec les skieurs
 
 Depuis **Communauté**, proposez une traduction, corrigez une webcam ou votez pour une fonctionnalité. Pour aider au développement, consultez le [guide de contribution](CONTRIBUTING.md), la [feuille de route](ROADMAP.md) et les [contributeurs](https://github.com/Biohospitalix/Skiomigo/graphs/contributors).
